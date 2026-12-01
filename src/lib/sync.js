@@ -914,7 +914,7 @@ async function syncAll(dateRange) {
     const GAM2_NC = process.env.GAM2_NETWORK_CODE;
 
     // Fetch Meta ads, GAM report, GAM UTM funnels (rede 1 + rede 2) — all in parallel
-    const [metaRes, gamReport, gamFunnels, gamFunnels2, gamReport2Batch] = await Promise.all([
+    const [metaRes, gamReport, gamFunnels, gamFunnels2Batch, gamReport2Batch] = await Promise.all([
       // failedAccounts: null = não sabemos o que falhou → a poda não roda (fail-safe)
       fetchMetaAdsForSync(dr).catch(e => { console.error('[sync] Meta:', e.message); return { ads: [], failedBMs: [`fetch geral: ${e.message}`], failedAccounts: null }; }),
       fetchGAMReport(dr).catch(e => { console.error('[sync] GAM report:', e.message); return null; }),
@@ -946,6 +946,18 @@ async function syncAll(dateRange) {
         }
       } catch (e) {
         console.warn('[sync] GAM-2 report retry falhou:', e.message, '— blocos preservados pelo guard');
+      }
+    }
+    // Mesmo retry sequencial para o funil GAM-2 (receita por ad id da receitasmenu)
+    let gamFunnels2 = gamFunnels2Batch;
+    if (GAM2_NC && !Object.keys(gamFunnels2?.byDay || {}).length) {
+      console.warn('[sync] GAM-2 UTM vazio no batch — retry sequencial');
+      const retry = await fetchGAMFunnelsByUTM(GAM2_NC, dr).catch(e => { console.warn('[sync] GAM-2 UTM retry falhou:', e.message); return null; });
+      if (Object.keys(retry?.byDay || {}).length) {
+        gamFunnels2 = retry;
+        console.log(`[sync] GAM-2 UTM retry OK: ${Object.keys(retry.byDay).length} dia(s) recuperado(s)`);
+      } else {
+        console.warn('[sync] GAM-2 UTM retry ainda vazio — receita atribuída preservada pelo guard');
       }
     }
 

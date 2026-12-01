@@ -138,7 +138,9 @@ async function soapCall(token, xml, action) {
       'SOAPAction': action || '',
       Authorization: `Bearer ${token}`,
     },
-    timeout: 30000,
+    // 90s: com 4 relatórios em paralelo no sync, a rede GAM-2 passava de 30s e o
+    // ciclo caía em "partial" (dez/2026: receitasmenu só atualizava na rodada noturna)
+    timeout: 90000,
   });
   return res.data;
 }
