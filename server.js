@@ -484,8 +484,9 @@ app.post('/api/admin/recalcular-imposto', requireAuth, async (req, res) => {
 // ── Integração: tela Estrutura do bot (só leitura, chave compartilhada) ─────
 // Sem requireAuth de propósito: a proteção é a chave x-integracao-chave (o porteiro global
 // deixa passar requests sem cookie; a rota responde 401 sozinha).
-const { paginasAtivasHandler } = require('./src/lib/integracao');
+const { paginasAtivasHandler, paginasPlanilhaHandler } = require('./src/lib/integracao');
 app.get('/api/integracao/paginas-ativas', paginasAtivasHandler());
+app.get('/api/integracao/paginas-planilha', paginasPlanilhaHandler());
 
 // ── Páginas Meta ─────────────────────────────────────────────────────────────
 app.get('/api/paginas', requireAuth, async (req, res) => {

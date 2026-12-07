@@ -30,4 +30,23 @@ function paginasAtivasHandler({ buscar = paginasAtivas, getSegredo = () => proce
   };
 }
 
-module.exports = { chaveValida, paginasAtivas, paginasAtivasHandler };
+// Rota da planilha "Gestão de páginas" (fonte escolhida em 07/12): nome + status + conjuntos por página.
+async function paginasPlanilha() {
+  const { lerPaginasPlanilha, getUltimaAtualizacao } = require('./sheetsGestao');
+  return { atualizada_em: getUltimaAtualizacao(), paginas: await lerPaginasPlanilha() };
+}
+
+function paginasPlanilhaHandler({ buscar = paginasPlanilha, getSegredo = () => process.env.INTEGRACAO_ESTRUTURA_CHAVE || '' } = {}) {
+  return async (req, res) => {
+    if (!chaveValida(req.get('x-integracao-chave'), getSegredo())) {
+      return res.status(401).json({ error: 'unauthorized' });
+    }
+    try {
+      res.json(await buscar());
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  };
+}
+
+module.exports = { chaveValida, paginasAtivas, paginasAtivasHandler, paginasPlanilha, paginasPlanilhaHandler };

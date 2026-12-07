@@ -17,6 +17,11 @@ const LIMITE_ESTRUTURA = Number(process.env.LIMITE_ESTRUTURA || 15);
 const SA_JSON_CONTENT = process.env.GOOGLE_ADM_SERVICE_ACCOUNT_JSON_CONTENT;
 const KEY_FILE = process.env.GOOGLE_ADM_SERVICE_ACCOUNT_JSON || './credentials/google-service-account.json';
 
+// Hora do último atualizarPlanilhaGestao (não dryRun) que terminou: o bot usa como frescor do dado.
+// Só em memória — após restart vale null até o próximo ciclo (≤30 min).
+let ultimaAtualizacao = null;
+const getUltimaAtualizacao = () => ultimaAtualizacao;
+
 function getSheetsClient() {
   const scopes = ['https://www.googleapis.com/auth/spreadsheets'];
   const auth = SA_JSON_CONTENT
@@ -414,8 +419,44 @@ async function atualizarPlanilhaGestao({ dryRun = false } = {}) {
     }
   }
 
+  if (!dryRun) ultimaAtualizacao = new Date().toISOString();
   relatorio.overview = { conjuntos: ag.conjuntos, orcamento: +ag.orcamento.toFixed(2), parado: +ag.parado.toFixed(2) };
   return relatorio;
 }
 
-module.exports = { atualizarPlanilhaGestao };
+// "25 CONJUNTOS" / "1 CONJUNTO" / "" → inteiro ≥ 0.
+function parseConjuntos(v) {
+  const m = String(v ?? '').match(/[0-9]+/);
+  return m ? Number(m[0]) : 0;
+}
+
+// Lê a aba de páginas p/ a integração com o bot (tela Estrutura): nome + status + conjuntos + observação.
+function linhasPaginas(rows) {
+  if (!rows.length) return [];
+  const h = rows[0];
+  const cPag = acharCol(h, ['PAGINA']);
+  const cSt = acharCol(h, ['STATUS']);
+  const cQtd = acharCol(h, ['CONJUNTO']);
+  const cObs = acharCol(h, ['OBSERVA']);
+  if (cPag < 0 || cQtd < 0) throw new Error('Colunas PÁGINA/CONJUNTO não encontradas');
+  const out = [];
+  for (let r = 1; r < rows.length; r++) {
+    const pagina = String(rows[r][cPag] || '').trim();
+    if (!pagina) continue;
+    out.push({
+      pagina,
+      status: cSt >= 0 ? String(rows[r][cSt] || '').trim() : '',
+      conjuntos: parseConjuntos(rows[r][cQtd]),
+      observacao: cObs >= 0 ? String(rows[r][cObs] || '').trim() : '',
+    });
+  }
+  return out;
+}
+
+async function lerPaginasPlanilha() {
+  const sheets = getSheetsClient();
+  const resp = await sheets.spreadsheets.values.get({ spreadsheetId: SS_ID, range: `'${ABA}'!A1:Z2000` });
+  return linhasPaginas(resp.data.values || []);
+}
+
+module.exports = { atualizarPlanilhaGestao, lerPaginasPlanilha, linhasPaginas, parseConjuntos, getUltimaAtualizacao };
