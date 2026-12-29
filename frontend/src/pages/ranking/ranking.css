@@ -1,0 +1,26 @@
+/* Tela Ranking — disputa da equipe por lucro. */
+.ranking-page .rk-eu{margin:0 0 1.5rem}
+.ranking-page .rk-eu-nome{margin:0;font-size:clamp(2.25rem,6vw,4rem);line-height:1.05;font-weight:800;letter-spacing:-.02em;color:var(--fg);overflow-wrap:anywhere}
+.ranking-page .rk-eu-nome .rk-pos{color:#D9A520}
+.ranking-page .rk-eu-sub{margin:.5rem 0 0;font-size:1rem;color:var(--mut)}
+.ranking-page .rk-eu-sub b{color:var(--fg)}
+.ranking-page .pd{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.75rem;margin:0 0 1.5rem}
+.ranking-page .pd-card{display:flex;align-items:center;gap:.875rem;background:transparent;border:1px solid color-mix(in srgb,var(--mut) 25%,transparent);border-radius:.875rem;padding:1rem}
+.ranking-page .pd-card.p1{border-color:#D9A520;background:linear-gradient(135deg,rgba(217,165,32,.16),transparent 65%)}
+.ranking-page .pd-ico{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:color-mix(in srgb,var(--mut) 14%,transparent);display:grid;place-items:center;font-size:1.75rem;line-height:1}
+.ranking-page .pd-tro{position:absolute;right:-6px;bottom:-4px;font-size:1.25rem}
+.ranking-page .pd-nome{font-size:1rem;font-weight:600;color:var(--fg);overflow-wrap:anywhere}
+.ranking-page .rk{margin:0;padding:0;list-style:none;border:1px solid color-mix(in srgb,var(--mut) 25%,transparent);border-radius:.875rem;background:transparent;overflow:hidden}
+.ranking-page .rk-li{display:flex;align-items:center;flex-wrap:wrap;gap:.375rem 1.25rem;padding:.75rem 1.25rem}
+.ranking-page .rk-li+.rk-li{border-top:1px solid color-mix(in srgb,var(--mut) 25%,transparent)}
+.ranking-page .rk-li.eu{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.ranking-page .rk-nome{flex:1 1 220px;font-size:1.25rem;line-height:1.2;font-weight:700;color:var(--fg);overflow-wrap:anywhere}
+.ranking-page .rk-nome .rk-pos{display:inline-block;min-width:2.75rem;color:var(--mut)}
+.ranking-page .rk-voce{font-size:.6875rem;font-weight:600;color:var(--acc);margin-left:.375rem}
+.ranking-page .rk-tipo{flex:0 0 150px;font-size:.9375rem;font-weight:600;color:var(--fg)}
+.ranking-page .rk-val{flex:0 1 270px;text-align:right}
+.ranking-page .rk-tit{font-size:.75rem;color:var(--mut)}
+.ranking-page .rk-lucro{font-size:1rem;font-weight:600}
+.ranking-page .rk-lucro.pos{color:var(--pos)}
+.ranking-page .rk-lucro.neg{color:var(--neg)}
+@media(max-width:640px){.ranking-page .rk-nome{flex-basis:100%}.ranking-page .rk-tipo{flex:0 0 auto}.ranking-page .rk-val{flex:1 1 0}}

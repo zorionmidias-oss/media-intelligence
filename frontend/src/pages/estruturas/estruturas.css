@@ -10,13 +10,3 @@
 .estruturas-page .est-dica { font-size: 11.5px; color: var(--mut); margin: 8px 0 14px; }
 .estruturas-page .est-erro { font-size: 12.5px; color: var(--neg); margin: 0 0 14px; }
 .estruturas-page .inativa td { color: var(--mut); }
-.estruturas-page .rk { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 340px)); gap: 12px; margin: 0 0 28px; padding: 0; list-style: none; }
-.estruturas-page .rk-card { display: flex; align-items: center; gap: 14px; border: 1px solid color-mix(in srgb, var(--mut) 25%, transparent); border-radius: 14px; padding: 16px; }
-.estruturas-page .rk-card.p1 { border-color: #D9A520; background: linear-gradient(135deg, rgba(217,165,32,.16), transparent 65%); }
-.estruturas-page .rk-ico { position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%; background: color-mix(in srgb, var(--mut) 14%, transparent); display: grid; place-items: center; font-size: 28px; line-height: 1; }
-.estruturas-page .rk-tro { position: absolute; right: -6px; bottom: -4px; font-size: 20px; }
-.estruturas-page .rk-tit { font-size: 12px; color: var(--mut); }
-.estruturas-page .rk-nome { font-size: 16px; font-weight: 660; color: var(--fg); overflow-wrap: anywhere; }
-.estruturas-page .rk-lucro { font-size: 13.5px; font-weight: 660; }
-.estruturas-page .rk-lucro.pos { color: var(--pos); }
-.estruturas-page .rk-lucro.neg { color: var(--neg); }

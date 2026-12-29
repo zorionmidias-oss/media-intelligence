@@ -1,19 +1,18 @@
 'use strict';
 const supabase = require('../../../lib/supabase');
-const { idsPermitidos, limitar } = require('../../../lib/escopo');
+const { idsPermitidos } = require('../../../lib/escopo');
 const { fetchAll } = require('../../../lib/fetchAll');
 const { hojeBR, diasAtrasBR } = require('../../../lib/datas');
 const { extractEstrutura } = require('../../../lib/parser');
 const { carregarEstruturas } = require('../../../lib/estruturas');
 const METRICAS = require('../../../lib/metricas');
 const { montarRanking } = require('../../../lib/ranking');
+const PERMS = require('../../../lib/permissions');
 
-// GET /api/estruturas?since&until&domain → { cadastro, resultado }
-async function listar(req, res) {
-  try {
-    const { since, until, domain } = req.query;
+// Resultado do período por estrutura. `restrito` = ids de domínio permitidos (null = todos).
+async function calcular({ since, until, domain }, restrito) {
     const est = await carregarEstruturas();
-    if (est.erro) return res.status(500).json({ error: est.erro.message });
+    if (est.erro) throw new Error(est.erro.message);
 
     let domainId = null;
     if (domain && domain !== 'all') {
@@ -26,9 +25,10 @@ async function listar(req, res) {
         .gte('data', since || diasAtrasBR(30)).lte('data', until || hojeBR())
         .order('data', { ascending: true }).order('id', { ascending: true });
       if (domainId) q = q.eq('dominio_id', domainId);
-      return limitar(q, req);
+      if (restrito) q = q.in('dominio_id', restrito);
+      return q;
     });
-    if (error) return res.status(500).json({ error: error.message });
+    if (error) throw new Error(error.message);
 
     // 1º soma por campanha (mesma chave da aba Campanhas; vale o nome mais recente)…
     const campanhas = {};
@@ -49,7 +49,6 @@ async function listar(req, res) {
     }
     // Quem está ativo no cadastro aparece mesmo sem campanha no período
     // (menos para quem é limitado por domínio: só vê quem roda nos sites dele)
-    const restrito = idsPermitidos(req);
     const cadastro = restrito ? est.lista.filter(e => grupos[e.sigla]) : est.lista;
     for (const e of cadastro) {
       if (e.ativo && !grupos[e.sigla]) grupos[e.sigla] = { campanhas: 0, gasto: 0, receita: 0 };
@@ -68,10 +67,35 @@ async function listar(req, res) {
       };
     }).sort((a, b) => b.lucro - a.lucro);
 
-    // Quem é limitado por domínio não vê a equipe toda: seria um 1º lugar falso
-    res.json({ cadastro, resultado, ranking: restrito ? [] : montarRanking(resultado) });
+    return { cadastro, resultado };
+}
+
+// GET /api/estruturas?since&until&domain → { cadastro, resultado, usuarios? }
+async function listar(req, res) {
+  try {
+    const out = await calcular(req.query, idsPermitidos(req));
+    if (PERMS.isAdmin(req.fullUser)) { // para ligar pessoa ↔ login no cadastro
+      const { data } = await supabase.from('usuarios').select('id,nome,email').eq('ativo', true).order('id');
+      out.usuarios = data || [];
+    }
+    res.json(out);
   } catch (e) {
     console.error('[estruturas]', e.message);
+    res.status(500).json({ error: e.message });
+  }
+}
+
+// GET /api/ranking?since&until&domain → { ranking, ligado }. A disputa é da equipe
+// toda, então o limite por domínio não recorta a lista: só esconde os valores alheios.
+async function ranking(req, res) {
+  try {
+    const restrito = !!idsPermitidos(req);
+    const { since, until, domain } = req.query;
+    const { cadastro, resultado } = await calcular({ since, until, domain: restrito ? null : domain }, null);
+    const eu = cadastro.find(e => e.usuario_id != null && Number(e.usuario_id) === Number(req.userId));
+    res.json({ ranking: montarRanking(resultado, { siglaDoLogin: eu?.sigla, ocultarValores: restrito }), ligado: !!eu });
+  } catch (e) {
+    console.error('[ranking]', e.message);
     res.status(500).json({ error: e.message });
   }
 }
@@ -93,10 +117,14 @@ async function salvar(req, res) {
     if (v.erro) return res.status(400).json({ error: v.erro });
     const linha = { nome: v.nome, sigla: v.sigla };
     if (typeof req.body.ativo === 'boolean') linha.ativo = req.body.ativo;
+    if (req.body.usuario_id !== undefined && PERMS.isAdmin(req.fullUser)) {
+      linha.usuario_id = Number(req.body.usuario_id) || null;
+    }
     const q = req.params.id
       ? supabase.from('estruturas').update(linha).eq('id', Number(req.params.id))
       : supabase.from('estruturas').insert(linha);
     const { data, error } = await q.select().maybeSingle();
+    if (error?.code === '23505' && /usuario_id/.test(error.message)) return res.status(409).json({ error: 'Esse login já está ligado a outra pessoa.' });
     if (error?.code === '23505') return res.status(409).json({ error: `A sigla "${v.sigla}" já está cadastrada.` });
     if (error) return res.status(500).json({ error: error.message });
     if (!data) return res.status(404).json({ error: 'Estrutura não encontrada.' });
@@ -109,4 +137,4 @@ async function salvar(req, res) {
   }
 }
 
-module.exports = { listar, salvar };
+module.exports = { listar, salvar, ranking };

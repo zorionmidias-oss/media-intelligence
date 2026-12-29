@@ -13,6 +13,8 @@ create table if not exists estruturas (
   ativo       boolean     not null default true,
   created_at  timestamptz not null default now()
 );
+-- Login da pessoa no dash (tela Ranking: "sua posição"). Um login = uma pessoa.
+alter table estruturas add column if not exists usuario_id integer unique references usuarios(id) on delete set null;
 alter table estruturas enable row level security;  -- só o servidor (service role) acessa
 comment on table estruturas is 'Sigla no início do nome da campanha Meta → pessoa/estrutura responsável.';
 notify pgrst, 'reload schema';

@@ -707,15 +707,31 @@
     body.no-domains #pend-badge{display:none!important}
     /* Acessos (RBAC) */
     .acessos-subtab.on{background:#3b82f6!important;color:#fff!important;border-color:transparent}
-    .rk{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,340px));gap:.75rem;margin:0 0 1.5rem;padding:0;list-style:none}
-    .rk-card{display:flex;align-items:center;gap:.875rem;background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:1rem;box-shadow:var(--shadow-card)}
-    .rk-card.p1{border-color:#D9A520;background:linear-gradient(135deg,rgba(217,165,32,.16),transparent 65%),var(--card)}
-    .rk-ico{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:var(--sec);display:grid;place-items:center;font-size:1.75rem;line-height:1}
-    .rk-tro{position:absolute;right:-6px;bottom:-4px;font-size:1.25rem}
+    .rk-eu{margin:0 0 1.5rem}
+    .rk-eu-nome{margin:0;font-size:clamp(2.25rem,6vw,4rem);line-height:1.05;font-weight:800;letter-spacing:-.02em;color:var(--fg);overflow-wrap:anywhere}
+    .rk-eu-nome .rk-pos{color:#D9A520}
+    .rk-eu-sub{margin:.5rem 0 0;font-size:1rem;color:var(--muted)}
+    .rk-eu-sub b{color:var(--fg)}
+    .pd{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.75rem;margin:0 0 1.5rem}
+    .pd-card{display:flex;align-items:center;gap:.875rem;background:var(--card);border:1px solid var(--border);border-radius:.875rem;padding:1rem}
+    .pd-card.p1{border-color:#D9A520;background:linear-gradient(135deg,rgba(217,165,32,.16),transparent 65%),var(--card)}
+    .pd-ico{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:var(--sec);display:grid;place-items:center;font-size:1.75rem;line-height:1}
+    .pd-tro{position:absolute;right:-6px;bottom:-4px;font-size:1.25rem}
+    .pd-nome{font-size:1rem;font-weight:600;color:var(--fg);overflow-wrap:anywhere}
+    .rk{margin:0;padding:0;list-style:none;border:1px solid var(--border);border-radius:.875rem;background:var(--card);overflow:hidden}
+    .rk-li{display:flex;align-items:center;flex-wrap:wrap;gap:.375rem 1.25rem;padding:.75rem 1.25rem}
+    .rk-li+.rk-li{border-top:1px solid var(--border)}
+    .rk-li.eu{background:var(--accent-soft)}
+    .rk-nome{flex:1 1 220px;font-size:1.25rem;line-height:1.2;font-weight:700;color:var(--fg);overflow-wrap:anywhere}
+    .rk-nome .rk-pos{display:inline-block;min-width:2.75rem;color:var(--muted)}
+    .rk-voce{font-size:.6875rem;font-weight:600;color:var(--accent);margin-left:.375rem}
+    .rk-tipo{flex:0 0 150px;font-size:.9375rem;font-weight:600;color:var(--fg)}
+    .rk-val{flex:0 1 270px;text-align:right}
     .rk-tit{font-size:.75rem;color:var(--muted)}
-    .rk-nome{font-size:1rem;font-weight:600;color:var(--fg);overflow-wrap:anywhere}
-    .rk-lucro{font-size:.875rem;font-weight:600}
-    .rk-lucro.pos{color:var(--ok)}.rk-lucro.neg{color:var(--bad)}
+    .rk-lucro{font-size:1rem;font-weight:600}
+    .rk-lucro.pos{color:var(--ok)}
+    .rk-lucro.neg{color:var(--bad)}
+    @media(max-width:640px){.rk-nome{flex-basis:100%}.rk-tipo{flex:0 0 auto}.rk-val{flex:1 1 0}}
     .ac-section-title{font-weight:600;font-size:.8rem;margin:14px 0 4px;color:var(--fg)}
     .ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
     .ac-tela-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--sec);border-radius:6px;padding:6px 8px}
@@ -1325,6 +1341,11 @@
       <span class="nav-ind"></span>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><path d="m17 11 2 2 4-4"/></svg>
       <span class="nav-lbl">Estruturas</span>
+    </button>
+    <button class="nav-btn" id="nav-ranking" onclick="nav('ranking',this)">
+      <span class="nav-ind"></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v6a6 6 0 0 1-12 0z"/><path d="M6 6H3v1a4 4 0 0 0 3.5 4M18 6h3v1a4 4 0 0 1-3.5 4M12 16v4M8 20h8"/></svg>
+      <span class="nav-lbl">Ranking</span>
     </button>
     <div class="sb-group">Análise</div>
     <button class="nav-btn" onclick="nav('analise-paises',this)">
@@ -1947,10 +1968,6 @@
 
     <!-- ESTRUTURAS (sigla no nome da campanha → pessoa) -->
     <div id="tab-estruturas" class="tab-panel">
-      <div class="sec" id="estr-rk" style="display:none">
-        <div class="chart-sub" style="margin-bottom:.75rem">Ranking da equipe — por lucro no período</div>
-        <ol class="rk" id="estr-rk-body"></ol>
-      </div>
       <div class="sec">
         <div class="chart-sub" style="margin-bottom:.75rem">Resultado por pessoa no período</div>
         <div class="tbl-wrap"><table>
@@ -1968,6 +1985,11 @@
           <tbody id="estr-cad-body"><tr><td colspan="4" class="empty">Carregando…</td></tr></tbody>
         </table></div>
       </div>
+    </div>
+
+    <!-- RANKING (disputa da equipe por lucro) -->
+    <div id="tab-ranking" class="tab-panel">
+      <div class="sec" id="ranking-body"><div class="empty" style="padding:2rem">Carregando…</div></div>
     </div>
 
     <!-- ACESSOS (gestão de usuários / RBAC) -->
@@ -2546,6 +2568,7 @@
     <input type="hidden" id="estr-id" />
     <div class="field"><label>Nome *</label><input type="text" id="estr-nome" placeholder="ex: Lucas" /></div>
     <div class="field"><label>Sigla na campanha *</label><input type="text" id="estr-sigla" maxlength="6" placeholder="ex: L" style="text-transform:uppercase" /></div>
+    <div class="field" id="estr-login-wrap"><label>Login no dash (mostra a posição dela no Ranking)</label><select id="estr-login"></select></div>
     <div class="modal-actions">
       <button class="btn btn-s" onclick="closeModal('modal-estrutura')">Cancelar</button>
       <button class="btn btn-p" id="btn-salvar-estr" onclick="salvarEstrutura()">Salvar</button>
@@ -2808,7 +2831,7 @@ function applyPerfilGating(){
   const acc=document.getElementById('nav-acessos');if(acc)acc.style.display=isAdminUI()?'':'none';
   if(isAdminUI())return;
   // Sidebar: esconder telas não concedidas
-  const navMap={overview:'overview',campaigns:'campaigns',estruturas:'estruturas','analise-paises':'analise-paises',gam:'gam',funil:'funil',relatorios:'relatorios',contas:'contas',diretorio:'diretorio',domains:'domains'};
+  const navMap={overview:'overview',campaigns:'campaigns',estruturas:'estruturas',ranking:'ranking','analise-paises':'analise-paises',gam:'gam',funil:'funil',relatorios:'relatorios',contas:'contas',diretorio:'diretorio',domains:'domains'};
   document.querySelectorAll('.sb-nav .nav-btn').forEach(b=>{
     const oc=b.getAttribute('onclick')||'';const m=oc.match(/nav\('([^']+)'/);if(!m)return;
     const key=m[1];if(key==='acessos')return;
@@ -2867,6 +2890,7 @@ async function refreshAll(){
     if(S.tab==='campaigns') loadCampaignsDB(S.campTipo||'bot');
     if(S.tab==='analise-paises') loadAnalisePaises();
     if(S.tab==='estruturas') loadEstruturas();
+    if(S.tab==='ranking') loadRanking();
   }catch(e){console.error('[refreshAll]',e)}
   finally{hideOverlay();}
 }
@@ -2878,6 +2902,7 @@ async function forceSync(){
     if(S.tab==='campaigns') loadCampaignsDB(S.campTipo||'bot');
     if(S.tab==='analise-paises') loadAnalisePaises();
     if(S.tab==='estruturas') loadEstruturas();
+    if(S.tab==='ranking') loadRanking();
   }catch(e){console.error('[forceSync]',e)}
   finally{hideOverlay();}
 }
@@ -3003,7 +3028,7 @@ function toggleSb(){
 }
 
 /* ═══ NAV ═══ */
-const TITLES={overview:'Overview',campaigns:'Campanhas',estruturas:'Estruturas','analise-paises':'Análise de País',gam:'Reports GAM',funil:'Análise de Funil',relatorios:'Relatórios',domains:'Domínios',contas:'Contas Meta',diretorio:'Diretório',acessos:'Acessos','criar-campanha':'Criar Campanha'};
+const TITLES={overview:'Overview',campaigns:'Campanhas',estruturas:'Estruturas',ranking:'Ranking','analise-paises':'Análise de País',gam:'Reports GAM',funil:'Análise de Funil',relatorios:'Relatórios',domains:'Domínios',contas:'Contas Meta',diretorio:'Diretório',acessos:'Acessos','criar-campanha':'Criar Campanha'};
 // Telas de gestão não usam período/domínio — esconder controles que não fazem nada
 const TABS_SEM_FILTROS=['contas','diretorio','acessos','domains','criar-campanha'];
 function nav(id,btn){
@@ -3023,6 +3048,7 @@ function nav(id,btn){
   if(id==='gam'){showOverlay('Carregando...');loadGAMReport().finally(hideOverlay);return;}
   if(id==='contas'){showOverlay('Carregando...');loadContas().finally(hideOverlay);}
   if(id==='estruturas'){showOverlay('Carregando…');loadEstruturas().finally(hideOverlay);}
+  if(id==='ranking'){showOverlay('Carregando…');loadRanking().finally(hideOverlay);}
   if(id==='diretorio'){showOverlay('Carregando…');loadDiretorio().finally(hideOverlay);}
   if(id==='acessos'){showOverlay('Carregando…');loadAcessos().finally(hideOverlay);}
   if(id==='funil'){showOverlay('Carregando…');initFunilTab().finally(hideOverlay);}
@@ -5602,15 +5628,7 @@ async function loadEstruturas(){
     if(r.status===401){window.location.href='/login.html';return;}
     const d=await r.json();
     if(!r.ok)throw new Error(d.error||r.statusText);
-    window._estr=d.cadastro;
-    const rk=d.ranking||[];
-    document.getElementById('estr-rk').style.display=rk.length?'':'none';
-    document.getElementById('estr-rk-body').innerHTML=rk.map(e=>`<li class="rk-card p${e.posicao}">
-      <div class="rk-ico" aria-hidden="true">${e.icone}${e.trofeu?`<span class="rk-tro">${e.trofeu}</span>`:''}</div>
-      <div><div class="rk-tit">${e.posicao}º lugar · <b>${esc(e.titulo)}</b></div><div class="rk-nome">${esc(e.nome)}</div>
-        <div class="rk-lucro ${e.lucro>=0?'pos':'neg'}"><span class="hideable-value">${BRL(e.lucro)}</span> de lucro</div>
-        ${e.falta==null?'':`<div class="rk-tit">Faltam <span class="hideable-value">${BRL(e.falta)}</span> para alcançar ${esc(e.acima)}</div>`}</div></li>`).join('');
-    setTimeout(aplicarClasseHideable,50);
+    window._estr=d.cadastro;window._estrLogins=d.usuarios||null;
     res.innerHTML=d.resultado.map(e=>{
       const cls=e.lucro>=0?'pos':'neg';
       const tag=e.sigla&&e.nome?` <span class="badge b-mut">${esc(e.sigla)}</span>`:'';
@@ -5626,7 +5644,7 @@ async function loadEstruturas(){
       ||'<tr><td colspan="4" class="empty">Ninguém cadastrado ainda</td></tr>';
   }catch(e){
     res.innerHTML=`<tr><td colspan="6" class="empty" style="color:var(--bad)">${esc(e.message)}</td></tr>`;
-    cad.innerHTML='';document.getElementById('estr-rk').style.display='none';
+    cad.innerHTML='';
   }
 }
 function abrirEstrutura(id,sigla){
@@ -5635,6 +5653,9 @@ function abrirEstrutura(id,sigla){
   document.getElementById('estr-id').value=e?e.id:'';
   document.getElementById('estr-nome').value=e?e.nome:'';
   document.getElementById('estr-sigla').value=e?e.sigla:(sigla||'');
+  const logins=window._estrLogins; // só o admin recebe a lista
+  document.getElementById('estr-login-wrap').style.display=logins?'':'none';
+  document.getElementById('estr-login').innerHTML='<option value="">Nenhum</option>'+(logins||[]).map(u=>`<option value="${u.id}"${e&&e.usuario_id===u.id?' selected':''}>${esc(u.nome||u.email)}</option>`).join('');
   openModal('modal-estrutura');
 }
 async function gravarEstrutura(id,body){
@@ -5647,7 +5668,8 @@ async function salvarEstrutura(){
   const btn=document.getElementById('btn-salvar-estr');btn.disabled=true;
   try{
     await gravarEstrutura(document.getElementById('estr-id').value,
-      {nome:document.getElementById('estr-nome').value,sigla:document.getElementById('estr-sigla').value});
+      {nome:document.getElementById('estr-nome').value,sigla:document.getElementById('estr-sigla').value,
+       ...(window._estrLogins?{usuario_id:document.getElementById('estr-login').value||null}:{})});
     closeModal('modal-estrutura');showToast('ok','Salvo');loadEstruturas();
   }catch(e){showToast('err',e.message);}
   finally{btn.disabled=false;}
@@ -5656,6 +5678,37 @@ async function alternarEstrutura(id){
   const e=(window._estr||[]).find(x=>x.id===id);if(!e)return;
   try{await gravarEstrutura(id,{nome:e.nome,sigla:e.sigla,ativo:!e.ativo});loadEstruturas();}
   catch(err){showToast('err',err.message);}
+}
+
+/* ═══ RANKING ═══ */
+async function loadRanking(){
+  const box=document.getElementById('ranking-body');
+  const p=new URLSearchParams({since:document.getElementById('f-since').value,until:document.getElementById('f-until').value});
+  const dom=document.getElementById('f-domain').value;
+  if(dom&&dom!=='all')p.set('domain',dom);
+  try{
+    const r=await fetch('/api/ranking?'+p);
+    if(r.status===401){window.location.href='/login.html';return;}
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||r.statusText);
+    const val=v=>`<span class="hideable-value">${BRL(v)}</span>`;
+    const lucro=e=>e.lucro==null?'':`<div class="rk-lucro ${e.lucro>=0?'pos':'neg'}">${val(e.lucro)} de lucro</div>`;
+    const falta=e=>e.falta==null?'':`Faltam ${val(e.falta)} para alcançar ${esc(e.acima)}`;
+    const eu=d.ranking.find(e=>e.eu);
+    const topo=eu?`<div class="rk-eu"><h2 class="rk-eu-nome"><span class="rk-pos">#${eu.posicao}</span> ${esc(eu.nome)}</h2>
+        <p class="rk-eu-sub">Sua posição · ${eu.icone} <b>${esc(eu.titulo)}</b>${falta(eu)?' · '+falta(eu):''}</p></div>`
+      :`<div class="rk-eu"><p class="rk-eu-sub">${d.ligado?'Você não está no ranking deste período.':'Seu login ainda não está ligado a ninguém do ranking.'+(isAdminUI()?' Em Estruturas, clique em Editar na pessoa e escolha o login.':' Peça ao administrador para ligar.')}</p></div>`;
+    const podio=d.ranking.filter(e=>e.posicao<=3&&e.rodou).map(e=>`<div class="pd-card p${e.posicao}">
+      <div class="pd-ico" aria-hidden="true">${e.icone}<span class="pd-tro">${e.trofeu}</span></div>
+      <div><div class="rk-tit">${e.posicao}º lugar · <b>${esc(e.titulo)}</b></div><div class="pd-nome">${esc(e.nome)}</div>${lucro(e)}</div></div>`).join('');
+    const lista=d.ranking.map(e=>`<li class="rk-li${e.eu?' eu':''}">
+      <div class="rk-nome"><span class="rk-pos">#${e.posicao}</span> ${esc(e.nome)}${e.eu?'<span class="rk-voce">você</span>':''}</div>
+      <div class="rk-tipo"><span aria-hidden="true">${e.icone}</span> ${esc(e.titulo)}</div>
+      <div class="rk-val">${e.rodou?lucro(e):'<div class="rk-tit">Sem campanha no período</div>'}${falta(e)?`<div class="rk-tit">${falta(e)}</div>`:''}</div></li>`).join('');
+    box.innerHTML=d.ranking.length?`${topo}<div class="pd">${podio}</div><ol class="rk">${lista}</ol>`
+      :'<div class="empty" style="padding:2rem">Ninguém cadastrado ainda. Cadastre as pessoas na tela Estruturas.</div>';
+    setTimeout(aplicarClasseHideable,50);
+  }catch(e){box.innerHTML=erroBox('Não foi possível carregar o ranking: '+e.message,'loadRanking()');}
 }
 
 async function loadDiretorio(){

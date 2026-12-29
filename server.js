@@ -628,6 +628,7 @@ app.post('/api/dominios/ignorar', requireAuth, async (req, res) => {
 
 // ── Estruturas (sigla no nome da campanha → responsável) ─────────────────────
 app.get('/api/estruturas', requireAuth, estruturasRoute.listar);
+app.get('/api/ranking', requireAuth, estruturasRoute.ranking);
 app.post('/api/estruturas', requireAuth, estruturasRoute.salvar);
 app.put('/api/estruturas/:id', requireAuth, estruturasRoute.salvar);
 

@@ -22,7 +22,7 @@ export default function Estruturas({ period, domain }) {
   if (loading && !data) return <div className="campanhas-page"><div className="cmp-skel" /></div>;
   if (error) return <div className="campanhas-page"><p className="cmp-error">Erro ao carregar: {error}</p></div>;
 
-  const { cadastro = [], resultado = [], ranking = [] } = data || {};
+  const { cadastro = [], resultado = [] } = data || {};
 
   async function gravar(dados) {
     setSalvando(true);
@@ -48,27 +48,6 @@ export default function Estruturas({ period, domain }) {
 
   return (
     <div className="campanhas-page estruturas-page">
-      {ranking.length > 0 && (
-        <>
-          <h2>Ranking da equipe — por lucro no período</h2>
-          <ol className="rk">
-            {ranking.map((r) => (
-              <li key={r.sigla} className={`rk-card p${r.posicao}`}>
-                <div className="rk-ico" aria-hidden="true">
-                  {r.icone}{r.trofeu && <span className="rk-tro">{r.trofeu}</span>}
-                </div>
-                <div>
-                  <div className="rk-tit">{r.posicao}º lugar · <b>{r.titulo}</b></div>
-                  <div className="rk-nome">{r.nome}</div>
-                  <div className={`rk-lucro ${r.lucro >= 0 ? 'pos' : 'neg'}`}>{money(r.lucro)} de lucro</div>
-                  {r.falta != null && <div className="rk-tit">Faltam {money(r.falta)} para alcançar {r.acima}</div>}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
-
       <h2>Resultado por pessoa</h2>
       <div className="wrap">
         <table className="cmp-tbl">

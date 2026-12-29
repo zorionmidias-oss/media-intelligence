@@ -11,7 +11,7 @@ let cache = null; // { ts, lista, nomes }
 async function carregarEstruturas({ force = false } = {}) {
   if (!force && cache && Date.now() - cache.ts < TTL) return cache;
   const [est, dom] = await Promise.all([
-    supabase.from('estruturas').select('id,nome,sigla,ativo,created_at').order('nome'),
+    supabase.from('estruturas').select('*').order('nome'),
     supabase.from('dominios').select('prefixo_campanha'),
   ]);
   if (est.error) console.warn('[estruturas] cadastro indisponível:', est.error.message);

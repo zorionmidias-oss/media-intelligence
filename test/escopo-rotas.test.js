@@ -24,7 +24,7 @@ const t = {
     pessoa(2, { todos: false, ids: [2] }), pessoa(3, { todos: false, ids: [] }),
     pessoa(4, { todos: false, ids: [2, 3] }), pessoa(5, { todos: true, ids: [] })],
   meta_accounts: [{ id: 1, ad_account_id: 'act_1', nome: 'Conta', access_token: 'x', moeda: 'BRL', imposto_percentual: 0, timezone_name: 'America/Sao_Paulo', ativo: true }],
-  estruturas: [{ id: 1, nome: 'KAYKE', sigla: 'K', ativo: true }, { id: 2, nome: 'LUCAS', sigla: 'L', ativo: true }],
+  estruturas: [{ id: 1, nome: 'KAYKE', sigla: 'K', ativo: true, usuario_id: 1 }, { id: 2, nome: 'LUCAS', sigla: 'L', ativo: true, usuario_id: 2 }],
   ads_consolidados: [], blocos_anuncio: [], meta_entidades: [], dados_hora: [], report_hora: [],
   report_utm_campaign: [], report_utm_source: [{ data: HOJE, utm_source: 'fb', receita: 999, impressoes: 9, prefixo_ad_unit: 'um_' }],
   metas: [{ id: 1, tipo: 'lucro', valor: 777, ativa: true, dominio_id: null }],
@@ -179,10 +179,24 @@ test('Países, relatórios, orçamento e estruturas', async () => {
   assert.deepStrictEqual(await orc(ADM), [111, 222, 1]);
   const est = await ver(DOIS, `/api/estruturas?${Q}`);
   assert.deepStrictEqual([est.cadastro.map(e => e.sigla), est.resultado.map(e => e.sigla)], [['L'], ['L']]);
-  assert.deepStrictEqual(est.ranking, []);
+  assert.ok(!est.usuarios); // lista de logins é só do admin
   const estAdm = await ver(ADM, `/api/estruturas?${Q}`);
-  assert.strictEqual(estAdm.cadastro.length, 2);
-  assert.deepStrictEqual(estAdm.ranking.map(r => [r.nome, r.titulo, r.lucro]), [['KAYKE', 'Mago', 200], ['LUCAS', 'Cavaleiro', 22]]);
+  assert.deepStrictEqual([estAdm.cadastro.length, estAdm.usuarios.length], [2, 5]);
+});
+test('Ranking: equipe toda, posição do login e sem valores alheios para quem é limitado', async () => {
+  const resumo = r => r.ranking.map(x => [x.posicao, x.nome, x.titulo, x.eu, x.lucro, x.falta]);
+  const adm = await ver(ADM, `/api/ranking?${Q}`);
+  assert.deepStrictEqual(resumo(adm), [[1, 'KAYKE', 'Mago', true, 200, null], [2, 'LUCAS', 'Cavaleiro', false, 22, 178]]);
+  for (const extra of ['', '&domain=dois.com', '&domain=um.com']) {
+    const eu = await ver(DOIS, `/api/ranking?${Q}${extra}`);
+    assert.deepStrictEqual(resumo(eu), [[1, 'KAYKE', 'Mago', false, null, null], [2, 'LUCAS', 'Cavaleiro', true, 22, null]]);
+  }
+  assert.strictEqual((await ver(TODOS, `/api/ranking?${Q}`)).ligado, false);
+});
+test('Ligar pessoa a um login: só admin', async () => {
+  banco.escritas.length = 0;
+  for (const u of [ADM, TODOS]) assert.strictEqual((await chamar(u, 'PUT', '/api/estruturas/2', { nome: 'LUCAS', sigla: 'L', usuario_id: 5 })).st, 200);
+  assert.deepStrictEqual(banco.escritas.filter(e => e.tabela === 'estruturas').map(e => e.corpo.usuario_id), [5, undefined]);
 });
 test('Pausar, mudar orçamento e excluir: só no que é da pessoa', async () => {
   const casos = [['POST', 'campaign', 'c', '/toggle'], ['POST', 'campaign', 'c', '/budget'], ['DELETE', 'campaign', 'c', ''], ['POST', 'adset', 's', '/toggle'], ['POST', 'adset', 's', '/budget'], ['DELETE', 'adset', 's', ''], ['POST', 'ad', 'a', '/toggle'], ['DELETE', 'ad', 'a', ''], ['GET', 'campaign', 'c', '']];

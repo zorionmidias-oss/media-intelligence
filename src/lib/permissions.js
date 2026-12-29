@@ -13,6 +13,7 @@ const SCREENS = [
   { key: 'diretorio',      label: 'Diretório', todosDominios: true },
   { key: 'domains',        label: 'Domínios', todosDominios: true },
   { key: 'estruturas',     label: 'Estruturas' },
+  { key: 'ranking',        label: 'Ranking' },
   { key: 'metas',          label: 'Metas', todosDominios: true },
   { key: 'acessos',        label: 'Acessos', adminOnly: true },
 ];
@@ -137,6 +138,7 @@ const ROUTES = [
 
   // estruturas
   R('GET', '/api/estruturas', ['estruturas'], 'read'),
+  R('GET', '/api/ranking', ['ranking'], 'read'),
   R('POST', '/api/estruturas', ['estruturas'], 'write'),
   R('PUT', '/api/estruturas/:id', ['estruturas'], 'write'),
 
@@ -163,6 +165,7 @@ const POR_DOMINIO = new Set([
   'DELETE /api/meta/adset/:id', 'POST /api/meta/ad/:id/toggle', 'DELETE /api/meta/ad/:id',
   'GET /api/paises', 'GET /api/analise-paises', 'GET /api/analise-paises/nichos', 'GET /api/analise-paises/:sigla',
   'GET /api/reports-gam', 'POST /api/relatorios/custom', 'GET /api/estruturas',
+  'GET /api/ranking', // equipe toda, mas sem os valores dos outros
 ]);
 
 // ── Helpers ─────────────────────────────────────────────────────────────────

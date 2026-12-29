@@ -4,12 +4,14 @@ import Filters from './app/Filters.jsx';
 import Overview from './pages/overview/Overview.jsx';
 import Campanhas from './pages/campanhas/Campanhas.jsx';
 import Estruturas from './pages/estruturas/Estruturas.jsx';
+import Ranking from './pages/ranking/Ranking.jsx';
 import { periodPresets } from './lib/datas.js';
 
 const TITLES = {
   overview: 'Visão geral',
   campanhas: 'Campanhas',
   estruturas: 'Estruturas',
+  ranking: 'Ranking',
   gam: 'Relatório GAM',
   contas: 'Contas',
   acessos: 'Acessos',
@@ -36,7 +38,8 @@ export default function App() {
       {active === 'overview' && <Overview period={period} domain={domain} />}
       {active === 'campanhas' && <Campanhas period={period} domain={domain} />}
       {active === 'estruturas' && <Estruturas period={period} domain={domain} />}
-      {!['overview', 'campanhas', 'estruturas'].includes(active) && (
+      {active === 'ranking' && <Ranking period={period} domain={domain} />}
+      {!['overview', 'campanhas', 'estruturas', 'ranking'].includes(active) && (
         <p className="placeholder">{TITLES[active]} — em construção</p>
       )}
     </Shell>
