@@ -1312,6 +1312,11 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
       <span class="nav-lbl">Campanhas</span>
     </button>
+    <button class="nav-btn" id="nav-estruturas" onclick="nav('estruturas',this)">
+      <span class="nav-ind"></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><path d="m17 11 2 2 4-4"/></svg>
+      <span class="nav-lbl">Estruturas</span>
+    </button>
     <div class="sb-group">Análise</div>
     <button class="nav-btn" onclick="nav('analise-paises',this)">
       <span class="nav-ind"></span>
@@ -1931,6 +1936,27 @@
       </div>
     </div>
 
+    <!-- ESTRUTURAS (sigla no nome da campanha → pessoa) -->
+    <div id="tab-estruturas" class="tab-panel">
+      <div class="sec">
+        <div class="chart-sub" style="margin-bottom:.75rem">Resultado por pessoa no período</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Pessoa / estrutura</th><th>ROI</th><th>Gasto</th><th>Receita</th><th>Lucro</th><th>Campanhas</th></tr></thead>
+          <tbody id="estr-res-body"><tr><td colspan="6" class="empty">Carregando…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="sec">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin:1.5rem 0 .75rem">
+          <div class="chart-sub">Cadastro — a campanha deve começar com a sigla: [L] [SITE] [PAÍS] …</div>
+          <button class="btn btn-p" id="btn-nova-estr" onclick="abrirEstrutura()">+ Cadastrar pessoa</button>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Sigla</th><th>Nome</th><th>Status</th><th></th></tr></thead>
+          <tbody id="estr-cad-body"><tr><td colspan="4" class="empty">Carregando…</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+
     <!-- ACESSOS (gestão de usuários / RBAC) -->
     <div id="tab-acessos" class="tab-panel">
       <div class="sec">
@@ -2498,6 +2524,21 @@
 </div>
 
 <!-- MODAL DIRETÓRIO (adicionar/editar link) -->
+<div class="modal-bg" id="modal-estrutura" onclick="if(event.target===this)closeModal('modal-estrutura')">
+  <div class="modal" style="width:min(420px,95vw)">
+    <div class="modal-hd">
+      <span class="modal-title" id="modal-estrutura-title">Cadastrar pessoa</span>
+      <button class="modal-close" onclick="closeModal('modal-estrutura')">✕</button>
+    </div>
+    <input type="hidden" id="estr-id" />
+    <div class="field"><label>Nome *</label><input type="text" id="estr-nome" placeholder="ex: Lucas" /></div>
+    <div class="field"><label>Sigla na campanha *</label><input type="text" id="estr-sigla" maxlength="6" placeholder="ex: L" style="text-transform:uppercase" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-s" onclick="closeModal('modal-estrutura')">Cancelar</button>
+      <button class="btn btn-p" id="btn-salvar-estr" onclick="salvarEstrutura()">Salvar</button>
+    </div>
+  </div>
+</div>
 <div class="modal-bg" id="modal-diretorio" onclick="if(event.target===this)closeModal('modal-diretorio')">
   <div class="modal" style="width:min(480px,95vw)">
     <div class="modal-hd">
@@ -2753,7 +2794,7 @@ function applyPerfilGating(){
   const acc=document.getElementById('nav-acessos');if(acc)acc.style.display=isAdminUI()?'':'none';
   if(isAdminUI())return;
   // Sidebar: esconder telas não concedidas
-  const navMap={overview:'overview',campaigns:'campaigns','analise-paises':'analise-paises',gam:'gam',funil:'funil',relatorios:'relatorios',contas:'contas',diretorio:'diretorio',domains:'domains'};
+  const navMap={overview:'overview',campaigns:'campaigns',estruturas:'estruturas','analise-paises':'analise-paises',gam:'gam',funil:'funil',relatorios:'relatorios',contas:'contas',diretorio:'diretorio',domains:'domains'};
   document.querySelectorAll('.sb-nav .nav-btn').forEach(b=>{
     const oc=b.getAttribute('onclick')||'';const m=oc.match(/nav\('([^']+)'/);if(!m)return;
     const key=m[1];if(key==='acessos')return;
@@ -2811,6 +2852,7 @@ async function refreshAll(){
     await loadData(false);
     if(S.tab==='campaigns') loadCampaignsDB(S.campTipo||'bot');
     if(S.tab==='analise-paises') loadAnalisePaises();
+    if(S.tab==='estruturas') loadEstruturas();
   }catch(e){console.error('[refreshAll]',e)}
   finally{hideOverlay();}
 }
@@ -2821,6 +2863,7 @@ async function forceSync(){
     await loadData(true);
     if(S.tab==='campaigns') loadCampaignsDB(S.campTipo||'bot');
     if(S.tab==='analise-paises') loadAnalisePaises();
+    if(S.tab==='estruturas') loadEstruturas();
   }catch(e){console.error('[forceSync]',e)}
   finally{hideOverlay();}
 }
@@ -2946,7 +2989,7 @@ function toggleSb(){
 }
 
 /* ═══ NAV ═══ */
-const TITLES={overview:'Overview',campaigns:'Campanhas','analise-paises':'Análise de País',gam:'Reports GAM',funil:'Análise de Funil',relatorios:'Relatórios',domains:'Domínios',contas:'Contas Meta',diretorio:'Diretório',acessos:'Acessos','criar-campanha':'Criar Campanha'};
+const TITLES={overview:'Overview',campaigns:'Campanhas',estruturas:'Estruturas','analise-paises':'Análise de País',gam:'Reports GAM',funil:'Análise de Funil',relatorios:'Relatórios',domains:'Domínios',contas:'Contas Meta',diretorio:'Diretório',acessos:'Acessos','criar-campanha':'Criar Campanha'};
 // Telas de gestão não usam período/domínio — esconder controles que não fazem nada
 const TABS_SEM_FILTROS=['contas','diretorio','acessos','domains','criar-campanha'];
 function nav(id,btn){
@@ -2965,6 +3008,7 @@ function nav(id,btn){
   if(id==='domains'){showOverlay('Carregando...');loadDominios().finally(hideOverlay);return;}
   if(id==='gam'){showOverlay('Carregando...');loadGAMReport().finally(hideOverlay);return;}
   if(id==='contas'){showOverlay('Carregando...');loadContas().finally(hideOverlay);}
+  if(id==='estruturas'){showOverlay('Carregando…');loadEstruturas().finally(hideOverlay);}
   if(id==='diretorio'){showOverlay('Carregando…');loadDiretorio().finally(hideOverlay);}
   if(id==='acessos'){showOverlay('Carregando…');loadAcessos().finally(hideOverlay);}
   if(id==='funil'){showOverlay('Carregando…');initFunilTab().finally(hideOverlay);}
@@ -5530,6 +5574,67 @@ const DIR_CATS=[
 ];
 const DIR_ICON=Object.fromEntries(DIR_CATS.map(c=>[c.key,c.icon]));
 window._dirLinks=window._dirLinks||[];
+
+/* ═══ ESTRUTURAS (sigla no nome da campanha → pessoa) ═══ */
+async function loadEstruturas(){
+  const res=document.getElementById('estr-res-body'),cad=document.getElementById('estr-cad-body');
+  const p=new URLSearchParams({since:document.getElementById('f-since').value,until:document.getElementById('f-until').value});
+  const dom=document.getElementById('f-domain').value;
+  if(dom&&dom!=='all')p.set('domain',dom);
+  const edita=canEdit('estruturas');
+  document.getElementById('btn-nova-estr').style.display=edita?'':'none';
+  try{
+    const r=await fetch('/api/estruturas?'+p);
+    if(r.status===401){window.location.href='/login.html';return;}
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||r.statusText);
+    window._estr=d.cadastro;
+    res.innerHTML=d.resultado.map(e=>{
+      const cls=e.lucro>=0?'pos':'neg';
+      const tag=e.sigla&&e.nome?` <span class="badge b-mut">${esc(e.sigla)}</span>`:'';
+      const novo=e.sigla&&!e.cadastrada&&edita?` <button class="btn btn-s" style="font-size:.7rem;padding:2px 8px;height:auto" onclick="abrirEstrutura(null,'${esc(e.sigla)}')">Cadastrar</button>`:'';
+      return `<tr><td><b>${esc(e.nome||e.sigla||'Sem estrutura no nome')}</b>${tag}${novo}</td>
+        <td class="mo ${cls}">${e.roi==null?'—':loc(e.roi,1)+'%'}</td><td class="mo">${BRL(e.gasto)}</td><td class="mo">${BRL(e.receita)}</td>
+        <td class="mo ${cls}">${BRL(e.lucro)}</td><td class="mo">${e.campanhas}</td></tr>`;
+    }).join('')||'<tr><td colspan="6" class="empty">Nenhuma campanha no período</td></tr>';
+    cad.innerHTML=d.cadastro.map(e=>`<tr><td class="mo">${esc(e.sigla)}</td><td>${esc(e.nome)}</td>
+      <td><span class="badge ${e.ativo?'b-ok':'b-mut'}">${e.ativo?'Ativa':'Desativada'}</span></td>
+      <td style="text-align:right">${edita?`<button class="btn btn-s" onclick="abrirEstrutura(${e.id})">Editar</button>
+        <button class="btn btn-s" onclick="alternarEstrutura(${e.id})">${e.ativo?'Desativar':'Ativar'}</button>`:''}</td></tr>`).join('')
+      ||'<tr><td colspan="4" class="empty">Ninguém cadastrado ainda</td></tr>';
+  }catch(e){
+    res.innerHTML=`<tr><td colspan="6" class="empty" style="color:var(--bad)">${esc(e.message)}</td></tr>`;
+    cad.innerHTML='';
+  }
+}
+function abrirEstrutura(id,sigla){
+  const e=(window._estr||[]).find(x=>x.id===id);
+  document.getElementById('modal-estrutura-title').textContent=e?'Editar pessoa':'Cadastrar pessoa';
+  document.getElementById('estr-id').value=e?e.id:'';
+  document.getElementById('estr-nome').value=e?e.nome:'';
+  document.getElementById('estr-sigla').value=e?e.sigla:(sigla||'');
+  openModal('modal-estrutura');
+}
+async function gravarEstrutura(id,body){
+  const r=await fetch(id?`/api/estruturas/${id}`:'/api/estruturas',{
+    method:id?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error||r.statusText);
+}
+async function salvarEstrutura(){
+  const btn=document.getElementById('btn-salvar-estr');btn.disabled=true;
+  try{
+    await gravarEstrutura(document.getElementById('estr-id').value,
+      {nome:document.getElementById('estr-nome').value,sigla:document.getElementById('estr-sigla').value});
+    closeModal('modal-estrutura');showToast('ok','Salvo');loadEstruturas();
+  }catch(e){showToast('err',e.message);}
+  finally{btn.disabled=false;}
+}
+async function alternarEstrutura(id){
+  const e=(window._estr||[]).find(x=>x.id===id);if(!e)return;
+  try{await gravarEstrutura(id,{nome:e.nome,sigla:e.sigla,ativo:!e.ativo});loadEstruturas();}
+  catch(err){showToast('err',err.message);}
+}
 
 async function loadDiretorio(){
   const box=document.getElementById('diretorio-body');
