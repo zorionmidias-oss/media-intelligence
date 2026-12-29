@@ -44,7 +44,7 @@
 .campanhas-page td { padding: 11px 12px; border-top: 1px solid var(--bd2); vertical-align: middle; color: var(--fg); }
 .campanhas-page td.dt { color: var(--fg2); }
 .campanhas-page .cmpname { display: flex; align-items: center; gap: 8px; }
-.campanhas-page .est { font-size: 9.5px; font-weight: 700; color: var(--mut); border: 1px solid var(--bd); border-radius: 4px; padding: 1px 4px; }
+.campanhas-page .est { white-space: nowrap; font-size: 9.5px; font-weight: 700; color: var(--mut); border: 1px solid var(--bd); border-radius: 4px; padding: 1px 4px; }
 .campanhas-page .cn b { font-weight: 620; }
 .campanhas-page .cn small { display: block; color: var(--mut); font-size: 10.5px; }
 .campanhas-page .pos { color: var(--pos); }

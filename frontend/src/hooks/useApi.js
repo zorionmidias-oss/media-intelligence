@@ -12,10 +12,10 @@ export async function apiGet(path) {
   return data;
 }
 
-// Escrita (POST) a uma rota /api/* — same-origin, cookie de auth incluso.
-export async function apiPost(path, body) {
+// Escrita a uma rota /api/* — same-origin, cookie de auth incluso.
+async function apiWrite(method, path, body) {
   const res = await fetch(`/api${path}`, {
-    method: 'POST',
+    method,
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: body != null ? JSON.stringify(body) : undefined,
@@ -25,6 +25,9 @@ export async function apiPost(path, body) {
   if (!res.ok) throw new Error((data && (data.error || data.erro)) || `HTTP ${res.status}`);
   return data;
 }
+
+export const apiPost = (path, body) => apiWrite('POST', path, body);
+export const apiPut = (path, body) => apiWrite('PUT', path, body);
 
 // Hook de leitura: refaz o fetch quando `deps` muda. Retorna { data, loading, error }.
 export function useApi(endpoint, deps = []) {

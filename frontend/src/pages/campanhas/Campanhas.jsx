@@ -52,6 +52,11 @@ export default function Campanhas({ period, domain }) {
   if (error) return <div className="campanhas-page"><p className="cmp-error">Erro ao carregar: {error}</p></div>;
 
   const rows = data?.rows || [];
+  // Estruturas presentes nos dados: sigla → nome do cadastro (ou a própria sigla)
+  const estruturas = [...new Map(rows.filter((r) => r.estrutura).map((r) => [r.estrutura, r.estrutura_nome || r.estrutura]))]
+    .sort((a, b) => a[1].localeCompare(b[1], 'pt-BR', { numeric: true }));
+  // Trocar o período pode tirar a estrutura selecionada dos dados → volta p/ Todas
+  const estAtiva = estruturas.some(([s]) => s === fEst) ? fEst : 'todas';
   const cols = COLS.filter((c) => vis.has(c.k));
 
   // Valor de "última otimização" da linha, respeitando override local do botão ✓.
@@ -62,7 +67,7 @@ export default function Campanhas({ period, domain }) {
       const q = search.toLowerCase();
       if (!String(c.ad_utm || '').toLowerCase().includes(q) && !String(c.pagina || '').toLowerCase().includes(q)) return false;
     }
-    if (fEst !== 'todas' && c.estrutura !== fEst) return false;
+    if (estAtiva !== 'todas' && c.estrutura !== estAtiva) return false;
     if (fCriada !== 'all') {
       const n = daysSince(c.data_inicio);
       if (fCriada === '7' && !(n != null && n <= 7)) return false;
@@ -138,8 +143,8 @@ export default function Campanhas({ period, domain }) {
       <div className="filters">
         <input className="search" placeholder="⌕  Buscar campanha…" value={search} onChange={(e) => setSearch(e.target.value)} />
         <div className="fseg">
-          {['todas', 'E1', 'E2', 'E3'].map((e) => (
-            <button key={e} className={fEst === e ? 'on' : ''} onClick={() => setFEst(e)}>{e === 'todas' ? 'Todas' : e}</button>
+          {[['todas', 'Todas'], ...estruturas].map(([sigla, nome]) => (
+            <button key={sigla} className={estAtiva === sigla ? 'on' : ''} onClick={() => setFEst(sigla)}>{nome}</button>
           ))}
         </div>
         <select className="fsel" value={fCriada} onChange={(e) => setFCriada(e.target.value)}>
@@ -230,7 +235,7 @@ function FragmentRow({ c, cols, open, serie, cell, flash, onOtim, onReloginho, o
       <tr>
         <td>
           <div className="cmpname">
-            {c.estrutura && <span className="est">{c.estrutura}</span>}
+            {c.estrutura && <span className="est" title={`Sigla ${c.estrutura}`}>{c.estrutura_nome || c.estrutura}</span>}
             <span className="cn"><b>{c.ad_utm}</b><small>{c.pais_nome || c.pagina || '—'}</small></span>
           </div>
         </td>

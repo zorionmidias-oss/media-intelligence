@@ -1,4 +1,4 @@
-// Sidebar do shell — Black & Menta. Ordem fixa (Global Constraints): 6 telas, sem "Países".
+// Sidebar do shell — Black & Menta. Ordem fixa: 7 telas, sem "Países".
 // Ícones inline no estilo do protótipo (16x16, stroke) para consistência visual entre eles.
 const NAV = [
   {
@@ -13,6 +13,16 @@ const NAV = [
       <>
         <circle cx="8" cy="8" r="6" />
         <circle cx="8" cy="8" r="2" />
+      </>
+    ),
+  },
+  {
+    id: 'estruturas',
+    label: 'Estruturas',
+    icon: (
+      <>
+        <circle cx="6" cy="5.5" r="2.3" />
+        <path d="M1.8 13c0-2.3 1.8-3.7 4.2-3.7s4.2 1.4 4.2 3.7M10.5 3.6a2.3 2.3 0 0 1 0 3.9M12 9.7c1.4.5 2.2 1.7 2.2 3.3" />
       </>
     ),
   },

@@ -17,6 +17,7 @@ const { DateTime } = require('luxon');
 const supabase = require('./supabase');
 const { getUSDtoBRL } = require('../services/exchange.service');
 const { extractDomainPrefix } = require('./parser');
+const { carregarEstruturas } = require('./estruturas');
 
 const BASE = 'https://graph.facebook.com/v19.0';
 
@@ -103,6 +104,7 @@ async function computeOrcamentoContas(opts = {}) {
   const matchDominio = (campaignName) =>
     !prefixoFiltro || (extractDomainPrefix(campaignName) || '').toUpperCase() === prefixoFiltro;
 
+  await carregarEstruturas(); // siglas de pessoas p/ o parser achar o site certo
   const taxaUSD = await getUSDtoBRL();
 
   const { data: accounts } = await supabase

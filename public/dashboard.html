@@ -5057,10 +5057,11 @@ function populateEstruturaFilter(){
   if(!sel)return;
   const atual=sel.value;
   const estruturas=[...new Set((S.campRows||[]).map(r=>r.estrutura).filter(Boolean))]
-    .sort((a,b)=>Number(a.slice(1))-Number(b.slice(1)));
+    .sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+  const nomeEstr=Object.fromEntries((S.campRows||[]).filter(r=>r.estrutura_nome).map(r=>[r.estrutura,r.estrutura_nome]));
   const temSem=(S.campRows||[]).some(r=>!r.estrutura);
   sel.innerHTML='<option value="">Todas</option>'
-    +estruturas.map(e=>`<option value="${esc(e)}">${esc(e)}</option>`).join('')
+    +estruturas.map(e=>`<option value="${esc(e)}">${esc(nomeEstr[e]||e)}</option>`).join('')
     +(temSem&&estruturas.length?'<option value="__sem__">Sem estrutura</option>':'');
   // preserva a seleção se ainda existir
   if([...sel.options].some(o=>o.value===atual))sel.value=atual;
@@ -5163,7 +5164,7 @@ function renderCampTable(rows){
       :`<span title="Histórico agregado por nome (sem id de campanha)" style="font-size:.65rem;color:var(--muted);flex-shrink:0">·legado</span>`;
     // Badge de estrutura (E1, E2… do nome da campanha)
     const estrBadge=r.estrutura
-      ?`<span title="Estrutura ${esc(r.estrutura)}" class="mono" style="background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 5px;font-size:.65rem;font-weight:600;flex-shrink:0">${esc(r.estrutura)}</span>`
+      ?`<span title="Estrutura ${esc(r.estrutura)}" class="mono" style="background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 5px;font-size:.65rem;font-weight:600;flex-shrink:0">${esc(r.estrutura_nome||r.estrutura)}</span>`
       :'';
 
     // Sessão/Conversa é informativo; o semáforo vive no BREAKEVEN (canônico: <1 saudável)

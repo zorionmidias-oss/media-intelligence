@@ -3,11 +3,13 @@ import Shell from './app/Shell.jsx';
 import Filters from './app/Filters.jsx';
 import Overview from './pages/overview/Overview.jsx';
 import Campanhas from './pages/campanhas/Campanhas.jsx';
+import Estruturas from './pages/estruturas/Estruturas.jsx';
 import { periodPresets } from './lib/datas.js';
 
 const TITLES = {
   overview: 'Visão geral',
   campanhas: 'Campanhas',
+  estruturas: 'Estruturas',
   gam: 'Relatório GAM',
   contas: 'Contas',
   acessos: 'Acessos',
@@ -33,7 +35,8 @@ export default function App() {
     <Shell active={active} title={TITLES[active]} onNavigate={setActive} headerRight={headerRight}>
       {active === 'overview' && <Overview period={period} domain={domain} />}
       {active === 'campanhas' && <Campanhas period={period} domain={domain} />}
-      {active !== 'overview' && active !== 'campanhas' && (
+      {active === 'estruturas' && <Estruturas period={period} domain={domain} />}
+      {!['overview', 'campanhas', 'estruturas'].includes(active) && (
         <p className="placeholder">{TITLES[active]} — em construção</p>
       )}
     </Shell>

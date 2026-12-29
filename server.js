@@ -29,6 +29,7 @@ const { customHandler: relatorioCustomHandler } = require('./src/app/api/relator
 const diagnosticoHandler = require('./src/app/api/diagnostico/route');
 const funilConversaoHandler = require('./src/app/api/funil-conversao/route');
 const revenueByUtmHandler = require('./src/app/api/revenue-by-utm/route');
+const estruturasRoute = require('./src/app/api/estruturas/route');
 const roiPorPaisHandler = require('./src/app/api/roi-por-pais/route');
 const supabase = require('./src/lib/supabase');
 const { syncAll, fetchAndSaveHourly, syncPaginas } = require('./src/lib/sync');
@@ -621,6 +622,11 @@ app.post('/api/dominios/ignorar', requireAuth, async (req, res) => {
   if (error) return res.status(500).json({ error: error.message });
   res.json({ ok: true });
 });
+
+// ── Estruturas (sigla no nome da campanha → responsável) ─────────────────────
+app.get('/api/estruturas', requireAuth, estruturasRoute.listar);
+app.post('/api/estruturas', requireAuth, estruturasRoute.salvar);
+app.put('/api/estruturas/:id', requireAuth, estruturasRoute.salvar);
 
 // ── Metas ─────────────────────────────────────────────────────────────────────
 app.get('/api/metas', requireAuth, metasHandler);

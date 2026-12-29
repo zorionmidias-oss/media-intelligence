@@ -5,10 +5,12 @@ const METRICAS = require('../../../lib/metricas');
 const { fetchAll } = require('../../../lib/fetchAll');
 const { hojeBR, diasAtrasBR } = require('../../../lib/datas');
 const { extractEstrutura } = require('../../../lib/parser');
+const { carregarEstruturas } = require('../../../lib/estruturas');
 
 async function handler(req, res) {
   try {
     const { since, until, domain, tipo } = req.query;
+    const { nomes: nomesEstrutura } = await carregarEstruturas();
     // Datas do negócio no fuso BR — "hoje" UTC vira amanhã a partir das 21h BRT
     const dateFrom = since || diasAtrasBR(30);
     const dateTo = until || hojeBR();
@@ -119,6 +121,8 @@ async function handler(req, res) {
         };
       }
       const g = utmMap[key];
+      // Campanha renomeada (ex.: trocou de responsável) → vale o nome mais recente
+      if (r.campaign_id && r.campanha_meta) g.campanha_meta = r.campanha_meta;
       // Acumula por dia (mantém granularidade p/ a série de ROI da tendência)
       if (r.data) {
         const s = g._serie[r.data] || (g._serie[r.data] = { gasto: 0, fat: 0 });
@@ -179,12 +183,14 @@ async function handler(req, res) {
           return { data, roi: s.gasto > 0 ? +(((s.fat - s.gasto) / s.gasto) * 100).toFixed(2) : 0 };
         });
 
+        const estrutura = extractEstrutura(g.campanha_meta);
         return {
           ad_utm: g.ad_utm,
           campaign_id: g.campaign_id,
           pagina,
-          // "E1"/"E2"… do início do nome da campanha (convenção de estrutura)
-          estrutura: extractEstrutura(g.campanha_meta),
+          // Sigla do início do nome da campanha ("E1", "L"…) + nome do cadastro (null = sem cadastro)
+          estrutura,
+          estrutura_nome: nomesEstrutura[estrutura] || null,
           tipo: g.tipo,
           dominio: g.dominio,
           campanha_meta: g.campanha_meta,

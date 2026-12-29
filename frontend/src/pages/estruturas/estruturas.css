@@ -1,0 +1,12 @@
+/* Tela Estruturas — reaproveita tabela/chips de campanhas.css; aqui só o que é próprio. */
+.estruturas-page h2 { font-size: 14px; font-weight: 660; color: var(--fg); margin: 0 0 10px; }
+.estruturas-page .wrap + h2 { margin-top: 28px; }
+.estruturas-page .cmp-tbl { min-width: 560px; }
+.estruturas-page .est-form { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.estruturas-page .est-form label { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--mut); }
+.estruturas-page .search.sigla { min-width: 0; width: 120px; }
+.estruturas-page .est-btn { background: var(--acc); color: var(--onacc); border: none; border-radius: 9px; padding: 8px 14px; font-size: 12px; font-weight: 660; cursor: pointer; }
+.estruturas-page button:disabled { opacity: .5; cursor: default; }
+.estruturas-page .est-dica { font-size: 11.5px; color: var(--mut); margin: 8px 0 14px; }
+.estruturas-page .est-erro { font-size: 12.5px; color: var(--neg); margin: 0 0 14px; }
+.estruturas-page .inativa td { color: var(--mut); }

@@ -8,15 +8,41 @@ const FIRST_BRACKET_RE = /^\[([^\]]+)\]/;
 // depois pra não casar nomes tipo "E10X…" colados em texto.
 const ESTRUTURA_RE = /^\s*\[?\s*(E\d+)\s*\]?(?=[\s\[]|$)\s*/i;
 
-// "E1 [MKUKER] …" → "E1" | sem estrutura → null
+// Desde dez/2026 a estrutura também pode ser a sigla de uma pessoa: "[L] [MKUKER] …"
+// ou "L [MKUKER] …". Precisa vir seguida de outro colchete.
+const SIGLA_RE = /^\s*(?:\[\s*([A-Z0-9]{1,6})\s*\]|([A-Z0-9]{1,6}))\s*(?=\[\s*([^\]]+?)\s*\])/i;
+
+// Contexto vindo do banco (ver src/lib/estruturas.js — carregar antes de usar).
+let _siglas = new Set();
+let _prefixos = new Set();
+function configurarEstruturas({ siglas, prefixos }) {
+  _siglas = new Set((siglas || []).map(s => String(s).toUpperCase()));
+  _prefixos = new Set((prefixos || []).map(s => String(s).toUpperCase()));
+}
+
+// → { sigla, resto } | null
+function separarEstrutura(name) {
+  const s = String(name || '');
+  const e = s.match(ESTRUTURA_RE);
+  if (e) return { sigla: e[1].toUpperCase(), resto: s.slice(e[0].length) };
+  const m = s.match(SIGLA_RE);
+  if (!m) return null;
+  const sigla = (m[1] || m[2]).toUpperCase();
+  if (_prefixos.has(sigla)) return null; // site curto ("[EU] [CZ] …") não é estrutura
+  // Sem cadastro só vale se o colchete seguinte for site conhecido — assim a campanha
+  // de alguém ainda não cadastrado não some do dash.
+  if (!_siglas.has(sigla) && !_prefixos.has(m[3].toUpperCase())) return null;
+  return { sigla, resto: s.slice(m[0].length) };
+}
+
+// "E1 [MKUKER] …" → "E1" | "[L] [MKUKER] …" → "L" | sem estrutura → null
 function extractEstrutura(campaignName) {
-  const m = String(campaignName || '').match(ESTRUTURA_RE);
-  return m ? m[1].toUpperCase() : null;
+  return separarEstrutura(campaignName)?.sigla || null;
 }
 
 // Remove o token de estrutura para os parsers posicionais (prefixo = 1º colchete)
 function stripEstrutura(name) {
-  return String(name || '').replace(ESTRUTURA_RE, '');
+  return separarEstrutura(name)?.resto ?? String(name || '');
 }
 
 // "01-janefb" → "janefb" | "02_janefb" → "janefb"
@@ -201,4 +227,4 @@ function groupAdsByUTM(ads) {
   });
 }
 
-module.exports = { extractDomainPrefix, extractAdUTM, extractTipo, groupAdsByUTM, extractPaisSigla, extractNicho, extractEstrutura, stripEstrutura, resolveCountry, siglaParaEmoji, PAISES };
+module.exports = { extractDomainPrefix, extractAdUTM, extractTipo, groupAdsByUTM, extractPaisSigla, extractNicho, extractEstrutura, stripEstrutura, configurarEstruturas, resolveCountry, siglaParaEmoji, PAISES };

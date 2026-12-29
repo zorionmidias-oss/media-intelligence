@@ -11,6 +11,7 @@ const SCREENS = [
   { key: 'contas',         label: 'Contas Meta' },
   { key: 'diretorio',      label: 'Diretório' },
   { key: 'domains',        label: 'Domínios' },
+  { key: 'estruturas',     label: 'Estruturas' },
   { key: 'metas',          label: 'Metas' },
   { key: 'acessos',        label: 'Acessos', adminOnly: true },
 ];
@@ -130,6 +131,11 @@ const ROUTES = [
   R('POST', '/api/dominios/aprovar', ['domains'], 'write'),
   R('POST', '/api/dominios/ignorar', ['domains'], 'write'),
   R('POST', '/api/dominios', ['domains'], 'write'),
+
+  // estruturas
+  R('GET', '/api/estruturas', ['estruturas'], 'read'),
+  R('POST', '/api/estruturas', ['estruturas'], 'write'),
+  R('PUT', '/api/estruturas/:id', ['estruturas'], 'write'),
 
   // metas
   R('GET', '/api/metas', ['metas', 'overview'], 'read'),

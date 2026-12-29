@@ -3,6 +3,7 @@ const axios = require('axios');
 const { DateTime } = require('luxon');
 const supabase = require('./supabase');
 const { getBMConfigs, updateBMStatus } = require('./meta');
+const { carregarEstruturas } = require('./estruturas');
 const { fetchGAMReport, fetchGAMFunnelsByUTM, fetchGAMHourlyByDomain, fetchGAMUtmCampaigns, fetchGAMUtmSources } = require('./gam');
 const { getUSDtoBRL, getUSDtoBRLByDate } = require('../services/exchange.service');
 const { findAction, getResults, OBJECTIVE_ACTION_MAP, getResultadoMeta } = require('../services/attribution.service');
@@ -484,6 +485,7 @@ async function fetchMetaHourlyActions(date) {
 
 // Fetch GAM + Meta hourly data for one date and upsert into dados_hora.
 async function fetchAndSaveHourly(date) {
+  await carregarEstruturas(); // siglas de pessoas p/ o parser achar o site certo
   const { data: dominios } = await supabase
     .from('dominios')
     .select('id,prefixo_campanha,prefixo_ad_unit,codigo_pedido_gam,gam_fonte,ad_unit_filho')
@@ -877,6 +879,8 @@ async function syncAll(dateRange) {
     const until = dateRange?.until || today();
     const since = dateRange?.since || yesterday();
     const dr = { since, until };
+
+    await carregarEstruturas(); // siglas de pessoas p/ o parser achar o site certo
 
     // Load active domains from Supabase
     const { data: dominios, error: domErr } = await supabase
