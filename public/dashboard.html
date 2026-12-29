@@ -707,6 +707,15 @@
     body.no-domains #pend-badge{display:none!important}
     /* Acessos (RBAC) */
     .acessos-subtab.on{background:#3b82f6!important;color:#fff!important;border-color:transparent}
+    .rk{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,340px));gap:.75rem;margin:0 0 1.5rem;padding:0;list-style:none}
+    .rk-card{display:flex;align-items:center;gap:.875rem;background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:1rem;box-shadow:var(--shadow-card)}
+    .rk-card.p1{border-color:#D9A520;background:linear-gradient(135deg,rgba(217,165,32,.16),transparent 65%),var(--card)}
+    .rk-ico{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:var(--sec);display:grid;place-items:center;font-size:1.75rem;line-height:1}
+    .rk-tro{position:absolute;right:-6px;bottom:-4px;font-size:1.25rem}
+    .rk-tit{font-size:.75rem;color:var(--muted)}
+    .rk-nome{font-size:1rem;font-weight:600;color:var(--fg);overflow-wrap:anywhere}
+    .rk-lucro{font-size:.875rem;font-weight:600}
+    .rk-lucro.pos{color:var(--ok)}.rk-lucro.neg{color:var(--bad)}
     .ac-section-title{font-weight:600;font-size:.8rem;margin:14px 0 4px;color:var(--fg)}
     .ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
     .ac-tela-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--sec);border-radius:6px;padding:6px 8px}
@@ -1938,6 +1947,10 @@
 
     <!-- ESTRUTURAS (sigla no nome da campanha → pessoa) -->
     <div id="tab-estruturas" class="tab-panel">
+      <div class="sec" id="estr-rk" style="display:none">
+        <div class="chart-sub" style="margin-bottom:.75rem">Ranking da equipe — por lucro no período</div>
+        <ol class="rk" id="estr-rk-body"></ol>
+      </div>
       <div class="sec">
         <div class="chart-sub" style="margin-bottom:.75rem">Resultado por pessoa no período</div>
         <div class="tbl-wrap"><table>
@@ -5590,6 +5603,14 @@ async function loadEstruturas(){
     const d=await r.json();
     if(!r.ok)throw new Error(d.error||r.statusText);
     window._estr=d.cadastro;
+    const rk=d.ranking||[];
+    document.getElementById('estr-rk').style.display=rk.length?'':'none';
+    document.getElementById('estr-rk-body').innerHTML=rk.map(e=>`<li class="rk-card p${e.posicao}">
+      <div class="rk-ico" aria-hidden="true">${e.icone}${e.trofeu?`<span class="rk-tro">${e.trofeu}</span>`:''}</div>
+      <div><div class="rk-tit">${e.posicao}º lugar · <b>${esc(e.titulo)}</b></div><div class="rk-nome">${esc(e.nome)}</div>
+        <div class="rk-lucro ${e.lucro>=0?'pos':'neg'}"><span class="hideable-value">${BRL(e.lucro)}</span> de lucro</div>
+        ${e.falta==null?'':`<div class="rk-tit">Faltam <span class="hideable-value">${BRL(e.falta)}</span> para alcançar ${esc(e.acima)}</div>`}</div></li>`).join('');
+    setTimeout(aplicarClasseHideable,50);
     res.innerHTML=d.resultado.map(e=>{
       const cls=e.lucro>=0?'pos':'neg';
       const tag=e.sigla&&e.nome?` <span class="badge b-mut">${esc(e.sigla)}</span>`:'';
@@ -5605,7 +5626,7 @@ async function loadEstruturas(){
       ||'<tr><td colspan="4" class="empty">Ninguém cadastrado ainda</td></tr>';
   }catch(e){
     res.innerHTML=`<tr><td colspan="6" class="empty" style="color:var(--bad)">${esc(e.message)}</td></tr>`;
-    cad.innerHTML='';
+    cad.innerHTML='';document.getElementById('estr-rk').style.display='none';
   }
 }
 function abrirEstrutura(id,sigla){

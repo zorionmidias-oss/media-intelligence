@@ -6,6 +6,7 @@ const { hojeBR, diasAtrasBR } = require('../../../lib/datas');
 const { extractEstrutura } = require('../../../lib/parser');
 const { carregarEstruturas } = require('../../../lib/estruturas');
 const METRICAS = require('../../../lib/metricas');
+const { montarRanking } = require('../../../lib/ranking');
 
 // GET /api/estruturas?since&until&domain → { cadastro, resultado }
 async function listar(req, res) {
@@ -67,7 +68,8 @@ async function listar(req, res) {
       };
     }).sort((a, b) => b.lucro - a.lucro);
 
-    res.json({ cadastro, resultado });
+    // Quem é limitado por domínio não vê a equipe toda: seria um 1º lugar falso
+    res.json({ cadastro, resultado, ranking: restrito ? [] : montarRanking(resultado) });
   } catch (e) {
     console.error('[estruturas]', e.message);
     res.status(500).json({ error: e.message });

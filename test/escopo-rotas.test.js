@@ -179,7 +179,10 @@ test('Países, relatórios, orçamento e estruturas', async () => {
   assert.deepStrictEqual(await orc(ADM), [111, 222, 1]);
   const est = await ver(DOIS, `/api/estruturas?${Q}`);
   assert.deepStrictEqual([est.cadastro.map(e => e.sigla), est.resultado.map(e => e.sigla)], [['L'], ['L']]);
-  assert.strictEqual((await ver(ADM, `/api/estruturas?${Q}`)).cadastro.length, 2);
+  assert.deepStrictEqual(est.ranking, []);
+  const estAdm = await ver(ADM, `/api/estruturas?${Q}`);
+  assert.strictEqual(estAdm.cadastro.length, 2);
+  assert.deepStrictEqual(estAdm.ranking.map(r => [r.nome, r.titulo, r.lucro]), [['KAYKE', 'Mago', 200], ['LUCAS', 'Cavaleiro', 22]]);
 });
 test('Pausar, mudar orçamento e excluir: só no que é da pessoa', async () => {
   const casos = [['POST', 'campaign', 'c', '/toggle'], ['POST', 'campaign', 'c', '/budget'], ['DELETE', 'campaign', 'c', ''], ['POST', 'adset', 's', '/toggle'], ['POST', 'adset', 's', '/budget'], ['DELETE', 'adset', 's', ''], ['POST', 'ad', 'a', '/toggle'], ['DELETE', 'ad', 'a', ''], ['GET', 'campaign', 'c', '']];
