@@ -1,6 +1,7 @@
 'use strict';
 const { hojeBR, diasAtrasBR } = require('../../../lib/datas');
 const supabase = require('../../../lib/supabase');
+const { idsPermitidos, limitar } = require('../../../lib/escopo');
 const { computeOrcamentoContas } = require('../../../lib/orcamento');
 
 async function handler(req, res) {
@@ -25,6 +26,15 @@ async function handler(req, res) {
       prefixoFiltro = d?.prefixo_campanha || null;
     }
 
+    // Usuário limitado por domínio: só os sites dele (e só o escolhido, se escolheu um)
+    const restrito = idsPermitidos(req);
+    if (restrito) {
+      const { data: meus } = await supabase.from('dominios').select('id,prefixo_campanha').in('id', restrito);
+      prefixoFiltro = (meus || [])
+        .filter(d => d.prefixo_campanha && (!domainId || d.id === domainId))
+        .map(d => d.prefixo_campanha);
+    }
+
     // Orçamento de HOJE ao vivo (Meta) + conjuntos ativos sem gastar (travados)
     const { orcamentoHoje, porConta, stalled } = await computeOrcamentoContas({ prefixoFiltro });
 
@@ -35,8 +45,8 @@ async function handler(req, res) {
       qHoje = qHoje.eq('dominio_id', domainId);
       qPeriodo = qPeriodo.eq('dominio_id', domainId);
     }
-    const { data: rowsHoje } = await qHoje;
-    const { data: rowsPeriodo } = await qPeriodo;
+    const { data: rowsHoje } = await limitar(qHoje, req);
+    const { data: rowsPeriodo } = await limitar(qPeriodo, req);
 
     const usadoHoje    = (rowsHoje   || []).reduce((s, r) => s + Number(r.valor_gasto || 0), 0);
     const usadoPeriodo = (rowsPeriodo || []).reduce((s, r) => s + Number(r.valor_gasto || 0), 0);
@@ -56,7 +66,7 @@ async function handler(req, res) {
         dias,
         orcamento_estimado: true,
       },
-      por_conta: porConta,
+      por_conta: restrito ? [] : porConta, // contas somam todos os domínios
       conjuntos_sem_gasto: stalled,
     });
   } catch (err) {

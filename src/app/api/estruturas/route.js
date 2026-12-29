@@ -1,5 +1,6 @@
 'use strict';
 const supabase = require('../../../lib/supabase');
+const { idsPermitidos, limitar } = require('../../../lib/escopo');
 const { fetchAll } = require('../../../lib/fetchAll');
 const { hojeBR, diasAtrasBR } = require('../../../lib/datas');
 const { extractEstrutura } = require('../../../lib/parser');
@@ -24,10 +25,7 @@ async function listar(req, res) {
         .gte('data', since || diasAtrasBR(30)).lte('data', until || hojeBR())
         .order('data', { ascending: true }).order('id', { ascending: true });
       if (domainId) q = q.eq('dominio_id', domainId);
-      if (Array.isArray(req.allowedDominios)) {
-        q = q.in('dominio_id', req.allowedDominios.length ? req.allowedDominios : [-1]);
-      }
-      return q;
+      return limitar(q, req);
     });
     if (error) return res.status(500).json({ error: error.message });
 
@@ -49,7 +47,10 @@ async function listar(req, res) {
       g.campanhas++; g.gasto += c.gasto; g.receita += c.receita;
     }
     // Quem está ativo no cadastro aparece mesmo sem campanha no período
-    for (const e of est.lista) {
+    // (menos para quem é limitado por domínio: só vê quem roda nos sites dele)
+    const restrito = idsPermitidos(req);
+    const cadastro = restrito ? est.lista.filter(e => grupos[e.sigla]) : est.lista;
+    for (const e of cadastro) {
       if (e.ativo && !grupos[e.sigla]) grupos[e.sigla] = { campanhas: 0, gasto: 0, receita: 0 };
     }
     const resultado = Object.entries(grupos).map(([sigla, g]) => {
@@ -66,7 +67,7 @@ async function listar(req, res) {
       };
     }).sort((a, b) => b.lucro - a.lucro);
 
-    res.json({ cadastro: est.lista, resultado });
+    res.json({ cadastro, resultado });
   } catch (e) {
     console.error('[estruturas]', e.message);
     res.status(500).json({ error: e.message });

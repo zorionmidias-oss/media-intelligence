@@ -2,6 +2,7 @@
 const axios = require('axios');
 const { DateTime } = require('luxon');
 const supabase = require('../../../lib/supabase');
+const { idsPermitidos, limitar, idsDoUsuario } = require('../../../lib/escopo');
 const { getUSDtoBRLByDate } = require('../../../lib/gam');
 const { extractAdUTM, extractTipo } = require('../../../lib/parser');
 const { getResultadoMeta, findAction } = require('../../../services/attribution.service');
@@ -54,7 +55,9 @@ async function handler(req, res) {
     // sem filtro por nome. Duas páginas com anúncios homônimos nunca se misturam.
     const campaignId = req.query.campaign_id || null;
 
-    const cacheKey = `${campaignId || utm}:${since}:${until}:${adsetsOnly ? 'a' : 'f'}`;
+    // Usuário limitado por domínio: resultado e memória separados dos de quem vê tudo
+    const restrito = idsPermitidos(req);
+    const cacheKey = `${campaignId || utm}:${since}:${until}:${adsetsOnly ? 'a' : 'f'}${restrito ? ':d' + restrito.join(',') : ''}`;
     if (!noCache) {
       const hit = getCached(cacheKey);
       if (hit) {
@@ -72,7 +75,7 @@ async function handler(req, res) {
       .gte('data', since)
       .lte('data', until);
     dbQ = campaignId ? dbQ.eq('campaign_id', campaignId) : dbQ.eq('ad_utm', utm);
-    const { data: rows } = await dbQ;
+    const { data: rows } = await limitar(dbQ, req);
 
     const total = (rows || []).reduce((acc, r) => {
       acc.spend       += Number(r.valor_gasto      || 0);
@@ -165,6 +168,11 @@ async function handler(req, res) {
         console.warn(`[drilldown] ${acc.ad_account_id}:`, e.response?.data?.error?.message || e.message);
       })
     ));
+
+    if (restrito) {
+      const meus = await idsDoUsuario(req, 'adset_id');
+      for (const aid of [...adsetsMap.keys()]) if (!meus.has(String(aid))) adsetsMap.delete(aid);
+    }
 
     console.log(`[drilldown ${utm}] adsets encontrados: ${adsetsMap.size}`);
     if (adsetsMap.size === 0) {

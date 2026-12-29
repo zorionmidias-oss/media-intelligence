@@ -38,8 +38,11 @@ const { startScheduler } = require('./src/lib/scheduler');
 const { hashPassword, verifyPassword, generateToken, verifyToken, requireAuth, requireAdmin, COOKIE_NAME } = require('./src/lib/auth');
 const { registrarHistorico } = require('./src/lib/historico');
 const PERMS = require('./src/lib/permissions');
+const { idsPermitidos, limitar, idsDoUsuario, exigirDono } = require('./src/lib/escopo');
 
 const app = express();
+// Sem isto, /API/... casa com as rotas mas escapa do porteiro (que confere '/api/').
+app.enable('case sensitive routing');
 const PORT = process.env.PORT || 3000;
 const META_BASE = 'https://graph.facebook.com/v19.0';
 const COOKIE_OPTS = { httpOnly: true, sameSite: 'strict', maxAge: 7 * 24 * 3600 * 1000, path: '/' };
@@ -282,10 +285,10 @@ app.get('/api/intraday', requireAuth, intradayHandler);
 app.get('/api/roi-por-pais', requireAuth, roiPorPaisHandler);
 app.get('/api/diagnostico', requireAuth, diagnosticoHandler);
 app.get('/api/funil-conversao', requireAuth, funilConversaoHandler);
-app.get('/api/campanha-intraday/:campaignId', requireAuth, campanhaIntradayHandler);
+app.get('/api/campanha-intraday/:campaignId', requireAuth, exigirDono('campaign_id'), campanhaIntradayHandler);
 // Marcar campanha como otimizada HOJE (botão ✓ na aba Campanhas do redesign).
 // Upsert em `campanha_otimizacao` (1 linha por campaign_id); a aba lê ultima_otimizacao daí.
-app.post('/api/campanha/:campaignId/otimizada', requireAuth, async (req, res) => {
+app.post('/api/campanha/:campaignId/otimizada', requireAuth, exigirDono('campaign_id'), async (req, res) => {
   const campaignId = req.params.campaignId;
   if (!campaignId) return res.status(400).json({ error: 'campaign_id é obrigatório' });
   try {
@@ -689,12 +692,12 @@ app.post('/api/notificacoes/marcar-todas-lidas', requireAuth, marcarTodasLidas);
 app.get('/api/utms', requireAuth, async (req, res) => {
   const tipo = req.query.tipo;
   const last7 = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
-  const { data, error } = await supabase
+  const { data, error } = await limitar(supabase
     .from('ads_consolidados')
     .select('ad_utm, tipo')
     .gte('data', last7)
     .gt('valor_gasto', 0)
-    .not('ad_utm', 'is', null);
+    .not('ad_utm', 'is', null), req);
   if (error) return res.status(500).json({ error: error.message });
   const map = new Map();
   for (const r of data || []) {
@@ -708,11 +711,15 @@ app.get('/api/utms', requireAuth, async (req, res) => {
 });
 
 // ── Conjuntos ativos por UTM (ads ACTIVE na Meta → adset_ids distintos) ───────
-let _conjAtivosCache = { ts: 0, data: null };
-app.get('/api/utms/conjuntos-ativos', requireAuth, async (_req, res) => {
+let _conjAtivosCache = { ts: 0, data: null }; // data: utm → Set(adset_id)
+app.get('/api/utms/conjuntos-ativos', requireAuth, async (req, res) => {
   try {
+    const meus = idsPermitidos(req) ? await idsDoUsuario(req, 'adset_id') : null;
+    const contar = mapa => Object.fromEntries(Object.entries(mapa)
+      .map(([utm, set]) => [utm, meus ? [...set].filter(id => meus.has(String(id))).length : set.size])
+      .filter(([, n]) => n > 0));
     if (_conjAtivosCache.data && Date.now() - _conjAtivosCache.ts < 60000) {
-      return res.json(_conjAtivosCache.data);
+      return res.json(contar(_conjAtivosCache.data));
     }
     const { data: accounts } = await supabase
       .from('meta_accounts')
@@ -748,11 +755,8 @@ app.get('/api/utms/conjuntos-ativos', requireAuth, async (_req, res) => {
       }
     }
 
-    const out = Object.fromEntries(
-      Object.entries(adsetsPorUtm).map(([utm, set]) => [utm, set.size])
-    );
-    _conjAtivosCache = { ts: Date.now(), data: out };
-    res.json(out);
+    _conjAtivosCache = { ts: Date.now(), data: adsetsPorUtm };
+    res.json(contar(adsetsPorUtm));
   } catch (err) {
     console.error('[conjuntos-ativos]', err.message);
     res.status(500).json({ error: err.message });
@@ -768,7 +772,7 @@ app.get('/api/drilldown/:utm', requireAuth, drilldownHandler);
 // ── Gerenciador ───────────────────────────────────────────────────────────────
 
 // Campaign-level Meta actions
-app.post('/api/meta/campaign/:id/toggle', requireAuth, async (req, res) => {
+app.post('/api/meta/campaign/:id/toggle', requireAuth, exigirDono('campaign_id'), async (req, res) => {
   const { id } = req.params;
   const { status, account_id } = req.body || {};
   if (!status || !['ACTIVE','PAUSED'].includes(status))
@@ -784,7 +788,7 @@ app.post('/api/meta/campaign/:id/toggle', requireAuth, async (req, res) => {
   res.status(400).json({ error: lastErr });
 });
 
-app.post('/api/meta/campaign/:id/budget', requireAuth, async (req, res) => {
+app.post('/api/meta/campaign/:id/budget', requireAuth, exigirDono('campaign_id'), async (req, res) => {
   const { id } = req.params;
   const { daily_budget } = req.body || {};
   if (!daily_budget) return res.status(400).json({ error: 'daily_budget é obrigatório' });
@@ -799,7 +803,7 @@ app.post('/api/meta/campaign/:id/budget', requireAuth, async (req, res) => {
   res.status(400).json({ error: lastErr });
 });
 
-app.delete('/api/meta/campaign/:id', requireAuth, async (req, res) => {
+app.delete('/api/meta/campaign/:id', requireAuth, exigirDono('campaign_id'), async (req, res) => {
   const { id } = req.params;
   const { data: accounts } = await supabase.from('meta_accounts').select('*').eq('ativo', true);
   let lastErr = 'Nenhuma conta ativa';
@@ -812,7 +816,7 @@ app.delete('/api/meta/campaign/:id', requireAuth, async (req, res) => {
   res.status(400).json({ error: lastErr });
 });
 
-app.delete('/api/meta/adset/:id', requireAuth, async (req, res) => {
+app.delete('/api/meta/adset/:id', requireAuth, exigirDono('adset_id'), async (req, res) => {
   const { id } = req.params;
   const { data: accounts } = await supabase.from('meta_accounts').select('*').eq('ativo', true);
   let lastErr = 'Nenhuma conta ativa';
@@ -825,7 +829,7 @@ app.delete('/api/meta/adset/:id', requireAuth, async (req, res) => {
   res.status(400).json({ error: lastErr });
 });
 
-app.delete('/api/meta/ad/:id', requireAuth, async (req, res) => {
+app.delete('/api/meta/ad/:id', requireAuth, exigirDono('ad_id'), async (req, res) => {
   const { id } = req.params;
   const { data: accounts } = await supabase.from('meta_accounts').select('*').eq('ativo', true);
   let lastErr = 'Nenhuma conta ativa';
@@ -839,7 +843,7 @@ app.delete('/api/meta/ad/:id', requireAuth, async (req, res) => {
 });
 
 // Fetch campaign details for duplication
-app.get('/api/meta/campaign/:id', requireAuth, async (req, res) => {
+app.get('/api/meta/campaign/:id', requireAuth, exigirDono('campaign_id'), async (req, res) => {
   const { id } = req.params;
   const { data: accounts } = await supabase.from('meta_accounts').select('*').eq('ativo', true);
   for (const acc of accounts || []) {
@@ -917,7 +921,7 @@ app.delete('/api/ad-copies-templates/:id', requireAuth, adCopiesHandler);
 app.get('/api/historico/:utm', requireAuth, historicoHandler);
 
 // ── Meta Adset Actions ────────────────────────────────────────────────────────
-app.post('/api/meta/adset/:id/toggle', requireAuth, async (req, res) => {
+app.post('/api/meta/adset/:id/toggle', requireAuth, exigirDono('adset_id'), async (req, res) => {
   const adsetId = req.params.id;
   const { status, utm, adset_name } = req.body || {};
   if (!status || !['ACTIVE', 'PAUSED'].includes(status))
@@ -942,7 +946,7 @@ app.post('/api/meta/adset/:id/toggle', requireAuth, async (req, res) => {
   res.status(400).json({ error: lastErr });
 });
 
-app.post('/api/meta/adset/:id/budget', requireAuth, async (req, res) => {
+app.post('/api/meta/adset/:id/budget', requireAuth, exigirDono('adset_id'), async (req, res) => {
   const adsetId = req.params.id;
   const { daily_budget, utm, adset_name, budget_antes } = req.body || {};
   if (!daily_budget) return res.status(400).json({ error: 'daily_budget é obrigatório (em centavos)' });
@@ -966,7 +970,7 @@ app.post('/api/meta/adset/:id/budget', requireAuth, async (req, res) => {
   res.status(400).json({ error: lastErr });
 });
 
-app.post('/api/meta/ad/:id/toggle', requireAuth, async (req, res) => {
+app.post('/api/meta/ad/:id/toggle', requireAuth, exigirDono('ad_id'), async (req, res) => {
   const adId = req.params.id;
   const { status, ad_name } = req.body || {};
   if (!status || !['ACTIVE', 'PAUSED'].includes(status))
@@ -998,12 +1002,12 @@ app.get('/api/paises', requireAuth, async (req, res) => {
     const since = req.query.since || defaultSince;
     const until = req.query.until || defaultUntil;
 
-    const { data: rows, error } = await supabase
+    const { data: rows, error } = await limitar(supabase
       .from('ads_consolidados')
       .select('pais_sigla,pais_nome,pais_emoji,ad_utm,valor_gasto,faturamento_real,lucro,ecpm,tipo')
       .gte('data', since)
       .lte('data', until)
-      .neq('pais_sigla', '');
+      .neq('pais_sigla', ''), req);
 
     if (error) return res.status(500).json({ error: error.message });
 
@@ -1088,12 +1092,12 @@ function _apDefaults(req) {
 app.get('/api/analise-paises/nichos', requireAuth, async (req, res) => {
   try {
     const { since, until } = _apDefaults(req);
-    const { data, error } = await supabase
+    const { data, error } = await limitar(supabase
       .from('ads_consolidados')
       .select('nicho')
       .gte('data', since)
       .lte('data', until)
-      .not('nicho', 'is', null);
+      .not('nicho', 'is', null), req);
     if (error) return res.status(500).json({ error: error.message });
     const nichos = [...new Set((data || []).map(r => r.nicho).filter(Boolean))].sort();
     res.json(nichos);
@@ -1112,7 +1116,7 @@ app.get('/api/analise-paises/:sigla', requireAuth, async (req, res) => {
       .eq('pais_sigla', sigla);
     if (nicho) q = q.eq('nicho', nicho);
     if (tipo)  q = q.eq('tipo', tipo);
-    const { data: rows, error } = await q;
+    const { data: rows, error } = await limitar(q, req);
     if (error) return res.status(500).json({ error: error.message });
 
     const utmMap = {};
@@ -1159,7 +1163,7 @@ app.get('/api/analise-paises', requireAuth, async (req, res) => {
       .neq('pais_sigla', '');
     if (nicho) q = q.eq('nicho', nicho);
     if (tipo)  q = q.eq('tipo', tipo);
-    const { data: rows, error } = await q;
+    const { data: rows, error } = await limitar(q, req);
     if (error) return res.status(500).json({ error: error.message });
 
     const paisMap = {};

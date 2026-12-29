@@ -16,6 +16,19 @@ function dateMinusDays(isoDate, days) {
   return new Date(Date.UTC(y, m - 1, d - days)).toISOString().slice(0, 10);
 }
 
+// Soma as linhas da mesma hora (uma por domínio). eCPM: média ponderada por impressões.
+function porHora(rows, campos) {
+  const m = {};
+  for (const r of rows || []) {
+    const h = m[r.hora];
+    if (!h) { m[r.hora] = { ...r }; continue; }
+    const imp = Number(h.impressoes || 0) + Number(r.impressoes || 0);
+    if (imp > 0) h.ecpm = (Number(h.ecpm || 0) * Number(h.impressoes || 0) + Number(r.ecpm || 0) * Number(r.impressoes || 0)) / imp;
+    for (const c of campos) h[c] = Number(h[c] || 0) + Number(r[c] || 0);
+  }
+  return m;
+}
+
 async function handler(req, res) {
   try {
     const dataHoje  = spDateHoje();
@@ -25,27 +38,22 @@ async function handler(req, res) {
     const domain = req.query.domain;
     const useDomain = domain && domain !== 'all';
 
-    // Colaborador restrito a domínios precisa de um domínio permitido; senão, sem dados
-    // (não servir o agregado global, que mistura todos os domínios).
-    if (Array.isArray(req.allowedDominios)) {
-      let _reqId = null;
-      if (useDomain) {
-        if (/^\d+$/.test(String(domain))) _reqId = Number(domain);
-        else { const { data: _d } = await supabase.from('dominios').select('id').eq('nome', domain).maybeSingle(); _reqId = _d?.id ?? null; }
-      }
-      if (_reqId == null || !req.allowedDominios.includes(_reqId)) {
-        return res.json({ hoje: [], ontem: [], hora_atual: horaAtual, data_hoje: dataHoje, data_ontem: dataOntem, sem_dados: true });
-      }
-    }
-
+    // dids = domínios a somar; null = agregado global (só para quem vê tudo).
+    let dids = null;
     if (useDomain) {
       let dq = supabase.from('dominios').select('id');
       if (/^\d+$/.test(String(domain))) dq = dq.eq('id', Number(domain));
       else dq = dq.eq('nome', domain);
       const { data: dom } = await dq.maybeSingle();
-      const did = dom?.id ?? null;
+      dids = dom?.id ? [dom.id] : [];
+    }
+    // Usuário limitado por domínio: "todos" = soma dos domínios dele
+    if (Array.isArray(req.allowedDominios)) {
+      dids = dids ? dids.filter(d => req.allowedDominios.includes(d)) : req.allowedDominios;
+    }
 
-      if (!did) {
+    if (dids) {
+      if (!dids.length) {
         return res.json({
           hoje: [], ontem: [], hora_atual: horaAtual,
           data_hoje: dataHoje, data_ontem: dataOntem, sem_dados: true,
@@ -57,7 +65,7 @@ async function handler(req, res) {
         supabase.from('report_hora')
           .select('hora,receita,ecpm,impressoes')
           .eq('data', data)
-          .eq('dominio_id', did)
+          .in('dominio_id', dids)
           .order('hora', { ascending: true });
 
       // Meta: investimento + actions por hora por domínio (dados_hora do fetchAndSaveHourly)
@@ -65,7 +73,7 @@ async function handler(req, res) {
         supabase.from('dados_hora')
           .select('hora,investimento_brl,resultado,conversas,sessoes')
           .eq('data', data)
-          .eq('dominio_id', did)
+          .in('dominio_id', dids)
           .order('hora', { ascending: true });
 
       const [hojeGamRes, ontemGamRes, hojeMetaRes, ontemMetaRes] = await Promise.all([
@@ -74,8 +82,8 @@ async function handler(req, res) {
       ]);
 
       const mapDom = (gamRows, metaRows) => {
-        const gamByHora = Object.fromEntries((gamRows || []).map(r => [r.hora, r]));
-        const metaByHora = Object.fromEntries((metaRows || []).map(r => [r.hora, r]));
+        const gamByHora = porHora(gamRows, ['receita', 'impressoes']);
+        const metaByHora = porHora(metaRows, ['investimento_brl', 'resultado', 'conversas', 'sessoes']);
         // União das horas: GAM (receita) ∪ Meta (investimento). Sem isso, horas
         // com gasto Meta mas sem receita GAM não apareceriam.
         const horas = [...new Set([

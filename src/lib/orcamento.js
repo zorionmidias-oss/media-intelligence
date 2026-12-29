@@ -96,13 +96,14 @@ async function metaPaginado(url, params) {
 
 // Calcula o orçamento de HOJE por conta + lista de conjuntos travados (sem gasto).
 // opts.prefixoFiltro (uppercase): se setado, conta só campanhas cujo prefixo do
-// nome (1º [...]) bate com o domínio selecionado. Sem filtro = todas as contas.
+// nome (1º [...]) bate com o domínio selecionado. Aceita lista ([] = nenhuma).
+// Sem filtro = todas as contas.
 // Retorna { orcamentoHoje, porConta, stalled }.
 async function computeOrcamentoContas(opts = {}) {
-  const prefixoFiltro = opts.prefixoFiltro ? String(opts.prefixoFiltro).toUpperCase() : null;
+  const prefixos = opts.prefixoFiltro ? [].concat(opts.prefixoFiltro).map(p => String(p).toUpperCase()) : null;
   // Casa o nome da campanha com o domínio selecionado (mesma regra do sync)
   const matchDominio = (campaignName) =>
-    !prefixoFiltro || (extractDomainPrefix(campaignName) || '').toUpperCase() === prefixoFiltro;
+    !prefixos || prefixos.includes((extractDomainPrefix(campaignName) || '').toUpperCase());
 
   await carregarEstruturas(); // siglas de pessoas p/ o parser achar o site certo
   const taxaUSD = await getUSDtoBRL();

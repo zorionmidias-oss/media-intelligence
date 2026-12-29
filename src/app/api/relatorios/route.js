@@ -1,5 +1,6 @@
 'use strict';
 const supabase = require('../../../lib/supabase');
+const { limitar } = require('../../../lib/escopo');
 
 // Relatório customizável sobre ads_consolidados: o usuário escolhe dimensões
 // (agrupamento), métricas e filtros; agregação feita aqui em JS porque o
@@ -86,7 +87,7 @@ async function customHandler(req, res) {
       if (filtros.dominio_id)    q = q.eq('dominio_id', filtros.dominio_id);
       if (filtros.account_id)    q = q.eq('account_id', filtros.account_id);
       if (filtros.tipo)          q = q.eq('tipo', filtros.tipo);
-      return q;
+      return limitar(q, req);
     };
 
     const rows = await fetchAllPaginated(buildQuery(since, until));

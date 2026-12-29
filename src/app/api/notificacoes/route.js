@@ -1,5 +1,6 @@
 'use strict';
 const supabase = require('../../../lib/supabase');
+const { limitar } = require('../../../lib/escopo');
 
 async function handler(req, res) {
   try {
@@ -8,7 +9,7 @@ async function handler(req, res) {
     let q = supabase.from('notificacoes').select('*').order('created_at', { ascending: false }).limit(+limit);
     if (lidas === 'false') q = q.eq('lida', false);
 
-    const { data, error } = await q;
+    const { data, error } = await limitar(q, req);
     if (error) return res.status(500).json({ error: error.message });
     res.json(data || []);
   } catch (err) {
@@ -20,7 +21,7 @@ async function handler(req, res) {
 async function marcarLida(req, res) {
   try {
     const id = Number(req.params.id);
-    const { error } = await supabase.from('notificacoes').update({ lida: true }).eq('id', id);
+    const { error } = await limitar(supabase.from('notificacoes').update({ lida: true }).eq('id', id), req);
     if (error) return res.status(500).json({ error: error.message });
     res.json({ ok: true });
   } catch (err) {
@@ -30,7 +31,7 @@ async function marcarLida(req, res) {
 
 async function marcarTodasLidas(req, res) {
   try {
-    const { error } = await supabase.from('notificacoes').update({ lida: true }).eq('lida', false);
+    const { error } = await limitar(supabase.from('notificacoes').update({ lida: true }).eq('lida', false), req);
     if (error) return res.status(500).json({ error: error.message });
     res.json({ ok: true });
   } catch (err) {

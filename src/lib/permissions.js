@@ -1,26 +1,27 @@
 'use strict';
 
 // ── Telas (chaves alinhadas ao nav('<key>') do dashboard) ───────────────────
+// todosDominios: o conteúdo mistura domínios — só para quem tem "Todos os domínios".
 const SCREENS = [
   { key: 'overview',       label: 'Overview' },
   { key: 'campaigns',      label: 'Campanhas' },
   { key: 'analise-paises', label: 'Análise de País' },
   { key: 'gam',            label: 'Reports GAM' },
-  { key: 'funil',          label: 'Análise de Funil' },
+  { key: 'funil',          label: 'Análise de Funil', todosDominios: true },
   { key: 'relatorios',     label: 'Relatórios' },
-  { key: 'contas',         label: 'Contas Meta' },
-  { key: 'diretorio',      label: 'Diretório' },
-  { key: 'domains',        label: 'Domínios' },
+  { key: 'contas',         label: 'Contas Meta', todosDominios: true },
+  { key: 'diretorio',      label: 'Diretório', todosDominios: true },
+  { key: 'domains',        label: 'Domínios', todosDominios: true },
   { key: 'estruturas',     label: 'Estruturas' },
-  { key: 'metas',          label: 'Metas' },
+  { key: 'metas',          label: 'Metas', todosDominios: true },
   { key: 'acessos',        label: 'Acessos', adminOnly: true },
 ];
 
 // ── Elementos (UI + enforcement quando há rota/dado sensível) ───────────────
 const ELEMENTS = [
-  { key: 'ver_tokens',         label: 'Ver tokens das contas Meta', tela: 'contas' },
+  { key: 'ver_tokens',         label: 'Ver tokens das contas Meta', tela: 'contas', todosDominios: true },
   { key: 'ver_pais',           label: 'Ver país/sigla nas tabelas', tela: 'campaigns' },
-  { key: 'criar_campanha',     label: 'Criar campanhas (BOT)',      tela: 'campaigns' },
+  { key: 'criar_campanha',     label: 'Criar campanhas (BOT)',      tela: 'campaigns', todosDominios: true },
   { key: 'expandir_conjuntos', label: 'Expandir conjuntos por UTM', tela: 'campaigns' },
   { key: 'coluna_acoes',       label: 'Coluna de ações na tabela',  tela: 'campaigns' },
 ];
@@ -32,7 +33,7 @@ function rx(pattern) {
   return new RegExp('^' + re + '$');
 }
 const R = (method, pattern, screens, mode, element) => ({
-  method, re: rx(pattern), screens, mode, element,
+  id: `${method} ${pattern}`, method, re: rx(pattern), screens, mode, element,
   common: screens === 'common',
 });
 
@@ -59,6 +60,8 @@ const ROUTES = [
   R('GET', '/api/utms/conjuntos-ativos', ['campaigns'], 'read', 'expandir_conjuntos'),
   R('GET', '/api/utms', ['campaigns'], 'read'),
   R('GET', '/api/drilldown/:utm', ['campaigns'], 'read'),
+  R('GET', '/api/campanha-intraday/:campaignId', ['campaigns'], 'read'),
+  R('POST', '/api/campanha/:campaignId/otimizada', ['campaigns'], 'write'),
   R('GET', '/api/historico-campanhas/ultimo-numero', ['campaigns'], 'read'),
   R('GET', '/api/historico/:utm', ['campaigns'], 'read'),
   R('GET', '/api/meta/campaign/:id', ['campaigns'], 'read'),
@@ -144,6 +147,24 @@ const ROUTES = [
   R('DELETE', '/api/metas/:id', ['metas'], 'write'),
 ];
 
+// Rotas conferidas uma a uma: respeitam req.allowedDominios. Quem é limitado por
+// domínio só entra nestas — rota nova nasce fechada para essa pessoa. Antes de
+// incluir uma aqui, filtre por domínio (src/lib/escopo.js) e cubra em test/escopo-rotas.test.js.
+const POR_DOMINIO = new Set([
+  'GET /api/notificacoes', 'POST /api/notificacoes/:id/marcar-lida', 'POST /api/notificacoes/marcar-todas-lidas',
+  'GET /api/dominios',
+  'GET /api/overview', 'GET /api/funil-conversao', 'GET /api/orcamento-status', 'GET /api/intraday',
+  'GET /api/roi-por-pais',
+  'GET /api/gam-status', // só horários do último sync, sem valores
+  'GET /api/dashboard', 'GET /api/utms', 'GET /api/utms/conjuntos-ativos', 'GET /api/drilldown/:utm',
+  'GET /api/campanha-intraday/:campaignId', 'POST /api/campanha/:campaignId/otimizada', 'GET /api/historico/:utm',
+  'GET /api/meta/campaign/:id', 'POST /api/meta/campaign/:id/toggle', 'POST /api/meta/campaign/:id/budget',
+  'DELETE /api/meta/campaign/:id', 'POST /api/meta/adset/:id/toggle', 'POST /api/meta/adset/:id/budget',
+  'DELETE /api/meta/adset/:id', 'POST /api/meta/ad/:id/toggle', 'DELETE /api/meta/ad/:id',
+  'GET /api/paises', 'GET /api/analise-paises', 'GET /api/analise-paises/nichos', 'GET /api/analise-paises/:sigla',
+  'GET /api/reports-gam', 'POST /api/relatorios/custom', 'GET /api/estruturas',
+]);
+
 // ── Helpers ─────────────────────────────────────────────────────────────────
 function isAdmin(user) {
   return !user || (user.perfil !== 'colaborador'); // legado/admin = total
@@ -176,6 +197,7 @@ function checkAccess(user, method, path) {
   if (isAdmin(user)) return { allow: true };
   const r = findRoute(method, path);
   if (!r) return { allow: false, reason: 'rota não catalogada' };
+  if (allowedDomainIds(user) && !POR_DOMINIO.has(r.id)) return { allow: false, reason: 'mistura domínios' };
   if (r.common) return { allow: true };
   const perms = getPerms(user);
   const ok = (r.screens || []).some(s => hasScreen(perms, s, r.mode));
@@ -186,7 +208,13 @@ function checkAccess(user, method, path) {
 function resolvePermissions(user) {
   if (isAdmin(user)) return { admin: true };
   const p = getPerms(user);
-  return { admin: false, telas: p.telas || {}, dominios: p.dominios || { todos: false, ids: [] }, elementos: p.elementos || {} };
+  const telas = { ...p.telas }, elementos = { ...p.elementos };
+  if (allowedDomainIds(user)) { // some do menu o que a API vai negar
+    for (const s of SCREENS) if (s.todosDominios) delete telas[s.key];
+    for (const e of ELEMENTS) if (e.todosDominios) elementos[e.key] = false;
+    if (telas.estruturas) telas.estruturas = 'view'; // cadastro vale para todos os domínios
+  }
+  return { admin: false, telas, dominios: p.dominios || { todos: false, ids: [] }, elementos };
 }
 function catalogForUI() {
   return { screens: SCREENS.filter(s => !s.adminOnly), elements: ELEMENTS };
@@ -208,7 +236,7 @@ function sanitizePermissions(input) {
 }
 
 module.exports = {
-  SCREENS, ELEMENTS, ROUTES,
+  SCREENS, ELEMENTS, ROUTES, POR_DOMINIO,
   isAdmin, getPerms, hasScreen, elementBlocked, allowedDomainIds,
   findRoute, checkAccess, resolvePermissions, catalogForUI, sanitizePermissions,
 };

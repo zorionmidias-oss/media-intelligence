@@ -85,6 +85,7 @@ async function handler(req, res) {
         .select('ad_utm,valor_gasto,faturamento_real,sessoes_meta,resultado')
         .gte('data', prevDf).lte('data', prevDt).order('data', { ascending: true });
       if (domainId) q = q.eq('dominio_id', domainId);
+      if (restrito) q = q.in('dominio_id', restrito);
       return q;
     };
     const prevGamQ = () => {
@@ -93,6 +94,7 @@ async function handler(req, res) {
         .select('impressoes,total_clicks,ecpm_medio')
         .gte('data', prevDf).lte('data', prevDt).order('data', { ascending: true });
       if (domainId) q = q.eq('dominio_id', domainId);
+      if (restrito) q = q.in('dominio_id', restrito);
       return q;
     };
     // Task 14: queries dedicadas do trend fixo (30d) — independentes de since/until.
@@ -120,7 +122,9 @@ async function handler(req, res) {
     const todayStr = hojeBR();
     const inRange = todayStr >= df && todayStr <= dt;
     const usdToBrlP = getUSDtoBRL();
-    const metasP = supabase.from('metas').select('*').eq('ativa', true).is('dominio_id', null);
+    // Metas são do negócio inteiro — quem é limitado por domínio não as recebe
+    const metasP = restrito ? Promise.resolve({ data: [] })
+      : supabase.from('metas').select('*').eq('ativa', true).is('dominio_id', null);
     let previsaoRowsP = Promise.resolve({ data: [] });
     if (inRange) {
       let pq = supabase
@@ -128,6 +132,7 @@ async function handler(req, res) {
         .select('orcamento_total,valor_gasto,resultado,impressoes_gam,ecpm,account_id,updated_at')
         .eq('data', todayStr);
       if (domainId) pq = pq.eq('dominio_id', domainId);
+      if (restrito) pq = pq.in('dominio_id', restrito);
       previsaoRowsP = pq;
     }
 

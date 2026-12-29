@@ -1,5 +1,6 @@
 'use strict';
 const supabase = require('../../../lib/supabase');
+const { idsPermitidos, idsDoUsuario } = require('../../../lib/escopo');
 
 async function handler(req, res) {
   try {
@@ -14,7 +15,9 @@ async function handler(req, res) {
       .limit(50);
 
     if (error) return res.status(500).json({ error: error.message });
-    res.json(data || []);
+    if (!idsPermitidos(req)) return res.json(data || []);
+    const meus = await idsDoUsuario(req, 'adset_id'); // a tabela não tem dominio_id
+    res.json((data || []).filter(h => meus.has(String(h.adset_id))));
   } catch (err) {
     console.error('[historico]', err.message);
     res.status(500).json({ error: err.message });

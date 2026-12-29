@@ -1151,13 +1151,13 @@ async function forceSync(){
   S.busy=true;showOverlay();
   const{since,until}=getDates();
   try{
-    await fetch('/api/sync/forcar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dateRange:{since,until}})});
+    const sy=await fetch('/api/sync/forcar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dateRange:{since,until}})});
     S.campsLoaded=false;S.gamLoaded=false;
     await loadOverview();loadIntraday();
     const tab=document.querySelector('.bnav-btn.act[data-tab]')?.dataset.tab;
     if(tab==='campanhas')loadCamps();
     if(tab==='gam')loadGAM();
-    showToast('Sincronizado!');
+    showToast(sy.ok?'Sincronizado!':'Dados atualizados');
   }catch(e){showToast('Erro ao sincronizar');}
   finally{S.busy=false;hideOverlay();}
 }

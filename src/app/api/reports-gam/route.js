@@ -96,8 +96,7 @@ async function saveToCache(hourly, utmCampaigns, utmSources, df, dt, prefix, dom
   }
 }
 
-async function loadFromCache(df, dt, pfx, domainId) {
-  const did = domainId ?? 0; // 0 = global
+async function loadFromCache(df, dt, pfx, dids) {
 
   // report_utm_source ainda usa prefixo_ad_unit — só filtra se pfx não-vazio
   let srcQ = supabase.from('report_utm_source')
@@ -110,12 +109,12 @@ async function loadFromCache(df, dt, pfx, domainId) {
     supabase.from('report_hora')
       .select('hora,impressoes,nao_preenchidas,receita,ecpm,ctr,cliques,cpc')
       .gte('data', df).lte('data', dt)
-      .eq('dominio_id', did)
+      .in('dominio_id', dids || [0]) // 0 = global
       .order('hora'),
     supabase.from('report_utm_campaign')
       .select('utm_campaign,impressoes,receita,ecpm,ctr,cliques,cpc')
       .gte('data', df).lte('data', dt)
-      .eq('dominio_id', did)
+      .in('dominio_id', dids || [0]) // 0 = global
       .order('receita', { ascending: false }),
     srcQ,
   ]);
@@ -152,6 +151,23 @@ async function loadFromCache(df, dt, pfx, domainId) {
   return { hourly, utmCampaigns, utmSources, fromCache: true };
 }
 
+// Usuário com vários domínios: junta as linhas da mesma hora/UTM numa só.
+function juntar(rows, chave) {
+  const m = new Map();
+  for (const r of rows) {
+    const a = m.get(r[chave]);
+    if (!a) { m.set(r[chave], { ...r }); continue; }
+    const imp = a.impressoes + r.impressoes, clk = a.cliques + r.cliques;
+    a.ecpm = imp > 0 ? (a.ecpm * a.impressoes + r.ecpm * r.impressoes) / imp : 0;
+    a.ctr = imp > 0 ? (a.ctr * a.impressoes + r.ctr * r.impressoes) / imp : 0;
+    a.cpc = clk > 0 ? (a.cpc * a.cliques + r.cpc * r.cliques) / clk : 0;
+    a.receita += r.receita;
+    if (r.nao_preenchidas != null) a.nao_preenchidas += r.nao_preenchidas;
+    a.impressoes = imp; a.cliques = clk;
+  }
+  return [...m.values()];
+}
+
 async function handler(req, res) {
   try {
     const { since, until, domain } = req.query;
@@ -179,9 +195,14 @@ async function handler(req, res) {
       adUnitPrefix = rawPrefix ? rawPrefix.toLowerCase() : null;
     }
 
-    // Colaborador restrito a domínios precisa selecionar um domínio permitido; senão,
-    // não servir o agregado global do cache GAM (evita vazamento entre domínios).
-    if (Array.isArray(req.allowedDominios) && (domainId == null || !req.allowedDominios.includes(Number(domainId)))) {
+    // Usuário limitado por domínio: "todos" = soma dos domínios dele, nunca o global.
+    const restrito = Array.isArray(req.allowedDominios);
+    let dids = domainId ? [domainId] : null; // null = todos
+    if (restrito) {
+      const escolheu = domain && domain !== 'all';
+      dids = escolheu ? (dids || []).filter(d => req.allowedDominios.includes(Number(d))) : req.allowedDominios;
+    }
+    if (dids && !dids.length) {
       return res.json({
         fromCache: true,
         kpis: { ecpm: 0, rps: 0, taxaProgramatica: 0, viewability: 0, cpc: 0, ctr: 0, cliques_gam: 0, faturamento: 0, impressions: 0, par: 0, sessoes: 0, resultado: 0, conversas: 0, custo_resultado: 0, anterior: null },
@@ -204,7 +225,7 @@ async function handler(req, res) {
         .from('blocos_anuncio')
         .select('nome_bloco,impressoes,total_clicks,receita_total,ecpm_medio,taxa_correspondencia_programatica')
         .gte('data', df).lte('data', dt).order('data', { ascending: true });
-      if (domainId) q = q.eq('dominio_id', domainId);
+      if (dids) q = q.in('dominio_id', dids);
       return q;
     };
     const adsQ = () => {
@@ -212,7 +233,7 @@ async function handler(req, res) {
         .from('ads_consolidados')
         .select('viewability,impressoes_gam,cpc_gam,ctr_gam,cliques_gam,valor_gasto,sessoes_meta,resultado,conversas_meta')
         .gte('data', df).lte('data', dt).order('data', { ascending: true }).order('id', { ascending: true });
-      if (domainId) q = q.eq('dominio_id', domainId);
+      if (dids) q = q.in('dominio_id', dids);
       return q;
     };
     const prevGamQ = () => {
@@ -220,7 +241,7 @@ async function handler(req, res) {
         .from('blocos_anuncio')
         .select('impressoes,receita_total,ecpm_medio')
         .gte('data', anteriorDf).lte('data', anteriorDt).order('data', { ascending: true });
-      if (domainId) q = q.eq('dominio_id', domainId);
+      if (dids) q = q.in('dominio_id', dids);
       return q;
     };
     const prevAdsQ = () => {
@@ -228,7 +249,7 @@ async function handler(req, res) {
         .from('ads_consolidados')
         .select('impressoes_gam,cpc_gam,cliques_gam')
         .gte('data', anteriorDf).lte('data', anteriorDt).order('data', { ascending: true }).order('id', { ascending: true });
-      if (domainId) q = q.eq('dominio_id', domainId);
+      if (dids) q = q.in('dominio_id', dids);
       return q;
     };
 
@@ -237,13 +258,23 @@ async function handler(req, res) {
 
     let hourly, utmCampaigns, utmSources, fromCache = false;
 
-    if (useCached) {
-      const cached = await loadFromCache(df, dt, pfx, domainId);
+    if (useCached || restrito) {
+      const cached = await loadFromCache(df, dt, pfx, dids);
       hourly       = cached.hourly;
       utmCampaigns = cached.utmCampaigns;
       utmSources   = cached.utmSources;
       // Só considera cache válido se trouxe dados reais
       fromCache = cached.hourly.length > 0 || cached.utmCampaigns.length > 0;
+    }
+    if (restrito) {
+      // Só o que está gravado por domínio: a busca ao vivo e o utm_source não separam
+      // domínio com segurança.
+      fromCache = true;
+      utmSources = [];
+      if (dids.length > 1) {
+        hourly = juntar(hourly, 'hora').sort((a, b) => a.hora - b.hora);
+        utmCampaigns = juntar(utmCampaigns, 'utm_campaign').sort((a, b) => b.receita - a.receita);
+      }
     }
 
     // Fallback ao vivo: cache vazio OU ?cached=false forçado

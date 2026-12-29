@@ -2592,6 +2592,7 @@
       <div class="ac-section-title">Domínios</div>
       <label style="display:flex;align-items:center;gap:6px;margin:4px 0;cursor:pointer"><input type="checkbox" id="ac-dom-todos" onchange="acessoToggleDomTodos()" /> Todos os domínios</label>
       <div id="ac-dominios" class="ac-grid"></div>
+      <div class="chart-sub" id="ac-dom-aviso" style="margin:6px 0 0">Com domínios escolhidos, a pessoa usa o dash só com os dados deles. O que mistura todos os domínios (apagado nas listas) fica fechado para ela.</div>
       <div class="ac-section-title">Elementos</div>
       <div id="ac-elementos" class="ac-grid"></div>
     </div>
@@ -5833,7 +5834,7 @@ function buildPermControls(perms){
   // Telas
   document.getElementById('ac-telas').innerHTML=(_acCatalogo.screens||[]).map(s=>{
     const v=(perms.telas||{})[s.key]||'';
-    return `<div class="ac-tela-row"><span>${esc(s.label)}</span>
+    return `<div class="ac-tela-row"${s.todosDominios?' data-so-todos title="Esta tela mistura todos os domínios"':''}><span>${esc(s.label)}</span>
       <select data-tela="${s.key}">
         <option value=""${v===''?' selected':''}>Sem acesso</option>
         <option value="view"${v==='view'?' selected':''}>Ver</option>
@@ -5850,7 +5851,7 @@ function buildPermControls(perms){
   // Elementos
   document.getElementById('ac-elementos').innerHTML=(_acCatalogo.elements||[]).map(e=>{
     const ck=(perms.elementos||{})[e.key]===true?' checked':'';
-    return `<label class="ac-chk"><input type="checkbox" data-el="${e.key}"${ck} /> ${esc(e.label)}</label>`;
+    return `<label class="ac-chk"${e.todosDominios?' data-so-todos title="Vale para todos os domínios"':''}><input type="checkbox" data-el="${e.key}"${ck} /> ${esc(e.label)}</label>`;
   }).join('');
   acessoToggleDomTodos();
 }
@@ -5870,6 +5871,9 @@ function acessoTogglePerfil(){
 function acessoToggleDomTodos(){
   const todos=document.getElementById('ac-dom-todos').checked;
   document.querySelectorAll('#ac-dominios input[data-dom]').forEach(i=>{i.disabled=todos;i.parentElement.style.opacity=todos?.45:1;});
+  // Telas/elementos que misturam domínios: só para quem tem todos (o servidor também nega)
+  document.querySelectorAll('#ac-colab-config [data-so-todos]').forEach(el=>{el.style.opacity=todos?1:.45;el.querySelector('select,input').disabled=!todos;});
+  document.getElementById('ac-dom-aviso').style.display=todos?'none':'';
 }
 function openModalNovoAcesso(){
   document.getElementById('modal-acesso-title').textContent='Novo acesso';
@@ -5907,7 +5911,10 @@ async function salvarAcesso(){
   if(!email){showToast('err','Email/usuário é obrigatório');return;}
   if(!id&&(!senha||senha.length<4)){showToast('err','Senha mínima de 4 caracteres');return;}
   const body={nome,email,perfil};
-  if(perfil==='colaborador')body.permissoes=collectPerms();
+  if(perfil==='colaborador'){
+    body.permissoes=collectPerms();
+    if(!body.permissoes.dominios.todos&&!body.permissoes.dominios.ids.length){showToast('err','Escolha pelo menos um domínio (ou marque todos)');return;}
+  }
   if(!id)body.senha=senha;
   const btn=document.getElementById('btn-salvar-acesso');btn.disabled=true;
   try{
