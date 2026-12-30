@@ -111,7 +111,7 @@
     .sb.col .sb-foot-lbl{opacity:0;width:0;overflow:hidden}
 
     /* ── MAIN ── */
-    .main{flex:1;min-width:0;margin-left:var(--sw);display:flex;flex-direction:column;height:100vh;transition:margin-left .3s ease}
+    .main{position:relative;flex:1;min-width:0;margin-left:var(--sw);display:flex;flex-direction:column;height:100vh;transition:margin-left .3s ease}
     .main.col{margin-left:72px}
 
     /* ── HEADER ── */
@@ -568,29 +568,21 @@
     .pag-conta{font-size:.75rem;color:var(--muted)}
     .pag-footer{display:flex;align-items:center;gap:.375rem;font-size:.75rem;color:var(--muted);margin-top:.25rem}
     .pag-empty{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:.875rem}
-    /* ── LOADING OVERLAY ── */
-    .loading-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:99999;transition:opacity .3s ease,visibility .3s ease}
-    .loading-overlay.hide{opacity:0;visibility:hidden;pointer-events:none}
-    .loading-content{display:flex;flex-direction:column;align-items:center;gap:40px}
-    .loading-text{color:var(--muted)!important;font-size:12px!important;letter-spacing:.2em!important;text-transform:uppercase!important;font-weight:500!important;animation:pulse-text 1.5s ease-in-out infinite}
-    @keyframes pulse-text{0%,100%{opacity:.4}50%{opacity:1}}
-    /* box loader */
-    .boxes{--size:32px;--duration:800ms;height:calc(var(--size)*2);width:calc(var(--size)*3);position:relative;transform-style:preserve-3d;transform-origin:50% 50%;transform:rotateX(60deg) rotateZ(45deg) rotateY(0deg) translateZ(0px)}
-    .box{width:var(--size);height:var(--size);top:0;left:0;position:absolute;transform-style:preserve-3d}
-    .box.box-1{transform:translate(100%,0);animation:box1 var(--duration) linear infinite}
-    .box.box-2{transform:translate(0,100%);animation:box2 var(--duration) linear infinite}
-    .box.box-3{transform:translate(100%,100%);animation:box3 var(--duration) linear infinite}
-    .box.box-4{transform:translate(200%,0);animation:box4 var(--duration) linear infinite}
-    .box>.face{--background:var(--accent);--translateZ:calc(var(--size)/2);--rotateY:0deg;--rotateX:0deg;position:absolute;height:100%;width:100%;background:var(--background);top:auto;right:auto;bottom:auto;left:auto;transform:rotateY(var(--rotateY)) rotateX(var(--rotateX)) translateZ(var(--translateZ))}
-    .box>.face.face-front{--rotateY:0deg;--background:var(--accent)}
-    .box>.face.face-right{--rotateY:90deg;--background:color-mix(in srgb,var(--accent) 65%,transparent);width:var(--size);left:100%;--translateZ:calc(var(--size)/-2)}
-    .box>.face.face-top{--rotateX:-90deg;--background:color-mix(in srgb,var(--accent) 35%,transparent);height:var(--size);top:100%;--translateZ:calc(var(--size)/-2)}
-    .box>.face.face-back{--rotateY:180deg;--background:color-mix(in srgb,var(--accent) 50%,transparent);--translateZ:calc(var(--size)/-2)}
-    @keyframes box1{0%,50%{transform:translate(100%,0)}100%{transform:translate(200%,0)}}
-    @keyframes box2{0%{transform:translate(0,100%)}50%{transform:translate(0,0)}100%{transform:translate(100%,0)}}
-    @keyframes box3{0%,50%{transform:translate(100%,100%)}100%{transform:translate(0,100%)}}
-    @keyframes box4{0%{transform:translate(200%,0)}50%{transform:translate(200%,100%)}100%{transform:translate(100%,100%)}}
-    @supports not (background:color-mix(in srgb,red,blue)){.box>.face.face-right{--background:var(--accent);opacity:.65}.box>.face.face-top{--background:var(--accent);opacity:.35}.box>.face.face-back{--background:var(--accent);opacity:.50}}
+    /* ── CARREGANDO: a logo se desenha sobre a tela borrada ── */
+    .loading-overlay{position:absolute;inset:var(--th) 0 0;z-index:29;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;background:color-mix(in srgb,var(--bg) 36%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .22s ease .12s}
+    .loading-overlay.hide{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s}
+    .carr-logo{width:min(20rem,68%);overflow:visible}
+    .carr-logo text{font:italic 700 92px 'Playfair Display',Georgia,serif!important;text-anchor:middle}
+    .carr-traco{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:330;animation:carr-traco 2.4s cubic-bezier(.5,0,.3,1) infinite}
+    .carr-cheio{fill:var(--fg);animation:carr-cheio 2.4s ease infinite}
+    .loading-overlay.hide text{animation-play-state:paused}
+    .loading-text{font-size:.875rem;font-weight:500;color:var(--fg);min-height:1.3em;text-align:center}
+    @keyframes carr-traco{0%{stroke-dashoffset:330}48%{stroke-dashoffset:0;opacity:1}64%,100%{stroke-dashoffset:0;opacity:0}}
+    @keyframes carr-cheio{0%,38%{opacity:0}58%,86%{opacity:1}100%{opacity:0}}
+    @media(prefers-reduced-motion:reduce){.carr-logo text{animation:none}.carr-traco{display:none}}
+    /* abertura do dash: cobre tudo até o menu da pessoa estar pronto */
+    .loading-overlay.inicio{position:fixed;inset:0;z-index:99999;padding:var(--th) 0 0 var(--sw);background:var(--bg)}
+    @media(max-width:768px){.loading-overlay.inicio{padding-left:72px}}
 
     /* ── SORTABLE HEADERS ── */
     thead th.sortable{cursor:pointer;user-select:none}
@@ -1358,39 +1350,6 @@
 </head>
 <body>
 
-<!-- ═══ LOADING OVERLAY ═══ -->
-<div id="loading-overlay" class="loading-overlay">
-  <div class="loading-content">
-    <div class="boxes">
-      <div class="box box-1">
-        <div class="face face-front"></div>
-        <div class="face face-right"></div>
-        <div class="face face-top"></div>
-        <div class="face face-back"></div>
-      </div>
-      <div class="box box-2">
-        <div class="face face-front"></div>
-        <div class="face face-right"></div>
-        <div class="face face-top"></div>
-        <div class="face face-back"></div>
-      </div>
-      <div class="box box-3">
-        <div class="face face-front"></div>
-        <div class="face face-right"></div>
-        <div class="face face-top"></div>
-        <div class="face face-back"></div>
-      </div>
-      <div class="box box-4">
-        <div class="face face-front"></div>
-        <div class="face face-right"></div>
-        <div class="face face-top"></div>
-        <div class="face face-back"></div>
-      </div>
-    </div>
-    <p class="loading-text" id="loading-text">Carregando...</p>
-  </div>
-</div>
-
 <!-- ═══ SIDEBAR ═══ -->
 <aside class="sb" id="sb">
   <div class="sb-logo">
@@ -1557,6 +1516,12 @@
       <div class="avatar" title="Sair" onclick="logout()" style="cursor:pointer">2J</div>
     </div>
   </header>
+
+  <!-- Carregando -->
+  <div id="loading-overlay" class="loading-overlay inicio" role="status" aria-label="Carregando">
+    <svg class="carr-logo" viewBox="0 0 400 130" aria-hidden="true"><text class="carr-cheio" x="200" y="90">2Junior's</text><text class="carr-traco" x="200" y="90">2Junior's</text></svg>
+    <p class="loading-text" id="loading-text"></p>
+  </div>
 
   <div class="content">
 
@@ -2784,25 +2749,27 @@ function animateTo(el,target,formatter,duration=900){
   requestAnimationFrame(step);
 }
 
-/* ═══ LOADING OVERLAY ═══ */
-window.showLoading=function(msg='Carregando...'){
-  const ol=document.getElementById('loading-overlay');
-  if(!ol)return;
-  const t=document.getElementById('loading-text');
-  if(t)t.textContent=msg;
-  ol.classList.remove('hide');
-};
-window.hideLoading=function(){
-  const ol=document.getElementById('loading-overlay');
-  if(ol)ol.classList.add('hide');
-};
-function showOverlay(msg='Carregando...'){window.showLoading(msg);}
-function hideOverlay(){window.hideLoading();}
-window.addEventListener('load',()=>{setTimeout(window.hideLoading,400);});
+/* ═══ CARREGANDO ═══ */
+// Cada carregamento pertence a uma tela: só cobre quando a pessoa está nela.
+// showOverlay devolve a função que encerra aquele carregamento.
+const _carregando=new Set();
+function pintaCarregando(){
+  const ol=document.getElementById('loading-overlay'),meus=[..._carregando].filter(c=>c.tela===S.tab);
+  document.getElementById('loading-text').textContent=meus.map(c=>c.msg).filter(Boolean).pop()||'';
+  if(meus.length&&ol.classList.contains('hide'))ol.getAnimations({subtree:true}).forEach(a=>{if(a.animationName)a.currentTime=0;});
+  ol.classList.toggle('hide',!meus.length);
+}
+function showOverlay(msg='',tela=S.tab){
+  const c={msg,tela};
+  _carregando.add(c);pintaCarregando();
+  return()=>{_carregando.delete(c);pintaCarregando();};
+}
+const fimAbertura=showOverlay('','overview');
+window.addEventListener('load',()=>{setTimeout(()=>document.getElementById('loading-overlay').classList.remove('inicio'),400);setTimeout(fimAbertura,20000);});
 
 /* ═══ REFRESH / FORCE SYNC ═══ */
 async function refreshAll(){
-  showOverlay('Atualizando dados...');
+  const fim=showOverlay('Atualizando dados…');
   try{
     await loadData(false);
     if(S.tab==='campaigns') loadCampaignsDB(S.campTipo||'bot');
@@ -2810,11 +2777,11 @@ async function refreshAll(){
     if(S.tab==='estruturas') loadEstruturas();
     if(S.tab==='ranking') loadRanking();
   }catch(e){console.error('[refreshAll]',e)}
-  finally{hideOverlay();}
+  finally{fim();}
 }
 
 async function forceSync(){
-  showOverlay('Sincronizando com Meta e GAM...');
+  const fim=showOverlay('Sincronizando com Meta e GAM…');
   try{
     await loadData(true);
     if(S.tab==='campaigns') loadCampaignsDB(S.campTipo||'bot');
@@ -2822,34 +2789,7 @@ async function forceSync(){
     if(S.tab==='estruturas') loadEstruturas();
     if(S.tab==='ranking') loadRanking();
   }catch(e){console.error('[forceSync]',e)}
-  finally{hideOverlay();}
-}
-
-/* ═══ SKELETON LOADING ═══ */
-function showLoading(){
-  const ids=['kpi-fat','kpi-inv','kpi-lucro','kpi-roi'];
-  ids.forEach(id=>{
-    const el=document.getElementById(id);
-    if(el){el.textContent='R$ 000,00';el.classList.add('skeleton');}
-  });
-  const ds=document.getElementById('delay-spin-ico');
-  const dd=document.getElementById('delay-dot');
-  if(ds)ds.style.display='inline';
-  if(dd)dd.style.display='none';
-  document.getElementById('delay-txt').textContent='GAM…';
-  const fs=document.getElementById('force-spin-ico');
-  if(fs)fs.style.display='inline';
-  fs&&fs.classList.add('spin-ico');
-}
-
-function hideLoading(){
-  document.querySelectorAll('.skeleton').forEach(el=>el.classList.remove('skeleton'));
-  const ds=document.getElementById('delay-spin-ico');
-  const dd=document.getElementById('delay-dot');
-  if(ds)ds.style.display='none';
-  if(dd)dd.style.display='';
-  const fs=document.getElementById('force-spin-ico');
-  if(fs){fs.style.display='none';fs.classList.remove('spin-ico');}
+  finally{fim();}
 }
 
 /* ═══ PAINEL — peças comuns das telas ═══ */
@@ -3013,22 +2953,22 @@ function nav(id,btn){
   btn.classList.add('on');
   document.getElementById('tab-'+id).classList.add('on');
   document.getElementById('hdr-title').textContent=TITLES[id]||id;
-  S.tab=id;
+  S.tab=id;pintaCarregando();
   const hf=document.querySelector('.hdr-filters');
   if(hf)hf.style.display=TABS_SEM_FILTROS.includes(id)?'none':'flex';
   // Deep-link: URL reflete a aba ativa (F5/compartilhar volta pra mesma tela)
   try{history.replaceState(null,'','#'+id);}catch(_){}
-  if(id==='analise-paises'){showOverlay('Carregando…');loadAnalisePaises().finally(hideOverlay);return;}
-  if(id==='campaigns'){showOverlay('Carregando...');loadCampaignsDB(S.campTipo||'bot').finally(hideOverlay);return;}
-  if(id==='domains'){showOverlay('Carregando...');loadDominios().finally(hideOverlay);return;}
-  if(id==='gam'){showOverlay('Carregando...');loadGAMReport().finally(hideOverlay);return;}
-  if(id==='contas'){showOverlay('Carregando...');loadContas().finally(hideOverlay);}
-  if(id==='estruturas'){showOverlay('Carregando…');loadEstruturas().finally(hideOverlay);}
-  if(id==='ranking'){showOverlay('Carregando…');loadRanking().finally(hideOverlay);}
-  if(id==='diretorio'){showOverlay('Carregando…');loadDiretorio().finally(hideOverlay);}
-  if(id==='acessos'){showOverlay('Carregando…');loadAcessos().finally(hideOverlay);}
-  if(id==='funil'){showOverlay('Carregando…');initFunilTab().finally(hideOverlay);}
-  if(id==='criar-campanha'){showOverlay('Carregando templates…');initCriarCampanha().finally(hideOverlay);}
+  if(id==='analise-paises'){loadAnalisePaises().finally(showOverlay());return;}
+  if(id==='campaigns'){loadCampaignsDB(S.campTipo||'bot').finally(showOverlay());return;}
+  if(id==='domains'){loadDominios().finally(showOverlay());return;}
+  if(id==='gam'){loadGAMReport().finally(showOverlay());return;}
+  if(id==='contas'){loadContas().finally(showOverlay());}
+  if(id==='estruturas'){loadEstruturas().finally(showOverlay());}
+  if(id==='ranking'){loadRanking().finally(showOverlay());}
+  if(id==='diretorio'){loadDiretorio().finally(showOverlay());}
+  if(id==='acessos'){loadAcessos().finally(showOverlay());}
+  if(id==='funil'){initFunilTab().finally(showOverlay());}
+  if(id==='criar-campanha'){initCriarCampanha().finally(showOverlay('Carregando templates…'));}
   if(id==='relatorios'){initRelTab();}
 }
 
@@ -3085,7 +3025,7 @@ async function relGerar(){
   if(conta)filtros.account_id=conta;
   const tipo=document.getElementById('rel-f-tipo').value;
   if(tipo)filtros.tipo=tipo;
-  showOverlay('Gerando relatório…');
+  const fim=showOverlay('Gerando relatório…');
   try{
     _relResult=await apiFetch('/api/relatorios/custom',{method:'POST',body:JSON.stringify({
       since,until,dimensoes:dims,metricas:mets,filtros,
@@ -3097,7 +3037,7 @@ async function relGerar(){
     relRenderExtras();
     ['rel-exp-csv','rel-exp-xlsx','rel-exp-pdf'].forEach(id=>document.getElementById(id).disabled=false);
   }catch(e){showToast('err','Erro ao gerar relatório: '+e.message);}
-  finally{hideOverlay();}
+  finally{fim();}
 }
 
 /* ── Insights + Gráfico ── */
@@ -3376,7 +3316,7 @@ function relLoadScript(src){
 
 async function relExportXLSX(){
   if(!_relResult)return;
-  showOverlay('Gerando Excel…');
+  const fim=showOverlay('Gerando Excel…');
   try{
     await relLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
     const wb=XLSX.utils.book_new();
@@ -3399,7 +3339,7 @@ async function relExportXLSX(){
     XLSX.utils.book_append_sheet(wb,ws,'Dados');
     XLSX.writeFile(wb,relFileName('xlsx'));
   }catch(e){showToast('err','Erro no Excel: '+e.message);}
-  finally{hideOverlay();}
+  finally{fim();}
 }
 
 // Desenha a faixa de cards de insights no PDF e retorna o novo y
@@ -3423,7 +3363,7 @@ function relPdfInsights(doc,cards,M,y,pageW){
 
 async function relExportPDF(){
   if(!_relResult)return;
-  showOverlay('Gerando PDF…');
+  const fim=showOverlay('Gerando PDF…');
   try{
     await relLoadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
     await relLoadScript('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
@@ -3463,7 +3403,7 @@ async function relExportPDF(){
     });
     doc.save(relFileName('pdf'));
   }catch(e){showToast('err','Erro no PDF: '+e.message);}
-  finally{hideOverlay();}
+  finally{fim();}
 }
 
 /* ═══ DATES ═══ */
@@ -3587,7 +3527,7 @@ function initTheme(){
 async function loadData(force=false){
   if(S.busy)return;
   S.busy=true;
-  showLoading();
+  const fim=showOverlay();
   const since=document.getElementById('f-since').value;
   const until=document.getElementById('f-until').value;
   const domain=document.getElementById('f-domain').value;
@@ -3602,7 +3542,7 @@ async function loadData(force=false){
     S.metrics=await res.json();
     renderAll(S.metrics);
   }catch(e){console.error('[loadData]',e)}
-  finally{S.busy=false;hideLoading();}
+  finally{S.busy=false;fim();}
   if(S.tab==='gam')loadGAMReport();
   loadGamDelayGlobal();
   loadIntradayChart();
@@ -4804,8 +4744,7 @@ function switchCampTab(tipo,btn){
   S.campTipo=tipo;
   document.querySelectorAll('.itab').forEach(b=>b.classList.remove('on'));
   btn.classList.add('on');
-  showOverlay('Carregando...');
-  loadCampaignsDB(tipo).finally(hideOverlay);
+  loadCampaignsDB(tipo).finally(showOverlay());
 }
 
 function filterCampDB(){
@@ -6602,8 +6541,7 @@ document.addEventListener('click',e=>{
   await loadDominios();
   // Init sortable headers (thead is static even before data)
   ['camp-table','adunit-table','adv-table','dom-table','contas-table'].forEach(makeTableSortable);
-  showOverlay('Carregando...');
-  loadData().finally(hideOverlay);
+  loadData().finally(fimAbertura);
   checkSyncStatus();
   checkPendingStatus();
   setInterval(checkSyncStatus,60000);

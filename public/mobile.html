@@ -12,7 +12,7 @@
   <title>2Junior's</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
   <script src="/js/graficos.js"></script>
   <style>
     :root{
@@ -224,9 +224,6 @@
     .bnav-btn svg{width:20px;height:20px;flex-shrink:0}
 
     /* ── Utils ── */
-    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:40;backdrop-filter:blur(3px)}
-    .overlay.on{display:flex}
-    .spin{width:2rem;height:2rem;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
     .toast{position:fixed;bottom:calc(var(--safe-bot) + 5.5rem);left:50%;transform:translateX(-50%) translateY(1rem);background:var(--card);border:1px solid var(--border);color:var(--fg);padding:.5rem 1.25rem;border-radius:2rem;font-size:13px;opacity:0;transition:opacity .25s,transform .25s;z-index:60;white-space:nowrap}
     .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
     .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:2rem 1rem;font-size:13px}
@@ -314,31 +311,19 @@
     :root[data-theme="light"] .gam-list{box-shadow:0 1px 2px rgba(16,24,40,.04),0 2px 8px rgba(16,24,40,.05)}
     :root[data-theme="light"] .date-in,:root[data-theme="light"] .ico-btn{background:var(--card);border:1px solid var(--border)}
 
-    /* ── Loading overlay ── */
-    .loading-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:99999;transition:opacity .3s,visibility .3s}
-    .loading-overlay.hide{opacity:0;visibility:hidden;pointer-events:none}
-    .loading-content{display:flex;flex-direction:column;align-items:center;gap:40px}
-    .loading-text-m{color:var(--muted);font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;animation:pulse 1.5s ease-in-out infinite}
-    .boxes{--size:32px;--dur:800ms;height:calc(var(--size)*2);width:calc(var(--size)*3);position:relative;transform-style:preserve-3d;transform-origin:50% 50%;transform:rotateX(60deg) rotateZ(45deg) rotateY(0deg) translateZ(0)}
-    .box{width:var(--size);height:var(--size);top:0;left:0;position:absolute;transform-style:preserve-3d}
-    .box.box-1{transform:translate(100%,0);animation:box1 var(--dur) linear infinite}
-    .box.box-2{transform:translate(0,100%);animation:box2 var(--dur) linear infinite}
-    .box.box-3{transform:translate(100%,100%);animation:box3 var(--dur) linear infinite}
-    .box.box-4{transform:translate(200%,0);animation:box4 var(--dur) linear infinite}
-    .box>.face{--bg:var(--accent);--tz:calc(var(--size)/2);--ry:0deg;--rx:0deg;position:absolute;height:100%;width:100%;background:var(--bg);transform:rotateY(var(--ry)) rotateX(var(--rx)) translateZ(var(--tz))}
-    .box>.face.face-front{--ry:0deg}
-    .box>.face.face-right{--ry:90deg;--bg:color-mix(in srgb,var(--accent) 65%,transparent);width:var(--size);left:100%;--tz:calc(var(--size)/-2)}
-    .box>.face.face-top{--rx:-90deg;--bg:color-mix(in srgb,var(--accent) 35%,transparent);height:var(--size);top:100%;--tz:calc(var(--size)/-2)}
-    .box>.face.face-back{--ry:180deg;--bg:color-mix(in srgb,var(--accent) 50%,transparent);--tz:calc(var(--size)/-2)}
-    @keyframes box1{0%,50%{transform:translate(100%,0)}100%{transform:translate(200%,0)}}
-    @keyframes box2{0%{transform:translate(0,100%)}50%{transform:translate(0,0)}100%{transform:translate(100%,0)}}
-    @keyframes box3{0%,50%{transform:translate(100%,100%)}100%{transform:translate(0,100%)}}
-    @keyframes box4{0%{transform:translate(200%,0)}50%{transform:translate(200%,100%)}100%{transform:translate(100%,100%)}}
-    @supports not (background:color-mix(in srgb,red,blue)){
-      .box>.face.face-right{--bg:var(--accent);opacity:.65}
-      .box>.face.face-top{--bg:var(--accent);opacity:.35}
-      .box>.face.face-back{--bg:var(--accent);opacity:.50}
-    }
+    /* ── CARREGANDO: a logo se desenha sobre a tela borrada ── */
+    .loading-overlay{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;background:color-mix(in srgb,var(--bg) 36%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .22s ease .12s}
+    .loading-overlay.hide{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s}
+    .carr-logo{width:min(20rem,68%);overflow:visible}
+    .carr-logo text{font:italic 700 92px 'Playfair Display',Georgia,serif!important;text-anchor:middle}
+    .carr-traco{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:330;animation:carr-traco 2.4s cubic-bezier(.5,0,.3,1) infinite}
+    .carr-cheio{fill:var(--fg);animation:carr-cheio 2.4s ease infinite}
+    .loading-overlay.hide text{animation-play-state:paused}
+    .loading-text{font-size:.875rem;font-weight:500;color:var(--fg);min-height:1.3em;text-align:center}
+    @keyframes carr-traco{0%{stroke-dashoffset:330}48%{stroke-dashoffset:0;opacity:1}64%,100%{stroke-dashoffset:0;opacity:0}}
+    @keyframes carr-cheio{0%,38%{opacity:0}58%,86%{opacity:1}100%{opacity:0}}
+    @media(prefers-reduced-motion:reduce){.carr-logo text{animation:none}.carr-traco{display:none}}
+    .loading-overlay.inicio{z-index:99999;background:var(--bg)}
   </style>
 </head>
 <body>
@@ -532,19 +517,11 @@
   </div>
 </div>
 
-<!-- Loading overlay -->
-<div id="loading-overlay" class="loading-overlay">
-  <div class="loading-content">
-    <div class="boxes">
-      <div class="box box-1"><div class="face face-front"></div><div class="face face-right"></div><div class="face face-top"></div><div class="face face-back"></div></div>
-      <div class="box box-2"><div class="face face-front"></div><div class="face face-right"></div><div class="face face-top"></div><div class="face face-back"></div></div>
-      <div class="box box-3"><div class="face face-front"></div><div class="face face-right"></div><div class="face face-top"></div><div class="face face-back"></div></div>
-      <div class="box box-4"><div class="face face-front"></div><div class="face face-right"></div><div class="face face-top"></div><div class="face face-back"></div></div>
-    </div>
-    <p class="loading-text-m">Carregando...</p>
-  </div>
+<!-- Carregando -->
+<div id="loading-overlay" class="loading-overlay inicio" role="status" aria-label="Carregando">
+  <svg class="carr-logo" viewBox="0 0 400 130" aria-hidden="true"><text class="carr-cheio" x="200" y="90">2Junior's</text><text class="carr-traco" x="200" y="90">2Junior's</text></svg>
+  <p class="loading-text" id="loading-text"></p>
 </div>
-<div class="overlay" id="overlay"><div class="spin"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -552,7 +529,7 @@
 
 // ── State ─────────────────────────────────────────────────────────────────────
 let USD_RATE = null;
-let S = { busy: false, campsLoaded: false, rankingLoaded: false, paisesLoaded: false, gamLoaded: false };
+let S = { tab: 'overview', busy: false, campsLoaded: false, rankingLoaded: false, paisesLoaded: false, gamLoaded: false };
 let _campAll = [], _noGamVisible = false;
 let _activeDomain = 'all';
 let _apData = [], _apFilter = 'all', _apUtmCache = {};
@@ -636,11 +613,21 @@ function initEye(){
 
 // ── Toast & overlay ───────────────────────────────────────────────────────────
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500);}
-function showOverlay(){document.getElementById('overlay').classList.add('on');}
-function hideOverlay(){document.getElementById('overlay').classList.remove('on');}
-window.showLoading=function(msg='Carregando...'){const o=document.getElementById('loading-overlay');if(!o)return;o.querySelector('.loading-text-m').textContent=msg;o.classList.remove('hide');};
-window.hideLoading=function(){document.getElementById('loading-overlay')?.classList.add('hide');};
-window.addEventListener('load',()=>setTimeout(window.hideLoading,400));
+// Cada carregamento pertence a uma tela: só cobre quando a pessoa está nela.
+// showOverlay devolve a função que encerra aquele carregamento.
+const _carregando=new Set();
+function pintaCarregando(){
+  const ol=document.getElementById('loading-overlay'),meus=[..._carregando].filter(c=>c.tela===S.tab);
+  document.getElementById('loading-text').textContent=meus.map(c=>c.msg).filter(Boolean).pop()||'';
+  if(meus.length&&ol.classList.contains('hide'))ol.getAnimations({subtree:true}).forEach(a=>{if(a.animationName)a.currentTime=0;});
+  ol.classList.toggle('hide',!meus.length);
+}
+function showOverlay(msg='',tela=S.tab){
+  const c={msg,tela};
+  _carregando.add(c);pintaCarregando();
+  return()=>{_carregando.delete(c);pintaCarregando();};
+}
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loading-overlay').classList.remove('inicio'),400));
 
 // ── Navigation ────────────────────────────────────────────────────────────────
 const TABS=['overview','campanhas','ranking','paises','gam'];
@@ -667,6 +654,7 @@ function menuMais(abre){
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#menu-mais,#mais-btn'))menuMais(false);});
 function navTo(tab){
+  S.tab=tab;pintaCarregando();
   document.getElementById('titulo').textContent=TITULOS[tab]||tab;
   document.querySelector('.main').scrollTop=0;
   TABS.forEach(t=>{const s=document.getElementById('sec-'+t);if(s)s.classList.toggle('act',t===tab);});
@@ -806,15 +794,14 @@ function refresh(){
 // ══ OVERVIEW ═════════════════════════════════════════════════════════════════
 async function loadOverview(){
   if(S.busy)return;
-  S.busy=true;showOverlay();
+  S.busy=true;const fim=showOverlay('','overview');
   const{since,until}=getDates();
   try{
     const r=await fetch(`/api/overview?since=${since}&until=${until}${domainQ()}`);
     if(!r.ok)throw new Error(r.statusText);
     renderOverview(await r.json());
-    window.hideLoading();
   }catch(e){console.error('[mobile/overview]',e);showToast('Erro ao carregar dados');}
-  finally{S.busy=false;hideOverlay();}
+  finally{S.busy=false;fim();}
 }
 
 function renderOverview(d){
@@ -881,6 +868,7 @@ function renderDia(){
 
 // ══ RANKING ═══════════════════════════════════════════════════════════════════
 async function loadRanking(){
+  const fim=showOverlay('','ranking');
   S.rankingLoaded=true;
   const box=document.getElementById('rk-body'),{since,until}=getDates();
   try{
@@ -899,6 +887,7 @@ async function loadRanking(){
       +L.filter(e=>!podio.includes(e)).map(e=>`<div class="bk w${voce(e)}"><div class="ent" style="align-items:center"><div class="ent-n"><span style="color:var(--muted)">#${e.posicao}</span> <span aria-hidden="true">${e.icone}</span> ${esc(e.nome)}</div><div style="flex:none">${lucro(e,15)}</div></div>
         ${e.rodou&&e.lucro?`<div class="barra" aria-hidden="true"><i class="${e.lucro<0?'neg':''}" style="width:${(Math.abs(e.lucro)/maior*100).toFixed(1)}%"></i></div>`:''}</div>`).join('')+'</div>';
   }catch(e){console.error('[mobile/ranking]',e);S.rankingLoaded=false;box.innerHTML='<div class="empty">Erro ao carregar o ranking</div>';}
+  finally{fim();}
 }
 
 // ══ INTRADAY ══════════════════════════════════════════════════════════════════
@@ -936,6 +925,7 @@ function renderIntradayChart(data,metric){
 
 // ══ CAMPANHAS ════════════════════════════════════════════════════════════════
 async function loadCamps(){
+  const fim=showOverlay('','campanhas');
   S.campsLoaded=true;
   const{since,until}=getDates();
   const tb=document.getElementById('camp-body');
@@ -947,6 +937,7 @@ async function loadCamps(){
     _campAll=d.rows||[];_noGamVisible=false;
     renderCamps();
   }catch(e){console.error('[mobile/camps]',e);if(tb)tb.innerHTML='<div class="empty">Erro ao carregar</div>';}
+  finally{fim();}
 }
 
 function renderCamps(){
@@ -1003,6 +994,7 @@ function closeDd(){document.getElementById('dd-modal').classList.remove('on');}
 
 // ══ PAÍSES ════════════════════════════════════════════════════════════════════
 async function loadPaises(){
+  const fim=showOverlay('','paises');
   S.paisesLoaded=true;_apUtmCache={};
   const{since,until}=getDates();
   const list=document.getElementById('ap-list');
@@ -1016,6 +1008,7 @@ async function loadPaises(){
     const nichos=nichoRes.ok?await nichoRes.json():[];
     renderApPills(nichos);renderApList();
   }catch(e){console.error('[mobile/paises]',e);if(list)list.innerHTML='<div class="empty">Erro ao carregar</div>';}
+  finally{fim();}
 }
 
 function renderApPills(nichos){
@@ -1113,6 +1106,7 @@ function renderApUtms(sig,utms){
 
 // ══ GAM ═══════════════════════════════════════════════════════════════════════
 async function loadGAM(){
+  const fim=showOverlay('','gam');
   S.gamLoaded=true;
   const{since,until}=getDates();
   const q=`since=${since}&until=${until}${domainQ()}`;
@@ -1121,6 +1115,7 @@ async function loadGAM(){
     const r=await fetch(`/api/reports-gam?cached=true&${q}`);
     if(r.ok)renderGAM(await r.json());
   }catch(e){console.error('[mobile/gam]',e);}
+  finally{fim();}
   // 2) Ao vivo — recalcula respeitando o período selecionado (Report Hora correto)
   fetch(`/api/reports-gam?cached=false&${q}`)
     .then(r=>r.ok?r.json():null)
@@ -1226,7 +1221,7 @@ function renderHoraAtraso(a){
 // ── Force sync ────────────────────────────────────────────────────────────────
 async function forceSync(){
   if(S.busy)return;
-  S.busy=true;showOverlay();
+  S.busy=true;const fim=showOverlay('Sincronizando…');
   const{since,until}=getDates();
   try{
     const sy=await fetch('/api/sync/forcar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dateRange:{since,until}})});
@@ -1237,7 +1232,7 @@ async function forceSync(){
     if(tab==='gam')loadGAM();
     showToast(sy.ok?'Sincronizado!':'Dados atualizados');
   }catch(e){showToast('Erro ao sincronizar');}
-  finally{S.busy=false;hideOverlay();}
+  finally{S.busy=false;fim();}
 }
 
 // ── GAM delay badge ───────────────────────────────────────────────────────────
