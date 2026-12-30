@@ -1252,12 +1252,9 @@ async function forceSync(){
   const{since,until}=getDates();
   try{
     const sy=await fetch('/api/sync/forcar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dateRange:{since,until}})});
-    S.campsLoaded=false;S.gamLoaded=false;
-    await loadOverview();loadIntraday();
-    const tab=document.querySelector('.bnav-btn.act[data-tab]')?.dataset.tab;
-    if(tab==='campanhas')loadCamps();
-    if(tab==='gam')loadGAM();
-    showToast(sy.ok?'Sincronizado!':'Dados atualizados');
+    S.busy=false; // senão o loadOverview do refresh desiste e o Início fica com os números antigos
+    refresh();
+    showToast(sy.ok?'Sincronizado!':'Não deu para sincronizar');
   }catch(e){showToast('Erro ao sincronizar');}
   finally{S.busy=false;fim();}
 }
