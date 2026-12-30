@@ -38,6 +38,19 @@ async function handler(req, res) {
     // Orçamento de HOJE ao vivo (Meta) + conjuntos ativos sem gastar (travados)
     const { orcamentoHoje, porConta, stalled } = await computeOrcamentoContas({ prefixoFiltro });
 
+    // Contas que a Meta não respondeu e que gastaram nos últimos 3 dias: o total está
+    // incompleto e a tela avisa (conta parada sem acesso não interessa).
+    let contasSemLeitura = [];
+    const falhas = porConta.filter(c => c.sem_leitura);
+    if (falhas.length) {
+      let q = supabase.from('ads_consolidados').select('account_id')
+        .in('account_id', falhas.map(c => c.ad_account_id)).gte('data', diasAtrasBR(3)).gt('valor_gasto', 0);
+      if (domainId) q = q.eq('dominio_id', domainId);
+      const { data: gastaram } = await limitar(q, req);
+      const ids = new Set((gastaram || []).map(r => String(r.account_id)));
+      contasSemLeitura = falhas.filter(c => ids.has(String(c.ad_account_id))).map(c => c.nome);
+    }
+
     // USADO: soma de valor_gasto hoje e no período (já em BRL c/ imposto)
     let qHoje = supabase.from('ads_consolidados').select('valor_gasto').eq('data', hoje);
     let qPeriodo = supabase.from('ads_consolidados').select('valor_gasto').gte('data', since).lte('data', until);
@@ -67,6 +80,7 @@ async function handler(req, res) {
         orcamento_estimado: true,
       },
       por_conta: restrito ? [] : porConta, // contas somam todos os domínios
+      contas_sem_leitura: contasSemLeitura,
       conjuntos_sem_gasto: stalled,
     });
   } catch (err) {

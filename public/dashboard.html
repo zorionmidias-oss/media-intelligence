@@ -276,6 +276,7 @@
     .pac-fill.over{background:var(--warn)}
     .pac-nums{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem 2.5rem;margin-top:.875rem}
     .pac-hoje{font-family:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,monospace;font-feature-settings:'tnum' 1;font-size:1.25rem;font-weight:700;color:var(--fg);line-height:1.2}
+    .pac-aviso{flex-basis:100%;font-size:.8125rem;color:var(--warn)}
     .pac-per{flex-basis:100%;font-size:.8125rem;color:var(--muted)}
     .pac-card-val{font-weight:600;color:var(--fg)}
     .pac-hoje.over,.pac-card-val.over{color:var(--warn)}
@@ -726,8 +727,8 @@
     .ud-legend i.ok{background:var(--ok)}.ud-legend i.warn{background:var(--warn)}.ud-legend i.bad{background:var(--bad)}
     .cj-rolar{overflow-x:auto}
     .cj{width:100%;border-collapse:collapse}
-    .cj>thead>tr>th{border-top:1px solid var(--border);padding:.5rem .75rem!important;white-space:nowrap}
-    .cj>tbody>tr>td{padding:.75rem!important;border-bottom:1px solid var(--border);vertical-align:middle}
+    .cj>thead>tr>th{border-top:1px solid var(--border);padding:.5rem!important;white-space:nowrap}
+    .cj>tbody>tr>td{padding:.75rem .5rem!important;border-bottom:1px solid var(--border);vertical-align:middle}
     .cj>tbody>tr:last-child>td{border-bottom:0}
     .cj>thead>tr>th:first-child,.cj>tbody>tr>td:first-child{padding-left:1rem!important}
     .cj .apoio{display:block;font-size:.75rem;font-weight:400;color:var(--muted);margin-top:.125rem}
@@ -739,7 +740,7 @@
     .cj-sw .ios-slider::before{width:18px;height:18px}
     .cj-sw input:checked+.ios-slider::before{transform:translateX(14px)}
     .cj-sw input:focus-visible+.ios-slider{outline:2px solid var(--accent);outline-offset:2px}
-    .ud-r4{display:inline-grid;grid-template-columns:repeat(4,2.75rem);gap:.25rem}
+    .ud-r4{display:inline-grid;grid-template-columns:repeat(4,2.375rem);gap:.125rem}
     .ud-r4 span{text-align:center;font-weight:600;font-size:.8125rem}
     .ud-r4 small{display:block;font-size:.6875rem;font-weight:400;color:var(--muted)}
     .ud-r4 .ok{color:var(--ok)}.ud-r4 .warn{color:var(--warn)}.ud-r4 .bad{color:var(--bad)}.ud-r4 .nada{color:var(--muted)}
@@ -1528,6 +1529,7 @@
               <div><div class="ov-lbl">Usado</div><div class="pac-hoje hideable-value" id="pac-usado-hoje">—</div></div>
               <div><div class="ov-lbl">Orçamento</div><div class="pac-hoje hideable-value" id="pac-orcamento-hoje">—</div></div>
               <div><div class="ov-lbl">Falta gastar</div><div class="pac-hoje hideable-value" id="pac-falta-hoje">—</div></div>
+              <div class="pac-aviso" id="pac-aviso" style="display:none"></div>
               <div class="pac-per">No período: usado <span class="pac-card-val hideable-value" id="pac-usado">—</span> de <span class="pac-card-val hideable-value" id="pac-orcamento">—</span><span id="pac-orcamento-est" style="display:none"> (estimado: orçamento atual × dias)</span> · falta <span class="pac-card-val hideable-value" id="pac-falta">—</span></div>
             </div>
           </div>
@@ -3572,8 +3574,14 @@ function renderOrcamentoStatus(d){
     elFaltaHoje.className='pac-hoje hideable-value'+(over?' over':'');
   }
 
+  // Meta não respondeu por alguma conta: o total está incompleto, então não dá para falar em "falta" nem em %
+  const faltam=d?.contas_sem_leitura||[],aviso=document.getElementById('pac-aviso');
+  aviso.style.display=faltam.length?'':'none';
+  aviso.textContent=faltam.length?`A Meta não respondeu agora. Falta somar: ${faltam.join(', ')}`:'';
+  if(faltam.length)for(const el of [elFalta,elFaltaHoje]){el.textContent='—';el.classList.remove('over');}
+
   // Barra: quanto do orçamento de hoje já foi usado
-  const pct=h.orcamento>0?h.usado/h.orcamento*100:null;
+  const pct=!faltam.length&&h.orcamento>0?h.usado/h.orcamento*100:null;
   document.getElementById('pac-pct').textContent=pct==null?'':`${Math.round(pct)}% usado`;
   const fill=document.getElementById('pac-fill');
   fill.style.width=Math.min(pct||0,100)+'%';
@@ -5899,7 +5907,7 @@ function sortAdsetArr(arr,key){
       case'cost-asc':return(a.cost_per_result||0)-(b.cost_per_result||0);
       case'cost-desc':return(b.cost_per_result||0)-(a.cost_per_result||0);
       case'ctr-desc':return(b.ctr||0)-(a.ctr||0);
-      case'cpc-asc':return(a.cpc||0)-(b.cpc||0);
+      case'cpc-asc':return(a.cpc_link||0)-(b.cpc_link||0);
       default:return 0;
     }
   });
@@ -5942,14 +5950,16 @@ function renderDrillAdsets(adsets,utm,rps){
   const sorted=sortAdsetArr(filtered,key);
   for(const a of sorted)_adsetMap[a.adset_id]=a;
   document.getElementById('drill-adsets-container').innerHTML=!sorted.length?'<div class="utm-detail-load">Nenhum conjunto ativo neste período.</div>':
-  `<div class="cj-rolar"><table class="pn cj"><thead><tr><th>Conjunto</th><th>Gasto</th><th>Resultados</th><th>Custo/Result.</th><th>CPC</th><th>CTR</th><th>CPM</th><th>Orçamento por dia</th><th>Criativos</th></tr></thead><tbody>`+sorted.map(a=>{
+  `<div class="cj-rolar"><table class="pn cj"><thead><tr><th>Conjunto</th><th>Gasto</th><th>Resultados</th><th>Custo/Result.</th><th>Cliques</th><th>CPC</th><th title="Conversas por mensagem iniciadas (Meta)">Conversas</th><th>CTR</th><th>CPM</th><th>Orçamento por dia</th><th>Criativos</th></tr></thead><tbody>`+sorted.map(a=>{
     const aid=escA(a.adset_id),utmS=escA(utm),nome=escA(a.adset_name),simb=a.moeda==='USD'?'USD':'R$';
     return`<tr>
       <td>${celulaConjunto(a,utmS,esc(a.campaign_name))}</td>
       <td class="mo">${BRL(a.spend)}</td>
       <td class="mo">${NUM(a.results)}</td>
       <td class="mo ${corCusto(a.cost_per_result,rps)}">${a.cost_per_result>0?BRL(a.cost_per_result):'—'}</td>
-      <td class="mo">${BRL(a.cpc)}</td>
+      <td class="mo">${NUM(a.cliques_link||0)}</td>
+      <td class="mo">${a.cpc_link>0?BRL(a.cpc_link):'—'}</td>
+      <td class="mo">${NUM(a.conversas||0)}</td>
       <td class="mo">${a.ctr?loc(a.ctr,2)+'%':'—'}</td>
       <td class="mo">${BRL(a.cpm)}</td>
       <td><div class="ud-bud"><span class="mut">${simb}</span><input class="budget-input" type="number" min="1" step="0.01" value="${a.daily_budget||''}" id="bud-${aid}" placeholder="—" aria-label="Orçamento por dia"/><button class="budget-save-btn" onclick="saveBudget('${aid}','${utmS}','${nome}',${a.daily_budget||0})">Salvar</button></div></td>
@@ -6151,19 +6161,15 @@ function renderUtmAdsets(box,utm,d,rps,d4){
     const spend=+(a.spend||0);
     const custoRes=resultado>0?spend/resultado:0;
     const spl=conversas>0?resultado/conversas:null;
-    // Breakeven do conjunto vem do servidor: custo/sessão ÷ RPS do PRÓPRIO conjunto
-    // (= 1/roi quando há receita por id); fallback ao RPS da página sem receita casada.
-    const be=a.breakeven!=null?+a.breakeven:null;
     // Direcionador: ROI real (receita GAM por ad id ÷ gasto). Sem receita por id
-    // no período → o semáforo cai no Breakeven canônico (<1 saudável).
+    // no período → selo neutro.
     const fat=a.faturamento_real!=null?+a.faturamento_real:null;
     const roi=a.roi!=null?+a.roi:null;
     const clsRoi=corROI(roi);
-    const clsBe=corBE(be);
     const nmFull=escA(a.adset_name||'');
     const bud=+(a.daily_budget||0);
     const aid=escA(a.adset_id);
-    const apoio=`<span class="cj-l">${NUM(resultado)} resultados</span><span class="cj-l"${spl!=null?` title="${loc(spl,2)} resultados para cada conversa iniciada"`:''}>${NUM(conversas)} conversas${spl!=null?` (${loc(spl,2)})`:''}</span>`;
+    const apoio=`<span class="cj-l">${NUM(resultado)} resultados</span>`;
     const selo=(v,c)=>v==null?'<span class="rx">—</span>':`<span class="rx ${{ok:'pos',warn:'avi',bad:'neg'}[c]||''}">${v}</span>`;
     return `<tr>
       <td>${celulaConjunto(a,utmS,apoio)}</td>
@@ -6172,8 +6178,10 @@ function renderUtmAdsets(box,utm,d,rps,d4){
       <td class="mo ${fat==null?'':fat>=spend?'pos':'neg'}" style="font-weight:600">${fat!=null?BRL(fat-spend):'—'}</td>
       <td>${selo(roi!=null?fmtX(roi):null,clsRoi)}</td>
       <td>${d4?roi4dHtml(serie4[a.adset_id],dias4):'—'}</td>
+      <td class="mo">${NUM(a.cliques_link||0)}</td>
+      <td class="mo">${a.cpc_link>0?BRL(a.cpc_link):'—'}</td>
+      <td class="mo"${spl!=null?` title="${loc(spl,2)} resultados para cada conversa iniciada"`:''}>${NUM(conversas)}</td>
       <td class="mo">${custoRes>0?BRL(custoRes):'—'}<span class="apoio">${a.rps!=null?'rendeu '+BRL(a.rps):'sem receita'}</span></td>
-      <td>${selo(be!=null?loc(be,2):null,clsBe)}</td>
       <td><div class="ud-bud" data-aid="${aid}" data-utm="${utmS}" data-nome="${nmFull}" data-bud="${bud}" data-min="${+(a.min_budget||1)}" data-moeda="${a.moeda||'BRL'}">
         <span class="ud-bud-val">${bud>0?fmtMoeda(bud,a.moeda):'—'}</span>
         <button class="ic-b ud-bud-edit" title="Mudar o orçamento" aria-label="Mudar o orçamento" onclick="editarOrcamento(this)">${IC.editar}</button>
@@ -6194,7 +6202,8 @@ function renderUtmAdsets(box,utm,d,rps,d4){
     <div class="cj-rolar"><table class="pn cj"><thead><tr>
       <th>Conjunto</th><th>Gasto</th><th title="Receita líquida do Google (já com o desconto de 10%) dos anúncios deste conjunto">Receita</th><th>Lucro</th>
       <th title="Receita ÷ gasto (com imposto)">ROI</th><th title="ROI de cada dia: hoje e os 3 anteriores, sem depender do filtro de datas" style="text-align:center">ROI dos últimos 4 dias</th>
-      <th title="Quanto custou cada resultado e, embaixo, quanto ele rendeu no site (RPS)">Custo/Result.</th><th title="Custo por sessão ÷ quanto a sessão rende. Abaixo de 1 dá lucro">Break even</th><th>Orçamento por dia</th>
+      <th title="Cliques no link do anúncio (Meta), a mesma conta da campanha">Cliques</th><th title="Gasto (com imposto) ÷ cliques no link">CPC</th><th title="Conversas por mensagem iniciadas (Meta)">Conversas</th>
+      <th title="Quanto custou cada resultado e, embaixo, quanto ele rendeu no site (RPS)">Custo/Result.</th><th>Orçamento/dia</th>
     </tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
 }
 

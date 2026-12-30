@@ -773,6 +773,12 @@ app.get('/api/drilldown/:utm', requireAuth, drilldownHandler);
 // ── Gerenciador ───────────────────────────────────────────────────────────────
 
 // Campaign-level Meta actions
+// Mudou algo na Meta pelo dash → o orçamento do dia relê na próxima consulta
+app.use('/api/meta', (req, res, next) => {
+  if (req.method !== 'GET') res.on('finish', require('./src/lib/orcamento').expirarLeituras);
+  next();
+});
+
 app.post('/api/meta/campaign/:id/toggle', requireAuth, exigirDono('campaign_id'), async (req, res) => {
   const { id } = req.params;
   const { status, account_id } = req.body || {};

@@ -215,6 +215,7 @@
     .cj-tit small{font-size:12px;font-weight:400;color:var(--muted)}
     .cj-m{background:var(--sec);border-radius:1rem;padding:.75rem .875rem;margin-bottom:.5rem}
     .cj-m .r4{display:grid;grid-template-columns:repeat(4,1fr);gap:.375rem;margin-top:.625rem;padding-top:.625rem;border-top:1px solid var(--border);text-align:center;font-size:13px;font-weight:600}
+    .cj-m .r3{grid-template-columns:repeat(3,1fr)}
     .cj-m .r4 small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
     .dd-grid{display:grid;grid-template-columns:1fr 1fr;gap:.625rem}
     .dd-card{background:var(--sec);border-radius:.625rem;padding:.75rem}
@@ -835,10 +836,10 @@ async function loadNumeros(){
   const el=id=>document.getElementById(id);
   pega('/api/orcamento-status?'+q).then(o=>{
     if(seq!==_numSeq)return;
-    const h=(o&&o.hoje)||{},pct=h.orcamento>0?h.usado/h.orcamento*100:null;
+    const h=(o&&o.hoje)||{},faltam=(o&&o.contas_sem_leitura)||[],pct=!faltam.length&&h.orcamento>0?h.usado/h.orcamento*100:null;
     el('orc-usado').textContent=h.usado!=null?BRL(h.usado):'—';
     el('orc-total').textContent=h.orcamento!=null?BRL(h.orcamento):'—';
-    el('orc-falta-l').innerHTML=h.falta!=null&&h.falta<0?'Acima do orçamento':`Falta <span class="hv">${h.falta==null?'—':BRL(h.falta)}</span>`;
+    el('orc-falta-l').innerHTML=faltam.length?`<span style="color:var(--warn)">Falta somar: ${esc(faltam.join(', '))}</span>`:h.falta!=null&&h.falta<0?'Acima do orçamento':`Falta <span class="hv">${h.falta==null?'—':BRL(h.falta)}</span>`;
     el('orc-pct').textContent=pct==null?'—':Math.round(pct)+'%';
     el('orc-fill').style.width=Math.min(pct||0,100)+'%';el('orc-fill').classList.toggle('over',pct>100);
   });
@@ -1013,6 +1014,7 @@ async function loadConjuntos(c){
       const nome=esc((a.adset_name?.match(/\bV\d+$/)||[])[0]||a.adset_name||'—');
       return`<div class="cj-m"><div class="ent"><div><div class="ent-n">${nome}</div><div class="ent-s">${NUM(a.resultado_vc||0)} resultados${bud?` · <span class="hv">${a.moeda==='USD'?'USD '+loc(bud,2):BRL(bud)}</span> por dia`:''}</div></div>${seloROI(a.roi)}</div>
         <div class="pe" style="margin-top:.5rem"><span>Gastou <span class="hv">${BRL(a.spend)}</span></span>${fat!=null?`<b class="hv ${fat>=a.spend?'pos-c':'neg-c'}">${BRL(fat-a.spend)}</b>`:'<span>sem receita</span>'}</div>
+        <div class="r4 r3"><span>${NUM(a.cliques_link||0)}<small>cliques</small></span><span class="hv">${a.cpc_link>0?BRL(a.cpc_link):'—'}<small>CPC</small></span><span>${NUM(a.conversas||0)}<small>conversas</small></span></div>
         <div class="r4">${[-3,-2,-1,0].map(n=>{const dia=dISO(hoje,n),s=serie.find(x=>x.data===dia),v=s?1+s.roi/100:null;return`<span class="${v==null?'':v>=1?'pos-c':'neg-c'}">${v==null?'—':fmtX(v)}<small>${n?dia.slice(8)+'/'+dia.slice(5,7):'hoje'}</small></span>`;}).join('')}</div></div>`;
     }).join('')||'<div class="empty">Nenhum conjunto ativo com gasto no período</div>');
   }catch(e){console.error('[mobile/conjuntos]',e);if(box.isConnected)box.innerHTML='<div class="empty">Não foi possível carregar os conjuntos</div>';}

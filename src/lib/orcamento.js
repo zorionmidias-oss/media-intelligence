@@ -94,6 +94,32 @@ async function metaPaginado(url, params) {
   return items;
 }
 
+// Leitura da Meta por conta, guardada por 5 min (Overview, alertas e planilha pedem a
+// mesma coisa). Se a Meta falhar (ex.: limite de consultas), vale a última leitura do
+// MESMO dia da conta — antes a conta virava orçamento 0 em silêncio e o total desabava.
+const LEITURA_VALE_MS = 5 * 60 * 1000;
+const leituras = new Map();   // accountId → { dia, em, dados }
+const lendo = new Map();      // accountId → Promise em andamento
+const expirarLeituras = () => { for (const l of leituras.values()) l.em = 0; };
+
+async function lerConta(accountId, dia, buscar) {
+  const l = leituras.get(accountId);
+  const guardada = l && l.dia === dia ? l : null;
+  if (guardada && Date.now() - guardada.em < LEITURA_VALE_MS) return guardada.dados;
+  if (!lendo.has(accountId)) {
+    lendo.set(accountId, buscar()
+      .then(dados => { leituras.set(accountId, { dia, em: Date.now(), dados }); return dados; })
+      .finally(() => lendo.delete(accountId)));
+  }
+  try {
+    return await lendo.get(accountId);
+  } catch (e) {
+    if (!guardada) throw e;
+    console.warn(`[orcamento] ${accountId}: Meta falhou, usando a última leitura de hoje —`, e.response?.data?.error?.message || e.message);
+    return guardada.dados;
+  }
+}
+
 // Calcula o orçamento de HOJE por conta + lista de conjuntos travados (sem gasto).
 // opts.prefixoFiltro (uppercase): se setado, conta só campanhas cujo prefixo do
 // nome (1º [...]) bate com o domínio selecionado. Aceita lista ([] = nenhuma).
@@ -152,14 +178,15 @@ async function computeOrcamentoContas(opts = {}) {
     let agendadosFuturos = 0;
     let parciaisHoje = 0;
     let semGasto = 0;
+    let semLeitura = false;
 
     // "Hoje"/"agora" no fuso da conta — dia que o daily_budget respeita
     const accountTz = acc.timezone_name || 'America/Sao_Paulo';
-    const nowDt = DateTime.now().setZone(accountTz);
+    let nowDt = DateTime.now().setZone(accountTz);
     const hojeLocal = nowDt.toISODate();
 
     try {
-      const [campaigns, adsets, insights] = await Promise.all([
+      const lida = await lerConta(accountId, hojeLocal, async () => ({ nowDt, listas: await Promise.all([
         metaPaginado(`${BASE}/${accountId}/campaigns`, {
           effective_status: JSON.stringify(['ACTIVE']),
           fields: 'id,name,daily_budget,start_time',
@@ -180,7 +207,9 @@ async function computeOrcamentoContas(opts = {}) {
           limit: 500,
           access_token: acc.access_token,
         }),
-      ]);
+      ]) }));
+      const [campaigns, adsets, insights] = lida.listas;
+      nowDt = lida.nowDt;   // "travado há Xh" se mede na hora da leitura, não na de agora
 
       campanhasAtivas = campaigns.length;
       adsetsAtivos = adsets.length;
@@ -307,6 +336,7 @@ async function computeOrcamentoContas(opts = {}) {
         ` semGasto=${semGasto} orcBRL=${orcamentoContaBRL.toFixed(2)}`
       );
     } catch (e) {
+      semLeitura = true;
       console.warn(`[orcamento] ${accountId}:`, e.response?.data?.error?.message || e.message);
     }
 
@@ -328,6 +358,7 @@ async function computeOrcamentoContas(opts = {}) {
       agendados_futuros: agendadosFuturos,
       parciais_hoje:     parciaisHoje,
       conjuntos_sem_gasto: semGasto,
+      sem_leitura: semLeitura,
       modo,
     });
   }
@@ -361,4 +392,4 @@ async function computeOrcamentoContas(opts = {}) {
   return { orcamentoHoje, porConta, stalled, paginas };
 }
 
-module.exports = { computeOrcamentoContas, STALL_HORAS, extractPageToken };
+module.exports = { computeOrcamentoContas, expirarLeituras, STALL_HORAS, extractPageToken };

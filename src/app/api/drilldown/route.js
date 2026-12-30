@@ -149,7 +149,7 @@ async function handler(req, res) {
               _token: acc.access_token,
               _tz: acc.timezone_name || 'America/Sao_Paulo',
               ads: [],
-              spend: 0, clicks: 0, cpc: 0, ctr: 0, cpm: 0,
+              spend: 0, clicks: 0, cliques_link: 0, cpc: 0, cpc_link: 0, ctr: 0, cpm: 0,
               impressions: 0, results: 0, cost_per_result: 0,
               resultado_vc: 0, conversas: 0,
             });
@@ -195,8 +195,8 @@ async function handler(req, res) {
         ? DateTime.fromISO(since, { zone: 'America/Sao_Paulo' }).minus({ days: 1 }).toISODate()
         : since;
       const adsetParams = rebucket
-        ? { access_token: token, fields: 'spend,clicks,impressions,actions', time_range: JSON.stringify({ since: sinceReq, until }), time_increment: 1, breakdowns: 'hourly_stats_aggregated_by_advertiser_time_zone', limit: 500 }
-        : { access_token: token, fields: 'spend,clicks,impressions,actions', time_range: JSON.stringify({ since, until }), time_increment: 1 };
+        ? { access_token: token, fields: 'spend,clicks,inline_link_clicks,impressions,actions', time_range: JSON.stringify({ since: sinceReq, until }), time_increment: 1, breakdowns: 'hourly_stats_aggregated_by_advertiser_time_zone', limit: 500 }
+        : { access_token: token, fields: 'spend,clicks,inline_link_clicks,impressions,actions', time_range: JSON.stringify({ since, until }), time_increment: 1 };
 
       insightJobs.push(
         axios.get(`${META_BASE}/${aid}/insights`, { params: adsetParams, timeout: 15000 }).then(r => {
@@ -204,7 +204,7 @@ async function handler(req, res) {
           // Soma diária → totais do período + gasto por dia. SP: cada row já é 1 dia
           // (time_increment=1). Contas re-bucketed: horas → dia BR (luxon). O gasto por
           // dia (spendByDay) é a base da série de ROI do conjunto exibida no detalhe.
-          let spend = 0, clicks = 0, impressions = 0; const asum = {}; const spendByDay = {};
+          let spend = 0, clicks = 0, linkClicks = 0, impressions = 0; const asum = {}; const spendByDay = {};
           for (const row of rowsI) {
             let dia;
             if (rebucket) {
@@ -216,7 +216,7 @@ async function handler(req, res) {
               if (dia < since || dia > until) continue;
             }
             const sp = +row.spend || 0;
-            spend += sp; clicks += +row.clicks || 0; impressions += +row.impressions || 0;
+            spend += sp; clicks += +row.clicks || 0; linkClicks += +row.inline_link_clicks || 0; impressions += +row.impressions || 0;
             spendByDay[dia] = (spendByDay[dia] || 0) + sp;
             for (const a of row.actions || []) asum[a.action_type] = (asum[a.action_type] || 0) + (+a.value || 0);
           }
@@ -224,6 +224,9 @@ async function handler(req, res) {
           const ra = pickResult(actions, obj);
           adset.spend       = spend;
           adset.clicks      = clicks;
+          // Cliques no link: mesma base da campanha (ads_consolidados.cliques/cpc)
+          adset.cliques_link = linkClicks;
+          adset.cpc_link    = linkClicks > 0 ? +(spend / linkClicks).toFixed(4) : 0;
           adset.impressions = impressions;
           adset.results     = ra ? +ra.value : 0;
           adset.cpc         = clicks > 0 ? +(spend / clicks).toFixed(4) : 0;
@@ -290,6 +293,7 @@ async function handler(req, res) {
       if (fator === 1) continue;
       console.log(`[drilldown ${utm}] adset "${adset.adset_name}" conta=${adset.account_id} moeda=${cfg.moeda} fator=${fator.toFixed(4)}`);
       adset.spend    = +(adset.spend * fator).toFixed(2);
+      adset.cpc_link = adset.cliques_link > 0 ? +(adset.spend / adset.cliques_link).toFixed(4) : 0;
       adset.cpc      = adset.clicks > 0 ? +(adset.spend / adset.clicks).toFixed(4) : 0;
       adset.cpm      = adset.impressions > 0 ? +(adset.spend / adset.impressions * 1000).toFixed(4) : 0;
       adset.cost_per_result = adset.results > 0 ? +(adset.spend / adset.results).toFixed(2) : 0;
