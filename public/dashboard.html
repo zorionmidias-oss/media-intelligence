@@ -247,20 +247,40 @@
     .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
     .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
     .g5{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem}
-    .pac-sec-lbl{font-size:.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.5rem}
-    .pac-card{background:var(--card);border:1px solid var(--border-card);border-radius:var(--rl);padding:.875rem 1rem;position:relative}
-    .pac-card-lbl{font-size:.6875rem;color:var(--muted);font-weight:500;margin-bottom:.375rem;display:flex;align-items:center;gap:.375rem}
-    .pac-card-val{font-family:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,monospace;font-size:1.25rem;font-weight:700;color:var(--fg);line-height:1.2;font-feature-settings:'tnum' 1}
-    .pac-card-val.over{color:var(--warn)}
-    .pac-card-sub{font-size:.75rem;color:var(--muted);margin-top:.35rem}
-    .pac-card-sub .pac-hoje{font-family:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,monospace;font-weight:600;color:var(--fg)}
-    .pac-card-sub .pac-hoje.over{color:var(--warn)}
-    .pac-estimado{font-size:.6rem;color:var(--muted);opacity:.7;margin-top:.25rem}
-    .gam-card{background:var(--card);border:1px solid var(--border-card);border-radius:var(--rl);padding:.875rem 1rem;position:relative}
-    .gam-card-lbl{font-size:.6875rem;color:var(--muted);font-weight:500;margin-bottom:.375rem;display:flex;align-items:center;gap:.375rem}
-    .gam-card-badge{font-size:.55rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;background:var(--accent-soft);color:var(--accent);padding:.1rem .35rem;border-radius:.25rem}
-    .gam-card-val{font-family:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,monospace;font-size:1.125rem;font-weight:700;color:var(--fg);line-height:1.2;font-feature-settings:'tnum' 1}
-    .gam-card-var{margin-top:.3rem;min-height:.9rem}
+    /* ── OVERVIEW: orçamento de hoje + blocos Anúncios / Site ── */
+    .ov-bloco{background:var(--card);border:1px solid var(--border-card);border-radius:var(--rl);padding:1rem 1.25rem}
+    .ov-hd{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.875rem}
+    .ov-tit{font-size:1rem;font-weight:600;color:var(--fg)}
+    .ov-fonte{font-size:.75rem;color:var(--muted)}
+    .ov-topo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);padding:0}
+    .ov-topo>div{padding:1.5rem}
+    .ov-topo>div+div{border-left:1px solid var(--border)}
+    .ov-topo .kpi-val{font-size:1.25rem}
+    .ov-lucro-lbl{font-size:1rem;font-weight:500;color:var(--muted)}
+    .ov-lucro-num{display:flex;align-items:center;flex-wrap:wrap;gap:0 .75rem}
+    .ov-topo .kpi-val.ov-lucro{font-size:clamp(2.25rem,4vw,3.5rem);font-weight:800;letter-spacing:-.03em}
+    .ov-topo .usd-sub{font-size:.8125rem}
+    .ov-roi{font-size:1.25rem;font-weight:700}
+    .ov-par{display:flex;flex-wrap:wrap;gap:1rem 2.5rem;margin-top:1rem}
+    .ov-linhas{padding:0}
+    .ov-linha{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:1rem;padding:.875rem 1.25rem}
+    .ov-linha+.ov-linha{border-top:1px solid var(--border)}
+    .ov-linha .ov-fonte{display:block}
+    .ov-grade{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.875rem 1rem}
+    .ov-lbl{font-size:.75rem;color:var(--muted);margin-bottom:.25rem}
+    .ov-val{font-family:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,monospace;font-feature-settings:'tnum' 1;font-size:1.0625rem;font-weight:700;color:var(--fg);line-height:1.2}
+    .ov-num{display:flex;align-items:center;flex-wrap:wrap;gap:.125rem .25rem}
+    .pac-bar{height:.625rem;border-radius:999px;background:var(--sec-strong);overflow:hidden}
+    .pac-fill{height:100%;width:0;border-radius:999px;background:var(--accent);transition:width .5s var(--ease-out)}
+    .pac-fill.over{background:var(--warn)}
+    .pac-nums{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem 2.5rem;margin-top:.875rem}
+    .pac-hoje{font-family:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,monospace;font-feature-settings:'tnum' 1;font-size:1.25rem;font-weight:700;color:var(--fg);line-height:1.2}
+    .pac-per{flex-basis:100%;font-size:.8125rem;color:var(--muted)}
+    .pac-card-val{font-weight:600;color:var(--fg)}
+    .pac-hoje.over,.pac-card-val.over{color:var(--warn)}
+    @media(max-width:1200px){.ov-linha{grid-template-columns:1fr;gap:.625rem}.ov-grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:1000px){.ov-topo{grid-template-columns:minmax(0,1fr)}.ov-topo>div+div{border-left:0;border-top:1px solid var(--border)}}
+    @media(max-width:480px){.ov-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
     .g6{display:grid;grid-template-columns:repeat(6,1fr);gap:1rem}
     .g2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
     .g-ch{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1.5rem}
@@ -576,16 +596,7 @@
     thead th[data-sort-dir="desc"] .sort-arrow,
     thead th[data-sort-dir="asc"] .sort-arrow{opacity:1;color:var(--accent)}
 
-    /* ── META PROGRESS ── */
     .usd-sub{font-size:.7rem;color:var(--muted);margin-top:.15rem;display:block}
-    .meta-progress{margin-top:.75rem}
-    .meta-bar{width:100%;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
-    .meta-fill{height:100%;background:var(--accent);transition:width .5s ease;border-radius:2px;min-width:0}
-    .meta-fill.near,.meta-fill.complete,.meta-fill.over{background:var(--accent)}
-    .meta-lbl-row{display:flex;justify-content:space-between;align-items:center;margin-top:.35rem;font-size:.65rem;color:var(--muted)}
-    .meta-lbl-cur{color:var(--fg);font-weight:600}
-    .meta-edit-btn{background:transparent;border:none;cursor:pointer;opacity:.35;font-size:.7rem;padding:0;line-height:1;transition:opacity .15s;color:var(--fg)}
-    .meta-edit-btn:hover{opacity:1}
 
     /* ── STATUS DE OPERAÇÃO: câmbio e atraso como peças separadas ── */
     .op-pills{display:flex;align-items:center;gap:.5rem}
@@ -1472,125 +1483,88 @@
     <!-- OVERVIEW -->
     <div id="tab-overview" class="tab-panel on">
       <div class="sec">
-        <div class="g4">
-          <div class="card card-hv anim" style="animation-delay:0ms">
-            <div class="kpi-top"><span class="kpi-lbl">Faturamento</span><div class="kpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div>
-            <div class="kpi-bot"><span class="kpi-val" id="kpi-fat">—</span><span id="var-fat"></span><div class="kpi-ch neu" id="kpi-fat-sub"></div></div>
-            <span class="usd-sub" id="kpi-fat-usd"></span>
-            <div class="meta-progress" id="meta-prog-fat" style="display:none">
-              <div class="meta-bar"><div class="meta-fill" id="meta-fill-fat" style="width:0%"></div></div>
-              <div class="meta-lbl-row"><span class="meta-lbl-cur" id="meta-cur-fat">—</span><span>Meta: <span id="meta-tgt-fat" style="color:#aaa">—</span></span><button class="meta-edit-btn" onclick="openMetaModal('faturamento_diario')" title="Editar meta">✏</button></div>
+        <!-- Lucro em destaque + orçamento de hoje -->
+        <div class="ov-bloco ov-topo anim">
+          <div>
+            <div class="ov-lucro-lbl">Lucro no período</div>
+            <div class="ov-lucro-num"><span class="kpi-val ov-lucro" id="kpi-lucro">—</span><span id="var-lucro"></span><span class="usd-sub" id="kpi-lucro-usd"></span></div>
+            <div class="ov-num"><div class="ov-roi" id="ov-roi">ROI <span class="kpi-val" id="kpi-roi">—</span></div><span id="var-roi"></span></div>
+            <div class="ov-par">
+              <div>
+                <div class="ov-lbl">Faturamento</div>
+                <div class="ov-num"><span class="kpi-val" id="kpi-fat">—</span><span id="var-fat"></span></div>
+                <span class="usd-sub" id="kpi-fat-usd"></span>
+              </div>
+              <div>
+                <div class="ov-lbl">Investimento</div>
+                <div class="ov-num"><span class="kpi-val" id="kpi-inv">—</span><span id="var-inv"></span></div>
+                <span class="usd-sub" id="kpi-inv-usd"></span>
+              </div>
             </div>
-            <button class="meta-edit-btn" id="meta-add-fat" onclick="openMetaModal('faturamento_diario')" title="Definir meta" style="font-size:.68rem;opacity:.3;margin-top:.5rem">+ meta</button>
           </div>
-          <div class="card card-hv anim" style="animation-delay:100ms">
-            <div class="kpi-top"><span class="kpi-lbl">Investimento</span><div class="kpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16s1-1 4-1 5 2 8 2 4-1 4-1V2s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="2" x2="2" y1="21" y2="16"/></svg></div></div>
-            <div class="kpi-bot"><span class="kpi-val" id="kpi-inv">—</span><span id="var-inv"></span><div class="kpi-ch neu" id="kpi-inv-sub"></div></div>
-            <span class="usd-sub" id="kpi-inv-usd"></span>
-            <div class="meta-progress" id="meta-prog-inv" style="display:none">
-              <div class="meta-bar"><div class="meta-fill" id="meta-fill-inv" style="width:0%"></div></div>
-              <div class="meta-lbl-row"><span class="meta-lbl-cur" id="meta-cur-inv">—</span><span>Meta: <span id="meta-tgt-inv" style="color:#aaa">—</span></span><button class="meta-edit-btn" onclick="openMetaModal('investimento_diario')" title="Editar meta">✏</button></div>
-            </div>
-            <button class="meta-edit-btn" id="meta-add-inv" onclick="openMetaModal('investimento_diario')" title="Definir meta" style="font-size:.68rem;opacity:.3;margin-top:.5rem">+ meta</button>
-          </div>
-          <div class="card card-hv anim" style="animation-delay:200ms">
-            <div class="kpi-top"><span class="kpi-lbl">Lucro</span><div class="kpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div></div>
-            <div class="kpi-bot"><span class="kpi-val" id="kpi-lucro">—</span><span id="var-lucro"></span><div class="kpi-ch neu" id="kpi-lucro-sub"></div></div>
-            <span class="usd-sub" id="kpi-lucro-usd"></span>
-            <div class="meta-progress" id="meta-prog-lucro" style="display:none">
-              <div class="meta-bar"><div class="meta-fill" id="meta-fill-lucro" style="width:0%"></div></div>
-              <div class="meta-lbl-row"><span class="meta-lbl-cur" id="meta-cur-lucro">—</span><span>Meta: <span id="meta-tgt-lucro" style="color:#aaa">—</span></span><button class="meta-edit-btn" onclick="openMetaModal('lucro_diario')" title="Editar meta">✏</button></div>
-            </div>
-            <button class="meta-edit-btn" id="meta-add-lucro" onclick="openMetaModal('lucro_diario')" title="Definir meta" style="font-size:.68rem;opacity:.3;margin-top:.5rem">+ meta</button>
-          </div>
-          <div class="card card-hv anim" style="animation-delay:300ms">
-            <div class="kpi-top"><span class="kpi-lbl">ROI</span><div class="kpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div></div>
-            <div class="kpi-bot"><span class="kpi-val" id="kpi-roi">—</span><span id="var-roi"></span><div class="kpi-ch neu" id="kpi-roi-sub"></div></div>
-            <div class="meta-progress" id="meta-prog-roas" style="display:none">
-              <div class="meta-bar"><div class="meta-fill" id="meta-fill-roas" style="width:0%"></div></div>
-              <div class="meta-lbl-row"><span class="meta-lbl-cur" id="meta-cur-roas">—</span><span>Meta: <span id="meta-tgt-roas" style="color:#aaa">—</span></span><button class="meta-edit-btn" onclick="openMetaModal('roas_diario')" title="Editar meta">✏</button></div>
-            </div>
-            <button class="meta-edit-btn" id="meta-add-roas" onclick="openMetaModal('roas_diario')" title="Definir meta" style="font-size:.68rem;opacity:.3;margin-top:.5rem">+ meta</button>
-          </div>
-        </div>
-
-        <!-- Pacing do dia -->
-        <div id="pac-section">
-          <div class="pac-sec-lbl">Pacing do dia <span id="pac-meta-badge" style="display:none;font-size:.55rem;font-weight:700;padding:.1rem .4rem;border-radius:.25rem;background:var(--accent-soft);color:var(--accent);text-transform:uppercase;letter-spacing:.06em">META</span></div>
-          <div class="g3">
-            <div class="pac-card">
-              <div class="pac-card-lbl">Orçamento</div>
-              <div class="pac-card-val hideable-value" id="pac-orcamento">—</div>
-              <div class="pac-card-sub">Hoje: <span class="pac-hoje hideable-value" id="pac-orcamento-hoje">—</span> <span class="pac-estimado" id="pac-orcamento-est" style="display:none">(estimado: orçamento atual × dias)</span></div>
-            </div>
-            <div class="pac-card">
-              <div class="pac-card-lbl">Valor usado</div>
-              <div class="pac-card-val hideable-value" id="pac-usado">—</div>
-              <div class="pac-card-sub">Hoje: <span class="pac-hoje hideable-value" id="pac-usado-hoje">—</span></div>
-            </div>
-            <div class="pac-card">
-              <div class="pac-card-lbl">Falta gastar</div>
-              <div class="pac-card-val hideable-value" id="pac-falta">—</div>
-              <div class="pac-card-sub" id="pac-falta-sub">Hoje: <span class="pac-hoje hideable-value" id="pac-falta-hoje">—</span></div>
+          <div id="pac-section">
+            <div class="ov-hd"><span class="ov-tit">Orçamento de hoje</span><span class="ov-fonte" id="pac-pct"></span></div>
+            <div class="pac-bar" aria-hidden="true"><div class="pac-fill" id="pac-fill"></div></div>
+            <div class="pac-nums">
+              <div><div class="ov-lbl">Usado</div><div class="pac-hoje hideable-value" id="pac-usado-hoje">—</div></div>
+              <div><div class="ov-lbl">Orçamento</div><div class="pac-hoje hideable-value" id="pac-orcamento-hoje">—</div></div>
+              <div><div class="ov-lbl">Falta gastar</div><div class="pac-hoje hideable-value" id="pac-falta-hoje">—</div></div>
+              <div class="pac-per">No período: usado <span class="pac-card-val hideable-value" id="pac-usado">—</span> de <span class="pac-card-val hideable-value" id="pac-orcamento">—</span><span id="pac-orcamento-est" style="display:none"> (estimado: orçamento atual × dias)</span> · falta <span class="pac-card-val hideable-value" id="pac-falta">—</span></div>
             </div>
           </div>
         </div>
 
-        <!-- GAM KPI cards -->
-        <div class="g6 anim" style="animation-delay:80ms" id="gam-kpi-row">
-          <div class="gam-card" title="Fonte: Google Ad Manager">
-            <div class="gam-card-lbl">eCPM <span class="gam-card-badge">GAM</span></div>
-            <div class="gam-card-val hideable-value" id="gam-kpi-ecpm">…</div>
-            <div class="gam-card-var" id="gam-kpi-ecpm-var"></div>
+        <!-- Anúncios (Meta) e Site (Google) -->
+        <div class="ov-bloco ov-linhas anim" style="animation-delay:80ms">
+          <div class="ov-linha">
+            <div><span class="ov-tit">Anúncios</span><span class="ov-fonte">Meta</span></div>
+            <div class="ov-grade">
+              <div title="Conversas por mensagem iniciadas (Meta)">
+                <div class="ov-lbl">Conversas</div>
+                <div class="ov-num"><div class="ov-val hideable-value" id="gam-kpi-conversas">…</div><span id="gam-kpi-conversas-var"></span></div>
+              </div>
+              <div title="Sessões (view_content Meta) no período">
+                <div class="ov-lbl">Sessões</div>
+                <div class="ov-num"><div class="ov-val hideable-value" id="gam-kpi-sessoes">…</div><span id="gam-kpi-sessoes-var"></span></div>
+              </div>
+              <div title="Resultado — bot: view_content · direto: objetivo da campanha">
+                <div class="ov-lbl">Resultado</div>
+                <div class="ov-num"><div class="ov-val hideable-value" id="gam-kpi-resultado">…</div><span id="gam-kpi-resultado-var"></span></div>
+              </div>
+              <div title="Custo por resultado = investimento ÷ resultado">
+                <div class="ov-lbl">Custo/Resultado</div>
+                <div class="ov-num"><div class="ov-val hideable-value" id="gam-kpi-custores">…</div><span id="gam-kpi-custores-var"></span></div>
+              </div>
+            </div>
           </div>
-          <div class="gam-card" title="Fonte: Google Ad Manager">
-            <div class="gam-card-lbl">RPS <span class="gam-card-badge">GAM</span></div>
-            <div class="gam-card-val hideable-value" id="gam-kpi-rps">…</div>
-            <div class="gam-card-var" id="gam-kpi-rps-var"></div>
-          </div>
-          <div class="gam-card" title="Fonte: Google Ad Manager">
-            <div class="gam-card-lbl">CPC <span class="gam-card-badge">GAM</span></div>
-            <div class="gam-card-val hideable-value" id="gam-kpi-cpc">…</div>
-            <div class="gam-card-var" id="gam-kpi-cpc-var"></div>
-          </div>
-          <div class="gam-card" title="Fonte: Google Ad Manager">
-            <div class="gam-card-lbl">CTR <span class="gam-card-badge">GAM</span></div>
-            <div class="gam-card-val hideable-value" id="gam-kpi-ctr">…</div>
-            <div class="gam-card-var" id="gam-kpi-ctr-var"></div>
-          </div>
-          <div class="gam-card" title="Fonte: Google Ad Manager">
-            <div class="gam-card-lbl">Impressões <span class="gam-card-badge">GAM</span></div>
-            <div class="gam-card-val hideable-value" id="gam-kpi-imp">…</div>
-            <div class="gam-card-var" id="gam-kpi-imp-var"></div>
-          </div>
-          <div class="gam-card" title="PAR = Impressões GAM ÷ Sessões (view_content Meta) — anúncios exibidos por sessão do site">
-            <div class="gam-card-lbl">PAR</div>
-            <div class="gam-card-val hideable-value" id="gam-kpi-par">…</div>
-            <div class="gam-card-var" id="gam-kpi-par-var"></div>
-          </div>
-        </div>
-
-        <!-- Meta funnel KPI cards -->
-        <div class="g4 anim" style="animation-delay:90ms" id="meta-kpi-row">
-          <div class="gam-card" title="Sessões (view_content Meta) no período">
-            <div class="gam-card-lbl">Sessões</div>
-            <div class="gam-card-val hideable-value" id="gam-kpi-sessoes">…</div>
-            <div class="gam-card-var" id="gam-kpi-sessoes-var"></div>
-          </div>
-          <div class="gam-card" title="Resultado — bot: view_content · direto: objetivo da campanha">
-            <div class="gam-card-lbl">Resultado</div>
-            <div class="gam-card-val hideable-value" id="gam-kpi-resultado">…</div>
-            <div class="gam-card-var" id="gam-kpi-resultado-var"></div>
-          </div>
-          <div class="gam-card" title="Custo por resultado = investimento ÷ resultado">
-            <div class="gam-card-lbl">Custo/Resultado</div>
-            <div class="gam-card-val hideable-value" id="gam-kpi-custores">…</div>
-            <div class="gam-card-var" id="gam-kpi-custores-var"></div>
-          </div>
-          <div class="gam-card" title="Conversas por mensagem iniciadas (Meta)">
-            <div class="gam-card-lbl">Conversas</div>
-            <div class="gam-card-val hideable-value" id="gam-kpi-conversas">…</div>
-            <div class="gam-card-var" id="gam-kpi-conversas-var"></div>
+          <div class="ov-linha">
+            <div><span class="ov-tit">Site</span><span class="ov-fonte">Google Ad Manager</span></div>
+            <div class="ov-grade">
+              <div title="Fonte: Google Ad Manager">
+                <div class="ov-lbl">Impressões</div>
+                <div class="ov-num"><div class="ov-val hideable-value" id="gam-kpi-imp">…</div><span id="gam-kpi-imp-var"></span></div>
+              </div>
+              <div title="Fonte: Google Ad Manager">
+                <div class="ov-lbl">eCPM</div>
+                <div class="ov-num"><div class="ov-val hideable-value" id="gam-kpi-ecpm">…</div><span id="gam-kpi-ecpm-var"></span></div>
+              </div>
+              <div title="Fonte: Google Ad Manager">
+                <div class="ov-lbl">RPS</div>
+                <div class="ov-num"><div class="ov-val hideable-value" id="gam-kpi-rps">…</div><span id="gam-kpi-rps-var"></span></div>
+              </div>
+              <div title="Fonte: Google Ad Manager">
+                <div class="ov-lbl">CTR</div>
+                <div class="ov-num"><div class="ov-val hideable-value" id="gam-kpi-ctr">…</div><span id="gam-kpi-ctr-var"></span></div>
+              </div>
+              <div title="Fonte: Google Ad Manager">
+                <div class="ov-lbl">CPC</div>
+                <div class="ov-num"><div class="ov-val hideable-value" id="gam-kpi-cpc">…</div><span id="gam-kpi-cpc-var"></span></div>
+              </div>
+              <div title="PAR = Impressões GAM ÷ Sessões (view_content Meta) — anúncios exibidos por sessão do site">
+                <div class="ov-lbl">PAR</div>
+                <div class="ov-num"><div class="ov-val hideable-value" id="gam-kpi-par">…</div><span id="gam-kpi-par-var"></span></div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -2748,26 +2722,6 @@
   </div>
 </div>
 
-<!-- MODAL META -->
-<div class="modal-bg" id="modal-meta" onclick="if(event.target===this)closeModal('modal-meta')">
-  <div class="modal" style="width:min(380px,95vw)">
-    <div class="modal-hd">
-      <span class="modal-title" id="meta-modal-title">Definir Meta</span>
-      <button class="modal-close" onclick="closeModal('modal-meta')">✕</button>
-    </div>
-    <input type="hidden" id="meta-tipo-hidden" />
-    <input type="hidden" id="meta-id-hidden" />
-    <div class="field">
-      <label id="meta-label-field">Valor da meta</label>
-      <input type="number" id="meta-valor-input" min="0" step="0.01" placeholder="ex: 1500.00" style="font-size:1.125rem;text-align:right"/>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-s" onclick="closeModal('modal-meta')">Cancelar</button>
-      <button class="btn btn-p" onclick="saveMetaValue()">Salvar</button>
-    </div>
-  </div>
-</div>
-
 <script>
 /* ═══ STATE ═══ */
 const S={metrics:null,chat:[],busy:false,aiOk:null,sbCol:false,tab:'overview',campKPIs:null};
@@ -3733,6 +3687,13 @@ function renderOrcamentoStatus(d){
     elFaltaHoje.className='pac-hoje hideable-value'+(over?' over':'');
   }
 
+  // Barra: quanto do orçamento de hoje já foi usado
+  const pct=h.orcamento>0?h.usado/h.orcamento*100:null;
+  document.getElementById('pac-pct').textContent=pct==null?'':`${Math.round(pct)}% usado`;
+  const fill=document.getElementById('pac-fill');
+  fill.style.width=Math.min(pct||0,100)+'%';
+  fill.classList.toggle('over',pct>100);
+
   setTimeout(aplicarClasseHideable,50);
 }
 
@@ -3746,7 +3707,6 @@ function renderAll(d){
   renderGAM(k,d.adUnits||[]);
   renderUTMCards(d.utmCampaignTop3||[],d.utmSourceTop3||[]);
   renderNetworks(d.networks||[]);
-  updateMetaProgress(d.metas_progresso||{},k);
   if(d.comparacao)renderVariacoes(d.comparacao);
   setTimeout(aplicarClasseHideable,200);
 }
@@ -4350,13 +4310,11 @@ function renderKPIs(k){
   const elL=document.getElementById('kpi-lucro');
   animateTo(elL,lucro,BRL);
   setTimeout(()=>{if(elL)elL.style.color=lucro>=0?'var(--ok)':'var(--bad)'},50);
-  document.getElementById('kpi-lucro-sub').className='kpi-ch '+(lucro>=0?'pos':'neg');
   _setUSD('kpi-lucro-usd',lucro);
 
   const elR=document.getElementById('kpi-roi');
   animateTo(elR,roi,PCT);
-  setTimeout(()=>{if(elR)elR.style.color=roi>=0?'var(--ok)':'var(--bad)'},50);
-  document.getElementById('kpi-roi-sub').className='kpi-ch '+(roi>=0?'pos':'neg');
+  setTimeout(()=>{if(elR)elR.style.color=document.getElementById('ov-roi').style.color=roi>=0?'var(--ok)':'var(--bad)'},50);
 }
 
 /* ── DELAY BADGE ── */
@@ -6072,74 +6030,6 @@ async function deletarConta(id,nome){
   }catch(e){alert('Erro: '+e.message);}
 }
 
-/* ═══ META PROGRESS ═══ */
-const META_LABELS={faturamento_diario:'Faturamento',investimento_diario:'Investimento',lucro_diario:'Lucro',roas_diario:'ROAS'};
-const META_MAP={faturamento_diario:'fat',investimento_diario:'inv',lucro_diario:'lucro',roas_diario:'roas'};
-S._metas={};
-
-function updateMetaProgress(prog,k){
-  const entries=[
-    {tipo:'faturamento',key:'fat',fmt:BRL},
-    {tipo:'investimento',key:'inv',fmt:BRL},
-    {tipo:'lucro',key:'lucro',fmt:BRL},
-    {tipo:'roas',key:'roas',fmt:v=>v.toFixed(1)+'%'},
-  ];
-  for(const {tipo,key,fmt} of entries){
-    const p=prog[tipo];
-    const addBtn=document.getElementById(`meta-add-${key}`);
-    const progEl=document.getElementById(`meta-prog-${key}`);
-    if(!p){
-      if(addBtn)addBtn.style.display='inline';
-      if(progEl)progEl.style.display='none';
-      continue;
-    }
-    if(addBtn)addBtn.style.display='none';
-    if(progEl)progEl.style.display='block';
-    const pct=Math.min(p.percentual||0,200);
-    const fill=document.getElementById(`meta-fill-${key}`);
-    if(fill){
-      fill.style.width=Math.min(pct,100)+'%';
-      if(pct>=200)fill.className='meta-fill over';
-      else if(pct>=100)fill.className='meta-fill complete';
-      else if(pct>=80)fill.className='meta-fill near';
-      else fill.className='meta-fill';
-    }
-    const curEl=document.getElementById(`meta-cur-${key}`);
-    if(curEl)curEl.textContent=fmt(p.atual);
-    const tgtEl=document.getElementById(`meta-tgt-${key}`);
-    if(tgtEl)tgtEl.textContent=fmt(p.meta);
-    S._metas[tipo]={id:p.id,valor:p.meta};
-  }
-}
-
-function openMetaModal(tipo){
-  document.getElementById('meta-tipo-hidden').value=tipo;
-  const existing=S._metas[tipo];
-  document.getElementById('meta-id-hidden').value=existing?.id||'';
-  document.getElementById('meta-valor-input').value=existing?.valor||'';
-  document.getElementById('meta-modal-title').textContent=(existing?'Editar':'Definir')+' Meta — '+META_LABELS[tipo];
-  document.getElementById('meta-label-field').textContent=META_LABELS[tipo];
-  openModal('modal-meta');
-  setTimeout(()=>document.getElementById('meta-valor-input').focus(),50);
-}
-
-async function saveMetaValue(){
-  const tipo=document.getElementById('meta-tipo-hidden').value;
-  const id=document.getElementById('meta-id-hidden').value;
-  const valor=parseFloat(document.getElementById('meta-valor-input').value);
-  if(isNaN(valor)||valor<0){alert('Valor inválido');return}
-  try{
-    let r;
-    if(id){r=await fetch(`/api/metas/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor})});}
-    else{r=await fetch('/api/metas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo,valor})});}
-    if(!r.ok){const d=await r.json();throw new Error(d.error||r.statusText);}
-    closeModal('modal-meta');
-    showToast('ok','Meta salva com sucesso!');
-    S.busy=false;
-    await loadData(false);
-  }catch(e){alert('Erro: '+e.message);}
-}
-
 /* ═══ CLICK OUTSIDE (fecha dropdowns) ═══ */
 document.addEventListener('click',e=>{
   // close utm dropdown if click outside
@@ -7207,12 +7097,7 @@ function renderVariacao(pct){
   return`<span class="variacao ${cls}">${arrow} ${txt}</span>`;
 }
 function renderVariacoes(cmp){
-  const mapa={
-    'var-fat':  cmp.faturamento,
-    'var-inv':  cmp.investimento,
-    'var-lucro':cmp.lucro,
-    'var-roi':  cmp.roi,
-  };
+  const mapa={'var-fat':cmp.faturamento,'var-inv':cmp.investimento,'var-lucro':cmp.lucro,'var-roi':cmp.roi};
   for(const[id,v]of Object.entries(mapa)){
     const el=document.getElementById(id);
     if(el)el.innerHTML=renderVariacao(v);
