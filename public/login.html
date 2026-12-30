@@ -1,149 +1,163 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2Junior's — Entrar</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700;1,900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#04070C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon-192.png">
+  <title>2Junior's · Entrar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    html,body{height:100%}
-    body{
-      font-family:'DM Sans',system-ui,sans-serif;
-      background:oklch(0.09 0.005 260);
-      color:oklch(0.95 0 0);
-      display:flex;align-items:center;justify-content:center;
-      min-height:100vh;
-      padding:1rem;
-    }
-    .login-wrap{
-      width:min(380px,100%);
-      background:oklch(0.12 0.005 260);
-      border:1px solid oklch(0.22 0.005 260);
-      border-radius:1rem;
-      padding:2.5rem 2rem;
-      display:flex;flex-direction:column;gap:1.5rem;
-      animation:fadeUp .4s ease-out both;
-    }
-    @keyframes fadeUp{from{opacity:0;transform:translateY(1rem)}to{opacity:1;transform:translateY(0)}}
-    .logo-block{text-align:center}
-    .logo{
-      font-family:'Playfair Display','Times New Roman',serif;
-      font-weight:700;font-style:italic;
-      font-size:2.25rem;color:#fff;letter-spacing:.5px;
-      display:block;
-    }
-    .subtitle{font-size:.875rem;color:oklch(0.55 0 0);margin-top:.375rem}
-    .divider{height:1px;background:oklch(0.22 0.005 260)}
-    .field{display:flex;flex-direction:column;gap:.375rem}
-    .field label{font-size:.75rem;font-weight:500;color:oklch(0.65 0 0);text-transform:uppercase;letter-spacing:.05em}
-    .field input{
-      height:2.75rem;padding:0 .875rem;
-      border-radius:.5rem;
-      background:oklch(0.16 0.005 260);
-      border:1px solid oklch(0.22 0.005 260);
-      color:oklch(0.95 0 0);
-      font-family:inherit;font-size:.9375rem;
-      outline:none;
-      transition:border-color .2s,background .2s;
-    }
-    .field input:focus{border-color:oklch(0.7 0.18 145);background:oklch(0.18 0.005 260)}
-    .field input::placeholder{color:oklch(0.38 0 0)}
-    .error-msg{
-      padding:.625rem .875rem;border-radius:.5rem;
-      background:color-mix(in oklch,oklch(0.65 0.2 25) 12%,transparent);
-      border:1px solid color-mix(in oklch,oklch(0.65 0.2 25) 30%,transparent);
-      color:oklch(0.75 0.18 25);
-      font-size:.875rem;
-      display:none;
-    }
-    .error-msg.show{display:block}
-    .btn-submit{
-      height:2.75rem;border:none;border-radius:.5rem;
-      background:oklch(0.7 0.18 145);
-      color:oklch(0.09 0.005 260);
-      font-family:inherit;font-size:.9375rem;font-weight:600;
-      cursor:pointer;
-      transition:opacity .15s,transform .1s;
-      display:flex;align-items:center;justify-content:center;gap:.5rem;
-    }
-    .btn-submit:hover{opacity:.88}
-    .btn-submit:active{transform:scale(.98)}
-    .btn-submit:disabled{opacity:.5;cursor:default}
-    .spinner{width:1rem;height:1rem;border:2px solid transparent;border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite;display:none}
-    .btn-submit.loading .spinner{display:block}
-    .btn-submit.loading .btn-lbl{opacity:.7}
-    @keyframes spin{to{transform:rotate(360deg)}}
+    :root{color-scheme:dark}
+    body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;overflow-x:hidden;color:#F1F5F9;font:400 1rem/1.5 'Poppins',system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+      padding:calc(env(safe-area-inset-top) + 1.25rem) 1.25rem calc(env(safe-area-inset-bottom) + 1.25rem);
+      /* aparece também quando o aparelho não consegue desenhar a fumaça */
+      background:radial-gradient(50rem 38rem at 20% 10%,#0F4E8C,transparent 70%) fixed,radial-gradient(46rem 38rem at 85% 95%,#16329E,transparent 70%) fixed,#04070C}
+    #fumaca{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}
+    form{position:relative;width:min(27rem,100%);padding:2.5rem 2.25rem 2rem;border-radius:2.25rem;background:linear-gradient(150deg,rgba(210,240,255,.2),rgba(20,50,90,.26) 45%,rgba(4,14,30,.42));-webkit-backdrop-filter:blur(26px) saturate(1.35);backdrop-filter:blur(26px) saturate(1.35);
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1.5px 0 rgba(255,255,255,.6),0 40px 90px rgba(0,8,24,.55);transition:opacity .3s,transform .4s}
+    h1{font:italic 700 3.25rem/1.1 'Playfair Display',Georgia,serif;letter-spacing:-.01em;margin-bottom:.25rem}
+    .sub{color:#DCE9F5;margin-bottom:1.75rem}
+    label{display:block;font-size:.875rem;font-weight:500;margin-bottom:.375rem}
+    .campo{position:relative;margin-bottom:1rem}
+    input{width:100%;height:3.25rem;padding:0 1.125rem;border-radius:1rem;border:1px solid rgba(255,255,255,.17);background:rgba(2,12,28,.42);color:inherit;font:inherit;outline:0;transition:border-color .15s,box-shadow .15s}
+    #password{padding-right:3.25rem}
+    input:focus{border-color:#8AD9FC;box-shadow:0 0 0 3px rgba(90,200,250,.28)}
+    input[aria-invalid="true"]{border-color:#FF8E9A}
+    input:-webkit-autofill{-webkit-text-fill-color:#F1F5F9;-webkit-box-shadow:0 0 0 99px #0A2547 inset;caret-color:#fff}
+    .ver{position:absolute;right:.375rem;bottom:.25rem;width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;border-radius:.75rem;background:none;color:#CFE0EF;cursor:pointer}
+    .ver:hover{color:#fff}.ver[aria-pressed="false"] .risco{display:none}
+    .erro{display:none;margin-bottom:1rem;padding:.75rem 1rem;border-radius:1rem;background:rgba(92,8,24,.72);color:#FFD9DE;font-size:.875rem}
+    .erro.show{display:block}
+    .entrar{width:100%;height:3.25rem;margin-top:.25rem;border:0;border-radius:1rem;background:#F4FAFF;color:#06243A;font:600 1rem 'Poppins',system-ui,sans-serif;cursor:pointer;transition:background .15s,transform .1s}
+    .entrar:hover{background:#fff}.entrar:active{transform:scale(.985)}.entrar:disabled{opacity:.7;cursor:default}
+    button:focus-visible{outline:2px solid #8AD9FC;outline-offset:2px}
+    .ajuda{margin-top:1.125rem;font-size:.8125rem;color:#CFE0EF;text-align:center;text-wrap:balance}
+    /* Boas-vindas, escrita letra por letra */
+    .entrou form{opacity:0;transform:scale(.97);pointer-events:none}
+    .bv{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:1.5rem;font-size:clamp(1.25rem,2.4vw,2rem);font-weight:500;opacity:0;pointer-events:none;transition:opacity .4s;background:radial-gradient(60rem 26rem at 50% 50%,rgba(0,0,0,.6),transparent 75%)}
+    .entrou .bv{opacity:1}
+    .bv b{display:block;min-height:1.15em;font:italic 700 clamp(4.25rem,12vw,11rem)/1.15 'Playfair Display',Georgia,serif;letter-spacing:-.02em;text-shadow:0 0 70px rgba(90,200,250,.55)}
+    .bv i{font-style:inherit;opacity:0}.bv i.on{opacity:1}
+    .bv .cur{display:inline-block;width:.06em;height:.8em;margin-right:-.06em;background:#5AC8FA;vertical-align:-.06em;animation:pisca .8s steps(2) infinite}
+    @keyframes pisca{50%{opacity:0}}
+    .sai::after{content:"";position:fixed;inset:0;z-index:9;background:#000;animation:some .4s both}
+    @keyframes some{from{opacity:0}}
+    @media(max-width:480px){form{padding:2rem 1.5rem 1.75rem}h1{font-size:2.875rem}.sub{margin-bottom:1.375rem}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   </style>
-  <!-- Mach Tahoe Design System -->
-  <link rel="stylesheet" href="/css/index.css">
-  <meta name="theme-color" content="#FFFFFF">
 </head>
 <body>
-  <div class="login-wrap">
-    <div class="logo-block">
-      <span class="logo">2Junior's</span>
-      <p class="subtitle">Inteligência de Mídia</p>
+  <canvas id="fumaca" aria-hidden="true"></canvas>
+  <form id="login-form">
+    <h1>2Junior's</h1>
+    <p class="sub">Entre para ver seus números</p>
+    <div class="campo">
+      <label for="email">Email ou usuário</label>
+      <input type="text" id="email" name="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-describedby="erro" required>
     </div>
-    <div class="divider"></div>
-    <form id="login-form" autocomplete="on">
-      <div style="display:flex;flex-direction:column;gap:1rem">
-        <div class="field">
-          <label>Email ou usuário</label>
-          <input type="text" id="email" name="email" placeholder="admin@2juniors.com" autocomplete="username" required />
-        </div>
-        <div class="field">
-          <label>Senha</label>
-          <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required />
-        </div>
-        <div class="error-msg" id="error-msg"></div>
-        <button type="submit" class="btn-submit" id="submit-btn">
-          <span class="spinner" id="spinner"></span>
-          <span class="btn-lbl">Entrar</span>
-        </button>
-      </div>
-    </form>
-  </div>
+    <div class="campo">
+      <label for="password">Senha</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" enterkeyhint="go" aria-describedby="erro" required>
+      <button type="button" class="ver" id="ver" aria-label="Mostrar senha" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg></button>
+    </div>
+    <div class="erro" id="erro" role="alert"></div>
+    <button type="submit" class="entrar" id="btn">Entrar</button>
+    <p class="ajuda">Esqueceu a senha? Fale com o administrador.</p>
+  </form>
+  <div class="bv" id="bv" role="status"><span></span><b></b></div>
   <script>
-    const form = document.getElementById('login-form');
-    const errEl = document.getElementById('error-msg');
-    const btn = document.getElementById('submit-btn');
-
-    form.addEventListener('submit', async (e) => {
+// Fumaça ao vivo no fundo (WebGL puro); gira em volta do ponteiro
+function fumaca(cv){
+  const gl=cv.getContext('webgl',{antialias:false});if(!gl)return;
+  const fs=`precision highp float;uniform vec2 r,m;uniform float t;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float F(vec2 p){float v=0.,s=.5;mat2 M=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<6;i++){v+=s*n(p);p=M*p+7.3;s*=.5;}return v;}
+void main(){vec2 p=gl_FragCoord.xy/r.y,d=p-m;float g=exp(-dot(d,d)*9.)*1.5;d=mat2(cos(g),-sin(g),sin(g),cos(g))*d;p=(m+d)*1.55;
+vec2 q=vec2(F(p+t*.05),F(p+vec2(5.2,1.3)-t*.04));
+vec2 w=vec2(F(p+3.2*q+vec2(1.7,9.2)+t*.07),F(p+3.2*q+vec2(8.3,2.8)-t*.06));
+float f=F(p+3.*w);
+float luz=smoothstep(.28,.82,f)*smoothstep(.3,.72,q.x+.12);
+vec3 c=mix(vec3(.016,.02,.028),vec3(.1,.4,.72),luz);
+c+=vec3(.02,.07,.16)*w.y;
+float fio=smoothstep(.06,.0,abs(w.x-.47))*smoothstep(.34,.56,q.y)*(.5+luz);
+c=mix(c,vec3(.24,.74,1.),clamp(fio*1.25,0.,.95));
+c+=vec3(.05,.16,.62)*smoothstep(.42,.72,q.y)*1.1*(1.-luz*.5);
+gl_FragColor=vec4(c,1.);}`;
+  const sh=(k,s)=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);return x};
+  const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))return;gl.useProgram(P);cv.style.opacity=1;
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(P,0,'p');gl.vertexAttribPointer(gl.getAttribLocation(P,'p'),2,gl.FLOAT,false,0,0);
+  const U=k=>gl.getUniformLocation(P,k),ur=U('r'),um=U('m'),ut=U('t');let mx=.5,my=.5,ax=.5,ay=.5;
+  addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();ax=(e.clientX-b.left)/b.height;ay=1-(e.clientY-b.top)/b.height});
+  const parado=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let nit=.7,qd=0,ini=0;
+  const q=ms=>{
+    // aparelho lento: desenha com menos pontos (na fumaça quase não se nota)
+    if(!qd++)ini=ms;else if(qd===45&&(ms-ini)/44>26)nit=.35;
+    const e=Math.min(devicePixelRatio,1.5)*nit,W=Math.round(cv.clientWidth*e),H=Math.round(cv.clientHeight*e);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H)}
+    mx+=(ax-mx)*.05;my+=(ay-my)*.05;gl.uniform2f(ur,W,H);gl.uniform2f(um,mx,my);gl.uniform1f(ut,40+ms/1000);gl.drawArrays(gl.TRIANGLES,0,3);if(!parado)requestAnimationFrame(q)};
+  requestAnimationFrame(q);
+}
+  </script>
+  <script>
+    const $=id=>document.getElementById(id);
+    try{fumaca($('fumaca'));}catch(_){}
+    $('ver').onclick=()=>{
+      const mostrar=$('password').type==='password';
+      $('password').type=mostrar?'text':'password';
+      $('ver').setAttribute('aria-pressed',mostrar);
+      $('password').focus();
+    };
+    const falha=(msg,campos)=>{
+      $('erro').textContent=msg;$('erro').classList.toggle('show',!!msg);
+      for(const id of ['email','password'])$(id).setAttribute('aria-invalid',!!(msg&&campos));
+    };
+    const espera=ms=>new Promise(r=>setTimeout(r,ms));
+    async function boasVindas(){
+      const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+      document.activeElement?.blur();
+      const [linha,nome]=$('bv').children,cur=document.createElement('span');cur.className='cur';
+      const letras=(el,t)=>{el.innerHTML=[...t].map(c=>`<i${calmo?' class="on"':''}>${c}</i>`).join('');return [...el.children];};
+      const a=letras(linha,'Bem-vindo de volta,'),b=letras(nome,'Magnata');
+      document.body.classList.add('entrou');
+      if(calmo)return espera(1200);
+      await espera(450);
+      for(const x of a){x.classList.add('on');x.after(cur);await espera(34);}
+      await espera(140);
+      for(const x of b){x.classList.add('on');x.after(cur);await espera(90);}
+      await espera(850);
+      document.body.classList.add('sai');
+      await espera(380);
+    }
+    // voltar pelo navegador não pode deixar a pessoa presa na tela de boas-vindas
+    addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+    $('login-form').addEventListener('submit',async e=>{
       e.preventDefault();
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
-      errEl.className = 'error-msg';
-      btn.disabled = true;
-      btn.classList.add('loading');
-      try {
-        const res = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password }),
-        });
-        const data = await res.json();
-        if (res.ok) {
-          const isMobile = window.matchMedia('(max-width: 768px)').matches ||
-            /Mobile|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-          window.location.href = isMobile ? '/mobile' : '/dashboard.html';
-        } else {
-          errEl.textContent = data.error || 'Credenciais inválidas';
-          errEl.classList.add('show');
-          document.getElementById('password').value = '';
-          document.getElementById('password').focus();
+      if($('btn').disabled)return;
+      falha('');
+      $('btn').disabled=true;$('btn').textContent='Entrando…';
+      let entrou=false;
+      try{
+        const res=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});
+        entrou=res.ok;
+        if(!entrou){
+          const d=await res.json().catch(()=>({}));
+          falha(res.status===401?'Email ou senha incorretos.':res.status===403?'Este acesso está desativado. Fale com o administrador.':d.error||'Não foi possível entrar. Tente de novo.',res.status===401);
+          $('password').value='';$('password').focus();
         }
-      } catch (err) {
-        errEl.textContent = 'Erro de conexão. Tente novamente.';
-        errEl.classList.add('show');
-      } finally {
-        btn.disabled = false;
-        btn.classList.remove('loading');
+      }catch(_){
+        falha('Sem conexão com o dash. Confira a internet e tente de novo.');
       }
+      if(!entrou){$('btn').disabled=false;$('btn').textContent='Entrar';return;}
+      const celular=matchMedia('(max-width: 768px)').matches||/Mobile|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      await boasVindas().catch(()=>{});
+      location.href=celular?'/mobile':'/dashboard.html';
     });
   </script>
-
-  <!-- Mach Tahoe Theme & Interactions -->
-  <script src="/js/theme.js"></script>
 </body>
 </html>
