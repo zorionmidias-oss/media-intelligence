@@ -211,6 +211,11 @@
     .modal-title{flex:1;font-size:1rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .modal-close{min-width:2.25rem;min-height:2.25rem;border:none;background:var(--sec);border-radius:.5rem;color:var(--fg);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
     .modal-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:1rem;flex:1}
+    .cj-tit{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;margin:1.25rem 0 .625rem;font-size:15px;font-weight:700}
+    .cj-tit small{font-size:12px;font-weight:400;color:var(--muted)}
+    .cj-m{background:var(--sec);border-radius:1rem;padding:.75rem .875rem;margin-bottom:.5rem}
+    .cj-m .r4{display:grid;grid-template-columns:repeat(4,1fr);gap:.375rem;margin-top:.625rem;padding-top:.625rem;border-top:1px solid var(--border);text-align:center;font-size:13px;font-weight:600}
+    .cj-m .r4 small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
     .dd-grid{display:grid;grid-template-columns:1fr 1fr;gap:.625rem}
     .dd-card{background:var(--sec);border-radius:.625rem;padding:.75rem}
     .dd-card-lbl{font-size:12px;color:var(--muted);margin-bottom:.25rem}
@@ -638,6 +643,7 @@ async function applyPerfilMobile(){
     if(!r.ok)return;
     const u=await r.json();
     const perms=u&&u.permissoes;
+    S.verConjuntos=!perms||perms.admin===true||perms.elementos?.expandir_conjuntos===true;
     if(!perms||perms.admin===true)return; // admin = acesso total
     const map={overview:'overview',campanhas:'campaigns',ranking:'ranking',paises:'analise-paises',gam:'gam'};
     Object.entries(map).forEach(([tab,screen])=>{
@@ -987,8 +993,29 @@ function openDd(c){
       ${imp>0?`<div class="dd-card"><div class="dd-card-lbl">Impressões</div><div class="dd-card-val hv">${NUM(imp)}</div></div>`:''}
       ${res>0?`<div class="dd-card"><div class="dd-card-lbl">Resultados</div><div class="dd-card-val">${NUM(res)}</div></div>`:''}
       ${c.dominio?`<div class="dd-card"><div class="dd-card-lbl">Domínio</div><div class="dd-card-val" style="font-size:.85rem">${esc(c.dominio)}</div></div>`:''}
-    </div>`;
+    </div>${S.verConjuntos?'<div id="dd-conjuntos"></div>':''}`;
   document.getElementById('dd-modal').classList.add('on');
+  if(S.verConjuntos)loadConjuntos(c);
+}
+// Conjuntos ativos da campanha (só leitura: ligar, pausar e orçamento ficam no computador)
+async function loadConjuntos(c){
+  const box=document.getElementById('dd-conjuntos'),{since,until}=getDates(),hoje=hojeBR();
+  box.innerHTML='<div class="cj-tit">Conjuntos ativos</div><div class="empty">Carregando…</div>';
+  const base=`/api/drilldown/${encodeURIComponent(c.ad_utm||'')}?adsets_only=1&rps=${+c.rps||0}${c.campaign_id?'&campaign_id='+encodeURIComponent(c.campaign_id):''}`;
+  try{
+    const p4=fetch(`${base}&since=${dISO(hoje,-3)}&until=${hoje}`).then(r=>r.ok?r.json():null).catch(()=>null);
+    const r=await fetch(`${base}&since=${since}&until=${until}`);
+    if(!r.ok)throw new Error(r.statusText);
+    const L=((await r.json()).adsets||[]).filter(a=>a.status==='ACTIVE').sort((a,b)=>b.spend-a.spend),d4=await p4;
+    if(!box.isConnected)return;
+    box.innerHTML=`<div class="cj-tit">Conjuntos ativos <small>${L.length||''}</small></div>`+(L.map(a=>{
+      const fat=a.faturamento_real,serie=(d4?.adsets||[]).find(x=>x.adset_id===a.adset_id)?.roi_serie||[],bud=+a.daily_budget||0;
+      const nome=esc((a.adset_name?.match(/\bV\d+$/)||[])[0]||a.adset_name||'—');
+      return`<div class="cj-m"><div class="ent"><div><div class="ent-n">${nome}</div><div class="ent-s">${NUM(a.resultado_vc||0)} resultados${bud?` · <span class="hv">${a.moeda==='USD'?'USD '+loc(bud,2):BRL(bud)}</span> por dia`:''}</div></div>${seloROI(a.roi)}</div>
+        <div class="pe" style="margin-top:.5rem"><span>Gastou <span class="hv">${BRL(a.spend)}</span></span>${fat!=null?`<b class="hv ${fat>=a.spend?'pos-c':'neg-c'}">${BRL(fat-a.spend)}</b>`:'<span>sem receita</span>'}</div>
+        <div class="r4">${[-3,-2,-1,0].map(n=>{const dia=dISO(hoje,n),s=serie.find(x=>x.data===dia),v=s?1+s.roi/100:null;return`<span class="${v==null?'':v>=1?'pos-c':'neg-c'}">${v==null?'—':fmtX(v)}<small>${n?dia.slice(8)+'/'+dia.slice(5,7):'hoje'}</small></span>`;}).join('')}</div></div>`;
+    }).join('')||'<div class="empty">Nenhum conjunto ativo com gasto no período</div>');
+  }catch(e){console.error('[mobile/conjuntos]',e);if(box.isConnected)box.innerHTML='<div class="empty">Não foi possível carregar os conjuntos</div>';}
 }
 function closeDd(){document.getElementById('dd-modal').classList.remove('on');}
 

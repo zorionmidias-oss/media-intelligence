@@ -642,34 +642,13 @@
     .modal-fs.on{display:flex}
     .modal-fs-hd{display:flex;align-items:flex-start;gap:1rem;padding:1.25rem 2rem;border-bottom:1px solid var(--border);flex-shrink:0}
     .modal-fs-hd-left{flex:1;min-width:0}
-    .drill-utm-name{font-size:1.4rem;font-weight:700;color:var(--fg);margin-bottom:.5rem}
-    .drill-stats-row{display:flex;gap:1.25rem;flex-wrap:wrap;font-size:.8125rem;color:var(--muted);margin-bottom:.2rem}
-    .drill-stats-row b{color:var(--fg);font-family:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,monospace}
-    .drill-legend{font-size:.6875rem;color:var(--muted);margin-top:.25rem}
+    .drill-apoio{font-size:.8125rem;color:var(--muted);margin:.75rem 0 1rem}
+    .drill-apoio b{color:var(--fg);font-weight:600}
     .modal-fs-close{background:transparent;border:1px solid var(--border);border-radius:.5rem;padding:.35rem .875rem;cursor:pointer;font-size:.875rem;color:var(--fg);flex-shrink:0}
     .modal-fs-body{flex:1;overflow-y:auto;padding:1.25rem 2rem 2rem}
     /* sort toolbar */
     .drill-toolbar{display:flex;align-items:center;gap:.625rem;margin-bottom:1rem}
     .drill-sort-sel{height:2.25rem;padding:0 .75rem;border-radius:var(--r);background:var(--sec);border:1px solid var(--border);color:var(--fg);font-family:inherit;font-size:.8125rem;cursor:pointer;outline:none}
-    /* adset card */
-    .adset-card{background:var(--card);border:1px solid var(--border-card);border-radius:var(--rl);padding:12px 16px;margin-bottom:8px}
-    .adset-card-hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:.5rem;border-bottom:1px solid var(--border);margin-bottom:.5rem;gap:.75rem}
-    .adset-card-left{display:flex;flex-direction:column;gap:.2rem;min-width:0}
-    .adset-name{font-size:13px;font-weight:600;color:var(--fg)}
-    .adset-camp-tag{font-size:.625rem;color:var(--muted)}
-    .adset-card-right{display:flex;align-items:center;gap:.875rem;flex-shrink:0}
-    .adset-budget-row{display:flex;align-items:center;gap:.625rem;font-size:.8125rem;color:var(--muted);padding-bottom:.5rem;border-bottom:1px solid var(--border);margin-bottom:.5rem;flex-wrap:wrap}
-    .adset-m6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
-    @media(max-width:900px){.adset-m6{grid-template-columns:repeat(3,1fr)}}
-    .m6-cell{display:flex;flex-direction:column;gap:.2rem}
-    .m6-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
-    .m6-val{font-size:13px;font-weight:600;font-family:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,monospace;color:var(--fg)}
-    .m6-val.ok{color:var(--ok)}
-    .m6-val.warn{color:var(--warn)}
-    .m6-val.bad{color:var(--bad)}
-    .adset-footer{display:flex;justify-content:flex-end;margin-top:.875rem;padding-top:.875rem;border-top:1px solid var(--border)}
-    .btn-ver-criativos{background:var(--sec);color:var(--fg);border:1px solid var(--border);padding:.5rem .875rem;border-radius:var(--r);cursor:pointer;font-size:.8125rem;display:inline-flex;align-items:center;gap:.5rem;font-family:inherit;transition:all .15s}
-    .btn-ver-criativos:hover{background:var(--accent);color:var(--acc-fg);border-color:var(--accent)}
     /* iOS switch */
     .ios-switch{position:relative;display:inline-block;width:44px;height:26px;flex-shrink:0}
     .ios-switch input{opacity:0;width:0;height:0;position:absolute}
@@ -682,7 +661,7 @@
     .budget-wrap{display:flex;align-items:center;gap:.35rem}
     .budget-input{background:var(--bg);border:1px solid var(--border);border-radius:.375rem;padding:.25rem .5rem;font-size:.8125rem;color:var(--fg);width:90px;text-align:right;font-family:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,monospace}
     .budget-input:focus{outline:none;border-color:var(--c1)}
-    .budget-save-btn{background:var(--accent);border:none;border-radius:.375rem;padding:.25rem .625rem;font-size:.68rem;color:var(--accent-fg);cursor:pointer;font-weight:700}
+    .budget-save-btn{height:1.875rem;background:var(--accent);border:none;border-radius:.5rem;padding:0 .75rem;font-size:.75rem;color:var(--accent-fg);cursor:pointer;font-weight:600;font-family:inherit}
     .drill-no-meta{color:var(--muted);font-size:.8125rem;padding:1rem 0;font-style:italic}
     /* Otimização rápida — expand inline de conjuntos na tabela de campanhas */
     .utm-exp-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.7rem;padding:0 .25rem;margin-right:.1rem;transition:transform .18s,color .18s;line-height:1}
@@ -734,49 +713,44 @@
     .ac-act{background:transparent;border:none;cursor:pointer;font-size:.95rem;padding:3px 5px;border-radius:5px;color:var(--muted)}
     .ac-act:hover{background:var(--sec-strong)}
     .ac-act.danger:hover{color:var(--bad)}
-    .utm-detail-row>td{padding:0!important;background:var(--bg)}
-    .utm-detail{padding:.6rem .75rem .85rem;border-bottom:2px solid var(--accent);box-shadow:inset 0 8px 14px -10px rgba(0,0,0,.45)}
-    .utm-detail-load{color:var(--muted);font-size:.78rem;padding:.6rem .25rem}
-    .ud-head{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;margin-bottom:.5rem;font-size:.72rem;color:var(--muted)}
-    .ud-head b{color:var(--fg)}
-    .ud-rps b{color:var(--color-info)}
-    .ud-legend{display:inline-flex;align-items:center;gap:.2rem;margin-left:auto}
-    .ud-legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:.4rem}
+    /* Conjuntos de anúncio abertos dentro da campanha */
+    .utm-detail-row>td{padding:0!important;background:var(--bg);white-space:normal!important}
+    .utm-detail{margin:.75rem 1rem 1.25rem;border:1px solid var(--border-card);border-radius:var(--rl);background:var(--card);overflow:hidden}
+    .utm-detail-load{color:var(--muted);font-size:.8125rem;padding:1.25rem 1rem;text-align:center}
+    .ud-head{display:flex;align-items:center;gap:.375rem 1.25rem;flex-wrap:wrap;padding:.875rem 1rem;font-size:.75rem;color:var(--muted)}
+    .ud-head b{color:var(--fg);font-weight:600}
+    .ud-head>b:first-child{font-size:.9375rem}
+    .ud-legend{display:inline-flex;align-items:center;gap:.875rem;margin-left:auto}
+    .ud-legend span{display:inline-flex;align-items:center;gap:.375rem}
+    .ud-legend i{width:8px;height:8px;border-radius:50%}
     .ud-legend i.ok{background:var(--ok)}.ud-legend i.warn{background:var(--warn)}.ud-legend i.bad{background:var(--bad)}
-    .ud-legend small{color:var(--muted);margin-left:.25rem}
-    .ud-table-wrap{overflow-x:auto;border:1px solid var(--border-card);border-radius:.5rem;background:var(--card)}
-    .ud-table{width:100%;border-collapse:collapse;font-size:.76rem}
-    .ud-table th{background:var(--sec-strong);color:var(--muted);font-weight:600;text-align:right;padding:.45rem .6rem;white-space:nowrap;text-transform:uppercase;font-size:.62rem;letter-spacing:.04em}
-    .ud-table th:first-child{text-align:left}
-    .ud-table td{padding:.4rem .6rem;border-top:1px solid var(--border);text-align:right;white-space:nowrap;color:var(--fg)}
-    .ud-table td.mo{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace}
-    .ud-table tbody tr:hover{background:var(--sec)}
-    .ud-nm{display:flex;align-items:center;gap:.4rem;text-align:left!important;max-width:240px}
-    .ud-nm>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-    .ud-sw{transform:scale(.68);transform-origin:left center;flex-shrink:0}
-    .ud-pill{display:inline-block;min-width:42px;padding:1px 7px;border-radius:999px;font-weight:700;font-family:ui-monospace,Menlo,monospace}
-    .ud-pill.ok{background:var(--success-soft);color:var(--success)}
-    .ud-pill.warn{background:color-mix(in oklch,var(--warn) 15%,transparent);color:var(--warn)}
-    .ud-pill.bad{background:var(--danger-soft);color:var(--danger)}
-    /* ROI · 4 dias (hoje + 3 anteriores) no expand de conjuntos */
-    .ud-r4{display:inline-flex;gap:6px;align-items:flex-end}
-    .ud-r4 .r4c{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:36px}
-    .ud-r4 .r4c em{font-style:normal;font-weight:700;font-size:.66rem}
-    .ud-r4 .r4c i{display:block;width:10px;border-radius:2px}
-    .ud-r4 .r4c small{font-size:.56rem;color:var(--muted)}
-    .ud-r4 .r4c.parcial{opacity:.5}
-    .ud-bud{white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;gap:.4rem}
-    .ud-bud-val{display:inline-block;min-width:70px;text-align:right;font-family:ui-monospace,Menlo,monospace;font-weight:600}
-    .ud-bud-edit{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem;padding:.1rem .25rem;border-radius:.3rem;transition:all .15s;line-height:1}
-    .ud-bud-edit:hover{color:var(--accent);background:var(--sec)}
-    .ud-bud-ctrls{display:inline-flex;align-items:center;gap:.3rem}
-    .ud-bud-btn{background:var(--sec-strong);border:1px solid var(--border);color:var(--fg);cursor:pointer;font-size:.66rem;font-weight:700;padding:.2rem .4rem;border-radius:.35rem;transition:all .15s}
-    .ud-bud-btn.down:hover{border-color:var(--bad);color:var(--bad)}
-    .ud-bud-btn.up:hover{border-color:var(--ok);color:var(--ok)}
-    .ud-bud-btn:disabled{opacity:.35;cursor:not-allowed;border-style:dashed}
-    .ud-bud-btn:disabled:hover{border-color:var(--border);color:var(--fg)}
-    .ud-bud-cancel{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.78rem;padding:.1rem .2rem;border-radius:.3rem;line-height:1}
-    .ud-bud-cancel:hover{color:var(--bad)}
+    .cj-rolar{overflow-x:auto}
+    .cj{width:100%;border-collapse:collapse}
+    .cj>thead>tr>th{border-top:1px solid var(--border);padding:.5rem .75rem!important;white-space:nowrap}
+    .cj>tbody>tr>td{padding:.75rem!important;border-bottom:1px solid var(--border);vertical-align:middle}
+    .cj>tbody>tr:last-child>td{border-bottom:0}
+    .cj>thead>tr>th:first-child,.cj>tbody>tr>td:first-child{padding-left:1rem!important}
+    .cj .apoio{display:block;font-size:.75rem;font-weight:400;color:var(--muted);margin-top:.125rem}
+    .cj td.ok{color:var(--ok)!important}.cj td.warn{color:var(--warn)!important}.cj td.bad{color:var(--bad)!important}
+    .cj-nm{display:flex;align-items:center;gap:.75rem}
+    .cj-nm .idt-n{min-width:0}
+    .cj-l{display:block;white-space:nowrap}
+    .cj-sw{width:36px;height:22px}
+    .cj-sw .ios-slider::before{width:18px;height:18px}
+    .cj-sw input:checked+.ios-slider::before{transform:translateX(14px)}
+    .cj-sw input:focus-visible+.ios-slider{outline:2px solid var(--accent);outline-offset:2px}
+    .ud-r4{display:inline-grid;grid-template-columns:repeat(4,2.75rem);gap:.25rem}
+    .ud-r4 span{text-align:center;font-weight:600;font-size:.8125rem}
+    .ud-r4 small{display:block;font-size:.6875rem;font-weight:400;color:var(--muted)}
+    .ud-r4 .ok{color:var(--ok)}.ud-r4 .warn{color:var(--warn)}.ud-r4 .bad{color:var(--bad)}.ud-r4 .nada{color:var(--muted)}
+    .ud-bud{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.375rem;white-space:nowrap}
+    #drill-adsets-container .ud-bud{flex-wrap:nowrap}
+    .ud-bud-val{font-weight:600}
+    .ud-bud-ctrls{display:inline-flex;align-items:center;justify-content:flex-end;flex-basis:100%;gap:.1875rem}
+    .ud-bud-btn{height:1.75rem;padding:0 .3125rem;border:0;border-radius:.5rem;background:var(--sec-strong);color:var(--fg);font:600 .75rem inherit;font-family:inherit;cursor:pointer;transition:background .15s,color .15s}
+    .ud-bud-btn.down:hover{background:var(--danger-soft);color:var(--bad)}
+    .ud-bud-btn.up:hover{background:var(--success-soft);color:var(--ok)}
+    .ud-bud-btn:disabled{opacity:.4;cursor:not-allowed;background:var(--sec-strong);color:var(--muted)}
     /* Diretório de links */
     .dir-empty{text-align:center;padding:3rem 1rem;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:.75rem}
     .dir-group{margin-bottom:1.5rem}
@@ -835,10 +809,10 @@
     .cri-thumb img{width:100%;height:100%;object-fit:cover}
     .cri-body{padding:.625rem .75rem}
     .cri-title-row{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.5rem}
-    .cri-name{font-size:.72rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+    .cri-name{font-size:.8125rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
     .cri-m4{display:grid;grid-template-columns:1fr 1fr;gap:.375rem}
-    .cri-m4 label{display:block;font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.1rem}
-    .cri-m4 b{font-family:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,monospace;font-size:.75rem}
+    .cri-m4 label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:.1rem}
+    .cri-m4 b{font-size:.8125rem;font-weight:600}
 
     /* ── HISTORICO ── */
     .timeline{list-style:none;padding:0;margin:0;position:relative}
@@ -2605,28 +2579,28 @@
           <div class="utm-list" id="utm-list"><div style="padding:.75rem;color:var(--muted);font-size:.8125rem">Carregando…</div></div>
         </div>
       </div>
-      <div class="drill-stats-row" id="drill-summary-row"></div>
-      <div class="drill-legend" id="drill-legend"></div>
     </div>
     <button class="modal-fs-close" onclick="closeDrilldown()">✕ Fechar</button>
   </div>
   <div class="modal-fs-body">
-    <div class="drill-toolbar">
-      <span style="font-size:.75rem;color:var(--muted)">Ordenar:</span>
+    <div class="fx" id="drill-faixa" style="display:none"></div>
+    <div class="drill-apoio" id="drill-apoio"></div>
+    <div class="tbl-wrap"><div class="bar-f">
+      <label for="drill-sort" style="font-size:.8125rem;color:var(--muted)">Ordenar por</label>
       <select class="drill-sort-sel" id="drill-sort" onchange="sortDrilldown()">
-        <option value="spend-desc">Gasto ↓</option>
-        <option value="results-desc">Resultados ↓</option>
-        <option value="cost-asc">Custo/Result. ↑</option>
-        <option value="cost-desc">Custo/Result. ↓</option>
-        <option value="ctr-desc">CTR ↓</option>
-        <option value="cpc-asc">CPC ↑</option>
+        <option value="spend-desc">Maior gasto</option>
+        <option value="results-desc">Mais resultados</option>
+        <option value="cost-asc">Menor custo por resultado</option>
+        <option value="cost-desc">Maior custo por resultado</option>
+        <option value="ctr-desc">Maior CTR</option>
+        <option value="cpc-asc">Menor CPC</option>
       </select>
       <div class="adset-filter">
         <input type="checkbox" id="filter-ativos" checked onchange="filtrarAdsetsDrilldown()">
-        <label for="filter-ativos">Apenas ATIVOS</label>
+        <label for="filter-ativos">Só os ativos</label>
       </div>
     </div>
-    <div id="drill-adsets-container"></div>
+    <div id="drill-adsets-container"></div></div>
   </div>
 </div>
 
@@ -5883,8 +5857,8 @@ async function openDrilldown(utm){
   document.getElementById('modal-drilldown').classList.add('on');
   document.getElementById('drill-utm-title').textContent=utm;
   if(_allUtms.length===0)carregarListaUtms();
-  document.getElementById('drill-summary-row').innerHTML='';
-  document.getElementById('drill-legend').innerHTML='';
+  document.getElementById('drill-faixa').style.display='none';
+  document.getElementById('drill-apoio').innerHTML='';
   document.getElementById('drill-adsets-container').innerHTML=`
     <div class="drill-skel">
       <div class="drill-sk" style="height:84px"></div>
@@ -5940,26 +5914,15 @@ function renderDrilldown(d){
   if(d._cached)console.log(`[drilldown ${d.utm}] using 60s cache`);
   if(d.debug)console.log(`[drilldown ${d.utm}] debug:`,d.debug);
 
-  document.getElementById('drill-summary-row').innerHTML=
-    `<span>Invest. <b>${BRL(tot.spend)}</b></span>`+
-    `<span>Fat. <b>${BRL(tot.fat)}</b></span>`+
-    `<span>Lucro <b style="color:${(tot.lucro||0)>=0?'var(--ok)':'var(--bad)'}">${BRL(tot.lucro)}</b></span>`+
-    `<span>ROAS <b>${ROAS(tot.roas)}</b></span>`+
-    `<span>Resultados <b>${NUM(tot.results)}</b></span>`+
-    (cpr>0?`<span>Custo/Result. <b>${BRL(cpr)}</b></span>`:'')+
-    (rps>0?`<span>CPA Ideal <b>${BRL(rps)}</b></span>`:'');
-
-  if(rps>0){
-    document.getElementById('drill-legend').innerHTML=
-      `<span style="color:var(--ok)">●</span> Lucrativo &nbsp;`+
-      `<span style="color:var(--warn)">●</span> Limite &nbsp;`+
-      `<span style="color:var(--bad)">●</span> Prejuízo &nbsp;`+
-      `<small>(vs RPS ${BRL(rps)})</small>`;
-  }
+  faixaNumeros('drill-faixa',itensResultado(+tot.fat||0,+tot.spend||0,'drv-'));
+  document.getElementById('drill-apoio').innerHTML=
+    `<b>${NUM(tot.results)}</b> resultados`+
+    (cpr>0?` · cada um custou <b>${BRL(cpr)}</b>`:'')+
+    (rps>0?` e cada sessão rendeu <b>${BRL(rps)}</b>`:'');
 
   if(!d.adsets||!d.adsets.length){
     document.getElementById('drill-adsets-container').innerHTML=
-      `<p class="drill-no-meta">Nenhum adset encontrado.<br>`+
+      `<p class="utm-detail-load">Nenhum conjunto encontrado.<br>`+
       `Pesquisamos ${d.debug?.contas_pesquisadas||0} conta(s) Meta buscando ads com "<b>${esc(d.utm)}</b>" no nome.<br>`+
       `Banco: ${d.debug?.ads_no_banco||0} registros.</p>`;
     return;
@@ -5978,51 +5941,21 @@ function renderDrillAdsets(adsets,utm,rps){
   const filtered=apenasAtivos?adsets.filter(a=>a.status==='ACTIVE'):adsets;
   const sorted=sortAdsetArr(filtered,key);
   for(const a of sorted)_adsetMap[a.adset_id]=a;
-  document.getElementById('drill-adsets-container').innerHTML=sorted.map(a=>{
-    const isActive=a.status==='ACTIVE';
-    const costCls=corCusto(a.cost_per_result,rps);
-    const aidSafe=esc(a.adset_id);
-    const utmSafe=esc(utm);
-    const nameSafe=esc(a.adset_name);
-    const shortName=(a.adset_name?.match(/\bV\d+$/)||[])[0]||a.adset_name;
-    const objDisplay=a.campaign_objective&&a.campaign_objective!=='OUTCOME_SALES'?' · '+esc(a.campaign_objective):'';
-    return`<div class="adset-card">`+
-      `<div class="adset-card-hd">`+
-        `<div class="adset-card-left">`+
-          `<span class="adset-name" title="${nameSafe}">${esc(shortName)}</span>`+
-          `<span class="adset-camp-tag">${esc(a.campaign_name)}${objDisplay}</span>`+
-        `</div>`+
-        `<div class="adset-card-right">`+
-          `<label class="ios-switch" title="${isActive?'Pausar':'Ativar'} adset">`+
-            `<input type="checkbox" ${isActive?'checked':''} onchange="toggleAdset('${aidSafe}',this,'${utmSafe}','${nameSafe}')">`+
-            `<span class="ios-slider"></span>`+
-          `</label>`+
-        `</div>`+
-      `</div>`+
-      `<div class="adset-budget-row">`+
-        `<span>Orçamento/dia:</span>`+
-        `<div class="budget-wrap">`+
-          `<input class="budget-input" type="number" min="1" step="0.01" value="${a.daily_budget||''}" id="bud-${aidSafe}" placeholder="—"/>`+
-          `<button class="budget-save-btn" onclick="saveBudget('${aidSafe}','${utmSafe}','${nameSafe}',${a.daily_budget||0})">✓</button>`+
-        `</div>`+
-      `</div>`+
-      `<div class="adset-m6">`+
-        `<div class="m6-cell"><span class="m6-lbl">Gasto</span><span class="m6-val">${BRL(a.spend)}</span></div>`+
-        `<div class="m6-cell"><span class="m6-lbl">Resultados</span><span class="m6-val">${NUM(a.results)}</span></div>`+
-        `<div class="m6-cell"><span class="m6-lbl">Custo/Result.</span><span class="m6-val ${costCls}">${a.cost_per_result>0?BRL(a.cost_per_result):'—'}</span></div>`+
-        `<div class="m6-cell"><span class="m6-lbl">CPC</span><span class="m6-val">${BRL(a.cpc)}</span></div>`+
-        `<div class="m6-cell"><span class="m6-lbl">CTR</span><span class="m6-val">${a.ctr?loc(a.ctr,2)+'%':'—'}</span></div>`+
-        `<div class="m6-cell"><span class="m6-lbl">CPM</span><span class="m6-val">${BRL(a.cpm)}</span></div>`+
-      `</div>`+
-      (a.ads?.length?
-        `<div class="adset-footer">`+
-          `<button class="btn-ver-criativos" onclick="openCreativeModal('${aidSafe}',${rps})">`+
-            `👁 Ver Criativos (${a.ads.length})`+
-          `</button>`+
-        `</div>`
-      :'')+
-    `</div>`;
-  }).join('');
+  document.getElementById('drill-adsets-container').innerHTML=!sorted.length?'<div class="utm-detail-load">Nenhum conjunto ativo neste período.</div>':
+  `<div class="cj-rolar"><table class="pn cj"><thead><tr><th>Conjunto</th><th>Gasto</th><th>Resultados</th><th>Custo/Result.</th><th>CPC</th><th>CTR</th><th>CPM</th><th>Orçamento por dia</th><th>Criativos</th></tr></thead><tbody>`+sorted.map(a=>{
+    const aid=escA(a.adset_id),utmS=escA(utm),nome=escA(a.adset_name),simb=a.moeda==='USD'?'USD':'R$';
+    return`<tr>
+      <td>${celulaConjunto(a,utmS,esc(a.campaign_name))}</td>
+      <td class="mo">${BRL(a.spend)}</td>
+      <td class="mo">${NUM(a.results)}</td>
+      <td class="mo ${corCusto(a.cost_per_result,rps)}">${a.cost_per_result>0?BRL(a.cost_per_result):'—'}</td>
+      <td class="mo">${BRL(a.cpc)}</td>
+      <td class="mo">${a.ctr?loc(a.ctr,2)+'%':'—'}</td>
+      <td class="mo">${BRL(a.cpm)}</td>
+      <td><div class="ud-bud"><span class="mut">${simb}</span><input class="budget-input" type="number" min="1" step="0.01" value="${a.daily_budget||''}" id="bud-${aid}" placeholder="—" aria-label="Orçamento por dia"/><button class="budget-save-btn" onclick="saveBudget('${aid}','${utmS}','${nome}',${a.daily_budget||0})">Salvar</button></div></td>
+      <td>${a.ads?.length?`<button class="btn-outline" onclick="openCreativeModal('${aid}',${rps})">Ver ${a.ads.length}</button>`:'—'}</td>
+    </tr>`;
+  }).join('')+'</tbody></table></div>';
 }
 
 function openCreativeModal(adsetId,rps){
@@ -6051,9 +5984,9 @@ function openCreativeModal(adsetId,rps){
             `</label>`+
           `</div>`+
           `<div class="cri-m4">`+
-            `<div><label>GASTO</label><b>${BRL(ad.spend)}</b></div>`+
-            `<div><label>RESULT.</label><b>${NUM(ad.results)}</b></div>`+
-            `<div><label>CUSTO/R.</label><b class="${costCls}">${ad.cost_per_result>0?BRL(ad.cost_per_result):'—'}</b></div>`+
+            `<div><label>Gasto</label><b>${BRL(ad.spend)}</b></div>`+
+            `<div><label>Resultados</label><b>${NUM(ad.results)}</b></div>`+
+            `<div><label>Custo/Result.</label><b class="${costCls}">${ad.cost_per_result>0?BRL(ad.cost_per_result):'—'}</b></div>`+
             `<div><label>CTR</label><b>${ad.ctr?loc(ad.ctr,2)+'%':'—'}</b></div>`+
           `</div>`+
         `</div>`+
@@ -6066,13 +5999,13 @@ function closeCreativeModal(){document.getElementById('modal-criativos').classLi
 
 async function toggleAdset(adsetId,checkbox,utm,adsetName){
   const newStatus=checkbox.checked?'ACTIVE':'PAUSED';
-  if(!confirm(`${newStatus==='ACTIVE'?'Ativar':'Pausar'} adset "${adsetName}"?`)){checkbox.checked=!checkbox.checked;return;}
+  if(!confirm(`${newStatus==='ACTIVE'?'Ativar':'Pausar'} o conjunto "${adsetName}"?`)){checkbox.checked=!checkbox.checked;return;}
   checkbox.disabled=true;
   try{
     const r=await fetch(`/api/meta/adset/${adsetId}/toggle`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:newStatus,utm,adset_name:adsetName})});
     const d=await r.json();
     if(!r.ok)throw new Error(d.error||r.statusText);
-    showToast('ok',`Adset ${newStatus==='ACTIVE'?'ativado':'pausado'}`);
+    showToast('ok',`Conjunto ${newStatus==='ACTIVE'?'ativado':'pausado'}`);
     if(_adsetMap[adsetId])_adsetMap[adsetId].status=newStatus;
   }catch(e){showToast('err','Erro: '+e.message);checkbox.checked=!checkbox.checked;}
   finally{checkbox.disabled=false;}
@@ -6080,13 +6013,13 @@ async function toggleAdset(adsetId,checkbox,utm,adsetName){
 
 async function toggleAd(adId,checkbox,adsetId,adName){
   const newStatus=checkbox.checked?'ACTIVE':'PAUSED';
-  if(!confirm(`${newStatus==='ACTIVE'?'Ativar':'Pausar'} ad "${adName}"?`)){checkbox.checked=!checkbox.checked;return;}
+  if(!confirm(`${newStatus==='ACTIVE'?'Ativar':'Pausar'} o anúncio "${adName}"?`)){checkbox.checked=!checkbox.checked;return;}
   checkbox.disabled=true;
   try{
     const r=await fetch(`/api/meta/ad/${adId}/toggle`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:newStatus,ad_name:adName})});
     const d=await r.json();
     if(!r.ok)throw new Error(d.error||r.statusText);
-    showToast('ok',`Ad ${newStatus==='ACTIVE'?'ativado':'pausado'}`);
+    showToast('ok',`Anúncio ${newStatus==='ACTIVE'?'ativado':'pausado'}`);
   }catch(e){showToast('err','Erro: '+e.message);checkbox.checked=!checkbox.checked;}
   finally{checkbox.disabled=false;}
 }
@@ -6094,7 +6027,7 @@ async function toggleAd(adId,checkbox,adsetId,adName){
 async function saveBudget(adsetId,utm,adsetName,budgetAntes){
   const val=parseFloat(document.getElementById(`bud-${adsetId}`)?.value);
   if(isNaN(val)||val<=0){alert('Orçamento inválido');return;}
-  if(!confirm(`Alterar orçamento de "${adsetName}" para R$ ${val.toFixed(2)}/dia?`))return;
+  if(!confirm(`Alterar orçamento de "${adsetName}" para ${fmtMoeda(val,_adsetMap[adsetId]?.moeda)}/dia?`))return;
   try{
     const r=await fetch(`/api/meta/adset/${adsetId}/budget`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({daily_budget:val,utm,adset_name:adsetName,budget_antes:budgetAntes})});
     const d=await r.json();
@@ -6183,23 +6116,23 @@ function janela4dBR(){
   return [3,2,1,0].map(n=>new Date(t-n*864e5).toISOString().slice(0,10));
 }
 
-// 4 slots fixos: ROI em x (1 + ROI%/100 do roi_serie do drilldown) + mini-barra ∝ |x−1| + DD/MM.
-// Dia sem gasto → "—". Hoje esmaecido (dia em andamento).
+// 4 dias fixos: ROI em x (1 + ROI%/100 do roi_serie do drilldown) e a data embaixo.
+// Dia sem gasto → "—". O último é hoje, ainda em andamento.
 function roi4dHtml(serie,dias){
   const byDia={};(serie||[]).forEach(s=>{byDia[s.data]=1+(+s.roi||0)/100;});
-  const vals=dias.map(dia=>byDia[dia]!=null?byDia[dia]:null);
-  const mx=Math.max(0,...vals.filter(v=>v!=null).map(v=>Math.abs(v-1)))||1;
   const hoje=hojeBR();
-  return `<span class="ud-r4">${dias.map((dia,i)=>{
-    const v=vals[i];
-    const dd=`${dia.slice(8,10)}/${dia.slice(5,7)}`;
-    const parc=dia===hoje?' parcial" title="parcial — dia em andamento':'';
-    if(v==null)return `<span class="r4c${parc}"><em style="color:var(--muted)">—</em><i style="height:3px;background:var(--border)"></i><small>${dd}</small></span>`;
-    const cls=corROI(v);
-    const col=cls==='ok'?'var(--success)':cls==='warn'?'var(--warn)':'var(--danger)';
-    const h=Math.max(3,(Math.abs(v-1)/mx)*22);
-    return `<span class="r4c${parc}"><em style="color:${col}">${v.toFixed(2)}x</em><i style="height:${h.toFixed(0)}px;background:${col}"></i><small>${dd}</small></span>`;
+  return `<span class="ud-r4">${dias.map(dia=>{
+    const v=byDia[dia];
+    return`<span class="${v==null?'nada':corROI(v)}">${v==null?'—':fmtX(v)}<small>${dia===hoje?'hoje':dia.slice(8,10)+'/'+dia.slice(5,7)}</small></span>`;
   }).join('')}</span>`;
+}
+
+// Chave de ligar + nome curto do conjunto (V1, V2…) e uma linha de apoio (já escapada)
+function celulaConjunto(a,utmS,apoio){
+  const nome=escA(a.adset_name||''),curto=esc((a.adset_name?.match(/\bV\d+$/)||[])[0]||a.adset_name||'—');
+  return`<div class="cj-nm"><label class="ios-switch cj-sw" title="Ligar ou pausar o conjunto">
+    <input type="checkbox" ${a.status==='ACTIVE'?'checked':''} aria-label="Conjunto ${curto} ligado" onchange="toggleAdset('${escA(a.adset_id)}',this,'${utmS}','${nome}')"><span class="ios-slider"></span></label>
+    <div title="${nome}"><div class="idt-n">${curto}</div><div class="idt-s">${apoio}</div></div></div>`;
 }
 
 function renderUtmAdsets(box,utm,d,rps,d4){
@@ -6228,48 +6161,40 @@ function renderUtmAdsets(box,utm,d,rps,d4){
     const clsRoi=corROI(roi);
     const clsBe=corBE(be);
     const nmFull=escA(a.adset_name||'');
-    const short=esc((a.adset_name&&(a.adset_name.match(/\bV\d+$/)||[])[0])||a.adset_name||'—');
     const bud=+(a.daily_budget||0);
     const aid=escA(a.adset_id);
+    const apoio=`<span class="cj-l">${NUM(resultado)} resultados</span><span class="cj-l"${spl!=null?` title="${loc(spl,2)} resultados para cada conversa iniciada"`:''}>${NUM(conversas)} conversas${spl!=null?` (${loc(spl,2)})`:''}</span>`;
+    const selo=(v,c)=>v==null?'<span class="rx">—</span>':`<span class="rx ${{ok:'pos',warn:'avi',bad:'neg'}[c]||''}">${v}</span>`;
     return `<tr>
-      <td class="ud-nm" title="${nmFull}">
-        <label class="ios-switch ud-sw" title="Ligar/desligar conjunto">
-          <input type="checkbox" checked onchange="toggleAdset('${aid}',this,'${utmS}','${nmFull}')">
-          <span class="ios-slider"></span>
-        </label>
-        <span>${short}</span>
-      </td>
+      <td>${celulaConjunto(a,utmS,apoio)}</td>
       <td class="mo">${BRL(spend)}</td>
       <td class="mo">${fat!=null?BRL(fat):'—'}</td>
-      <td class="mo">${roi!=null?`<span class="ud-pill ${clsRoi}">${roi.toFixed(2)}x</span>`:'—'}</td>
-      <td class="mo">${d4?roi4dHtml(serie4[a.adset_id],dias4):'—'}</td>
-      <td class="mo">${NUM(resultado)}</td>
-      <td class="mo">${custoRes>0?BRL(custoRes):'—'}</td>
-      <td class="mo">${NUM(conversas)}</td>
-      <td class="mo">${spl!=null?spl.toFixed(2):'—'}</td>
-      <td class="mo">${a.rps!=null?BRL(a.rps):'—'}</td>
-      <td class="mo">${be!=null?`<span class="ud-pill ${clsBe}">${be.toFixed(2)}</span>`:'—'}</td>
-      <td class="ud-bud" data-aid="${aid}" data-utm="${utmS}" data-nome="${nmFull}" data-bud="${bud}" data-min="${+(a.min_budget||1)}" data-moeda="${a.moeda||'BRL'}">
+      <td class="mo ${fat==null?'':fat>=spend?'pos':'neg'}" style="font-weight:600">${fat!=null?BRL(fat-spend):'—'}</td>
+      <td>${selo(roi!=null?fmtX(roi):null,clsRoi)}</td>
+      <td>${d4?roi4dHtml(serie4[a.adset_id],dias4):'—'}</td>
+      <td class="mo">${custoRes>0?BRL(custoRes):'—'}<span class="apoio">${a.rps!=null?'rendeu '+BRL(a.rps):'sem receita'}</span></td>
+      <td>${selo(be!=null?loc(be,2):null,clsBe)}</td>
+      <td><div class="ud-bud" data-aid="${aid}" data-utm="${utmS}" data-nome="${nmFull}" data-bud="${bud}" data-min="${+(a.min_budget||1)}" data-moeda="${a.moeda||'BRL'}">
         <span class="ud-bud-val">${bud>0?fmtMoeda(bud,a.moeda):'—'}</span>
-        <button class="ud-bud-edit" title="Editar orçamento" onclick="editarOrcamento(this)">✎</button>
+        <button class="ic-b ud-bud-edit" title="Mudar o orçamento" aria-label="Mudar o orçamento" onclick="editarOrcamento(this)">${IC.editar}</button>
         <span class="ud-bud-ctrls" style="display:none">
           <button class="ud-bud-btn down" title="Diminuir 20%" onclick="ajustarOrcamento20(this,0.8)">−20%</button>
           <button class="ud-bud-btn up" title="Aumentar 20%" onclick="ajustarOrcamento20(this,1.2)">+20%</button>
-          <button class="ud-bud-cancel" title="Fechar" onclick="editarOrcamento(this)">✕</button>
+          <button class="ud-bud-btn" title="Fechar" aria-label="Fechar" onclick="editarOrcamento(this)">✕</button>
         </span>
-      </td>
+      </div></td>
     </tr>`;
   }).join('');
   box.innerHTML=`
     <div class="ud-head">
-      <span><b>${adsets.length}</b> conjunto(s) ativo(s)</span>
-      <span class="ud-rps">RPS da página (fat ÷ sessões): <b>${rps>0?BRL(rps):'—'}</b></span>
-      <span class="ud-legend"><i class="ok"></i>ROI ≥1.2x · BE ≤0.83 <i class="warn"></i>ROI ≥1x · BE ≤1 <i class="bad"></i>abaixo <small>(ROI real por id · Break Even = custo/sessão ÷ RPS)</small></span>
+      <b>${adsets.length===1?'1 conjunto ativo':adsets.length+' conjuntos ativos'}</b>
+      ${rps>0?`<span title="Faturamento ÷ sessões da página">Cada sessão da página rende <b>${BRL(rps)}</b></span>`:''}
+      <span class="ud-legend"><span><i class="ok"></i>1,2x ou mais</span><span><i class="warn"></i>empatando</span><span><i class="bad"></i>prejuízo</span></span>
     </div>
-    <div class="ud-table-wrap"><table class="ud-table"><thead><tr>
-      <th>Conjunto</th><th>Gasto</th><th title="Receita GAM líquida (×0.9) dos anúncios deste conjunto, via ad id na utm_campaign">Receita</th>
-      <th title="Receita líquida ÷ gasto (com imposto)">ROI</th><th title="ROI por dia — hoje + 3 dias anteriores, independente do filtro. Hoje esmaecido = parcial">ROI · 4 dias</th><th>Resultado</th><th>Custo/Res.</th><th>Conversas</th>
-      <th title="Sessões (view_content) ÷ Conversas iniciadas">Sessão/Lead</th><th title="Receita GAM líquida ÷ sessões (view_content) do próprio conjunto — retorno por sessão">RPS</th><th title="Custo por sessão do conjunto ÷ RPS da página — abaixo de 1 = gastando menos do que ganha">Break Even</th><th>Orçamento/dia</th>
+    <div class="cj-rolar"><table class="pn cj"><thead><tr>
+      <th>Conjunto</th><th>Gasto</th><th title="Receita líquida do Google (já com o desconto de 10%) dos anúncios deste conjunto">Receita</th><th>Lucro</th>
+      <th title="Receita ÷ gasto (com imposto)">ROI</th><th title="ROI de cada dia: hoje e os 3 anteriores, sem depender do filtro de datas" style="text-align:center">ROI dos últimos 4 dias</th>
+      <th title="Quanto custou cada resultado e, embaixo, quanto ele rendeu no site (RPS)">Custo/Result.</th><th title="Custo por sessão ÷ quanto a sessão rende. Abaixo de 1 dá lucro">Break even</th><th>Orçamento por dia</th>
     </tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
 }
 
@@ -6758,14 +6683,14 @@ function todayISO(){return hojeBR();}
 function aplicarClasseHideable(){
   const SEL=[
     '.kpi-val','.kpi-ch','.ck-val','.ck-sub',
-    '.m6-val','.stat-value',
+    '.stat-value',
     '#camp-db-body td','#adunit-body td','#hora-tbody td',
     '#utm-tbody td','#funil-tbody td','#botoes-tbody td',
     '#dom-table-body td',
     '#botoes-rec','#botoes-imp','#botoes-cli','#botoes-top-receita',
     '.card-mini strong',
     // drilldown modal
-    '#drill-summary-row b','#drill-legend small',
+    '#drill-apoio b','#drill-adsets-container td.mo',
     // creative modal
     '.cri-m4 b',
     // funnel stages
