@@ -247,7 +247,7 @@ async function handler(req, res) {
     const prevAdsQ = () => {
       let q = supabase
         .from('ads_consolidados')
-        .select('impressoes_gam,cpc_gam,cliques_gam')
+        .select('impressoes_gam,cpc_gam,cliques_gam,valor_gasto,sessoes_meta,resultado,conversas_meta')
         .gte('data', anteriorDf).lte('data', anteriorDt).order('data', { ascending: true }).order('id', { ascending: true });
       if (dids) q = q.in('dominio_id', dids);
       return q;
@@ -364,6 +364,7 @@ async function handler(req, res) {
       if (imp > 0 && em > 0) { _prevEcpmWtSum += em * imp; _prevEcpmWt += imp; }
     }
     let _prevCpcWtSum = 0, _prevCpcWt = 0, prevCliques = 0, prevImpForCtr = 0;
+    let prevSessoes = 0, prevResultado = 0, prevConversas = 0, prevInvest = 0;
     for (const r of prevAdsRows || []) {
       const cpcG = Number(r.cpc_gam || 0);
       const clG  = Number(r.cliques_gam || 0);
@@ -371,17 +372,26 @@ async function handler(req, res) {
       if (cpcG > 0 && clG > 0) { _prevCpcWtSum += cpcG * clG; _prevCpcWt += clG; }
       prevCliques    += clG;
       prevImpForCtr  += im;
+      prevSessoes    += Number(r.sessoes_meta || 0);
+      prevResultado  += Number(r.resultado || 0);
+      prevConversas  += Number(r.conversas_meta || 0);
+      prevInvest     += Number(r.valor_gasto || 0);
     }
     const prevEcpm   = _prevEcpmWt > 0 ? _prevEcpmWtSum / _prevEcpmWt : 0;
     const prevRps    = prevTotImps > 0 ? prevTotRev / prevTotImps : 0;
     const prevCpc    = _prevCpcWt  > 0 ? _prevCpcWtSum / _prevCpcWt : 0;
     const prevCtrGam = prevImpForCtr > 0 ? (prevCliques / prevImpForCtr) * 100 : 0;
-    const anterior = prevTotImps > 0 ? {
+    const anterior = prevTotImps > 0 || (prevAdsRows || []).length ? {
       ecpm: +prevEcpm.toFixed(2),
       rps:  +prevRps.toFixed(4),
       cpc:  +prevCpc.toFixed(4),
       ctr:  +prevCtrGam.toFixed(2),
       impressions: prevTotImps,
+      sessoes: prevSessoes,
+      resultado: prevResultado,
+      conversas: prevConversas,
+      custo_resultado: prevResultado > 0 ? +(prevInvest / prevResultado).toFixed(4) : 0,
+      par: prevSessoes > 0 ? +(prevTotImps / prevSessoes).toFixed(2) : 0,
     } : null;
 
     const adUnits = Object.values(adUnitMap).map(u => ({

@@ -165,6 +165,13 @@ test('Reports GAM', async () => {
   assert.ok(!JSON.stringify(await ver(DOIS, `/api/reports-gam?${Q}&cached=false`)).includes('aovivo'));
   assert.strictEqual((await ver(ADM, `/api/reports-gam?${Q}&domain=dois.com`)).kpis.faturamento, 40);
 });
+test('Variação do período anterior: mesma base de receita e todos os números', async () => {
+  // Hoje e ontem são iguais nos dados de teste (gasto 10, bloco 20 → 18 líquido): variação zero em tudo.
+  const c = (await ver(DOIS, `/api/overview?since=${HOJE}&until=${HOJE}`)).comparacao;
+  assert.deepStrictEqual([c.faturamento, c.investimento, c.lucro, c.roas], [0, 0, 0, 0]);
+  const k = (await ver(DOIS, `/api/reports-gam?since=${HOJE}&until=${HOJE}`)).kpis;
+  for (const m of ['sessoes', 'resultado', 'conversas', 'custo_resultado', 'par', 'ecpm', 'rps', 'impressions']) assert.strictEqual(k.anterior[m], k[m], m);
+});
 test('Países, relatórios, orçamento e estruturas', async () => {
   for (const r of ['/api/paises', '/api/analise-paises', '/api/analise-paises/BR']) assert.strictEqual(soma(await ver(DOIS, `${r}?${Q}`), 'investimento'), 20, r);
   assert.deepStrictEqual(await ver(DOIS, `/api/analise-paises/nichos?${Q}`), ['nicho2']);

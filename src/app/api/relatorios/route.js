@@ -34,7 +34,7 @@ const SOMAS = {
 // Métricas derivadas das somas — mesmas fórmulas do sync.js
 const DERIVADAS = {
   roi:             { label: 'ROI (%)',         fmt: 'pct',   calc: a => a.valor_gasto > 0 ? ((a.faturamento_real - a.valor_gasto) / a.valor_gasto) * 100 : null, dep: ['valor_gasto', 'faturamento_real'] },
-  roas:            { label: 'ROAS',            fmt: 'num',   calc: a => a.valor_gasto > 0 ? a.faturamento_real / a.valor_gasto : null,                            dep: ['valor_gasto', 'faturamento_real'] },
+  roas:            { label: 'ROI (x)',         fmt: 'num',   calc: a => a.valor_gasto > 0 ? a.faturamento_real / a.valor_gasto : null,                            dep: ['valor_gasto', 'faturamento_real'] },
   cpc:             { label: 'CPC (R$)',        fmt: 'moeda', calc: a => a.cliques > 0 ? a.valor_gasto / a.cliques : null,                                         dep: ['valor_gasto', 'cliques'] },
   ecpm:            { label: 'eCPM (R$)',       fmt: 'moeda', calc: a => a.impressoes_gam > 0 ? (a.faturamento_bruto / a.impressoes_gam) * 1000 : null,            dep: ['faturamento_bruto', 'impressoes_gam'] },
   rps:             { label: 'RPS (R$)',        fmt: 'moeda', calc: a => a.sessoes_meta > 0 ? a.faturamento_real / a.sessoes_meta : null,                          dep: ['faturamento_real', 'sessoes_meta'] },

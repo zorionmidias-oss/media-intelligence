@@ -91,7 +91,7 @@ async function handler(req, res) {
     const prevGamQ = () => {
       let q = supabase
         .from('blocos_anuncio')
-        .select('impressoes,total_clicks,ecpm_medio')
+        .select('impressoes,total_clicks,receita_total,ecpm_medio')
         .gte('data', prevDf).lte('data', prevDt).order('data', { ascending: true });
       if (domainId) q = q.eq('dominio_id', domainId);
       if (restrito) q = q.in('dominio_id', restrito);
@@ -368,7 +368,9 @@ async function handler(req, res) {
       prevResults += Number(r.resultado || 0);
     }
     const prevTotSpend = Object.values(prevUtmMap).reduce((s, v) => s + v.spend, 0);
-    const prevTotFat   = Object.values(prevUtmMap).reduce((s, v) => s + v.fat,   0);
+    // Mesma base do período atual (receita TOTAL do GAM ×0.9), não a atribuída por
+    // UTM: comparar bases diferentes inflava a variação de faturamento/lucro/ROI.
+    const prevTotFat   = (prevGam || []).reduce((s, r) => s + Number(r.receita_total || 0), 0) * 0.9;
     const prevTotLucro = prevTotFat - prevTotSpend;
     const prevRoi      = prevTotSpend > 0 ? (prevTotLucro / prevTotSpend) * 100 : 0;
     const varPct = (atual, ant) => {
@@ -392,6 +394,7 @@ async function handler(req, res) {
       investimento: varPct(totSpend,  prevTotSpend),
       lucro:        varPct(totLucro,  prevTotLucro),
       roi:          prevRoi !== 0 ? +(roi - prevRoi).toFixed(1) : null,
+      roas:         prevTotSpend > 0 && totSpend > 0 ? varPct(totFat / totSpend, prevTotFat / prevTotSpend) : null,
       gamEcpm:       prevGamImps > 0 ? varPct(ecpm,    prevEcpm)   : null,
       gamImpressions: prevGamImps > 0 ? varPct(gamImps, prevGamImps) : null,
       gamCtr:        prevGamImps > 0 ? varPct(gamCtr,  prevGamCtr) : null,

@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700;1,900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="/js/formatters.js"></script>
   <script src="/js/api.js"></script>
+  <script src="/js/graficos.js"></script>
   <script src="/lib/chart.umd.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
@@ -212,9 +213,9 @@
     #rel-table tbody td.empty{position:static;max-width:none;overflow:visible;text-align:center;background:transparent;white-space:normal}
 
     /* ── Insights (resumo executivo) ── */
-    .rel-insights{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:.75rem}
-    .rel-ins{background:var(--card);border:1px solid var(--border-card);border-radius:var(--rl);padding:.85rem .95rem;min-width:0}
-    .rel-ins-lbl{font-size:.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rel-insights{display:flex;flex-wrap:wrap;gap:1px;background:var(--border);border:1px solid var(--border-card);border-radius:var(--rl);overflow:hidden}
+    .rel-ins{flex:1 1 150px;background:var(--card);padding:.875rem 1.25rem;min-width:0}
+    .rel-ins-lbl{font-size:.75rem;color:var(--muted);margin-bottom:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .rel-ins-val{font-family:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,monospace;font-size:1.2rem;font-weight:700;line-height:1.15;font-feature-settings:'tnum' 1}
     .rel-ins-val.pos{color:var(--color-positive)}.rel-ins-val.neg{color:var(--color-negative)}
     .rel-ins-val.info{color:var(--color-info)}.rel-ins-val.neu{color:var(--fg)}
@@ -302,13 +303,17 @@
     /* chart toggles */
     .chart-toggles{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
     .ctog{padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:.75rem;font-weight:500;cursor:pointer;transition:all .2s;font-family:inherit}
-    .ctog.on{color:var(--fg);border-color:currentColor}
+    .ctog:hover{color:var(--fg);border-color:var(--border-strong)}
+    .ctog.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:var(--accent-soft)}
+    .ctog[data-serie]::before{content:'';display:inline-block;width:.5rem;height:.5rem;border-radius:50%;margin-right:.4rem;background:currentColor;opacity:.45}
+    .ctog[data-serie].on{background:color-mix(in srgb,currentColor 12%,transparent)}
+    .ctog[data-serie].on::before{opacity:1}
     .ctog[data-serie="fat"].on{color:var(--color-info);border-color:var(--color-info)}
     .ctog[data-serie="inv"].on{color:var(--color-neutral);border-color:var(--color-neutral)}
     .ctog[data-serie="ecpm"].on{color:var(--c5);border-color:var(--c5)}
     .ctog[data-serie="roas"].on{color:var(--c5);border-color:var(--c5)}
     /* mobile */
-    @media(max-width:768px){.chart-toggles{flex-direction:column}.chart-card .chart-scroll{overflow-x:auto}}
+    @media(max-width:768px){.chart-card .chart-scroll{overflow-x:auto}}
     .kpi-bot{display:flex;align-items:flex-end;gap:.5rem}
     .kpi-val{font-family:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Menlo,monospace;font-size:1.75rem;font-weight:700;color:var(--fg);line-height:1.1;letter-spacing:-.025em;font-feature-settings:'tnum' 1}
     .kpi-ch{display:flex;align-items:center;gap:.25rem;font-size:.8125rem;font-weight:500;margin-bottom:.1rem}
@@ -317,7 +322,7 @@
     .kpi-ch.neu{color:var(--muted)}
 
     /* ── CHART ── */
-    .chart-card{height:380px}
+    .chart-card{height:auto}
     .chart-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem}
     .chart-title{font-size:1rem;font-weight:600;color:var(--fg)}
     .chart-sub{font-size:.875rem;color:var(--muted);margin-top:.125rem}
@@ -370,7 +375,6 @@
     tbody tr:last-child td{border-bottom:none}
     tbody tr{transition:background .15s;cursor:pointer}
     tbody tr:hover td{background:color-mix(in oklch,var(--sec) 30%,transparent)}
-    .tbl-wrap tbody tr:nth-child(even) td{background:color-mix(in oklch,var(--sec) 22%,transparent)}
     .tbl-wrap tbody tr:hover td{background:color-mix(in oklch,var(--sec) 48%,transparent)}
     .td-av{display:flex;align-items:center;gap:.75rem}
     .t-av{width:2rem;height:2rem;border-radius:.375rem;background:var(--sec);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600;color:var(--muted);flex-shrink:0;transition:background .2s,color .2s}
@@ -407,12 +411,11 @@
     .gam-tab{background:transparent;border:none;color:var(--muted);padding:10px 18px;cursor:pointer;font-size:.8125rem;font-weight:500;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;white-space:nowrap;display:flex;align-items:center;gap:6px}
     .gam-tab:hover{color:var(--fg)}
     .gam-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
-    .gam-tab-content{margin-top:16px}
+    .gam-tab-content{margin-top:0}
 
     /* ── ATRASO GAM ── */
     .atraso-badge{display:inline-block;background:var(--danger);color:#fff;font-size:.625rem;padding:1px 5px;border-radius:6px;font-weight:700;line-height:1.4}
-    .row-total{background:var(--success-soft)!important;border-top:2px solid var(--success)!important;font-weight:600}
-    .row-total td{padding:14px 12px!important}
+    .row-total{font-weight:600}
     .atraso-info{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:10px;font-size:.8125rem}
     .atraso-info.atualizado{background:var(--success-soft);border:1px solid var(--success);color:var(--success)}
     .atraso-info.atrasado{background:var(--warning-soft);border:1px solid var(--warning);color:var(--warning)}
@@ -697,19 +700,20 @@
     body.el-no-acoes .col-acoes{display:none}
     body.no-domains #pend-badge{display:none!important}
     /* Acessos (RBAC) */
-    .acessos-subtab.on{background:#3b82f6!important;color:#fff!important;border-color:transparent}
-    .rk-eu{margin:0 0 1.5rem}
-    .rk-eu-nome{margin:0;font-size:clamp(2.25rem,6vw,4rem);line-height:1.05;font-weight:800;letter-spacing:-.02em;color:var(--fg);overflow-wrap:anywhere}
-    .rk-eu-nome .rk-pos{color:#D9A520}
-    .rk-eu-sub{margin:.5rem 0 0;font-size:1rem;color:var(--muted)}
+    .rk-eu-sub{margin:0;font-size:.9375rem;color:var(--muted)}
     .rk-eu-sub b{color:var(--fg)}
-    .pd{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.75rem;margin:0 0 1.5rem}
-    .pd-card{display:flex;align-items:center;gap:.875rem;background:var(--card);border:1px solid var(--border);border-radius:.875rem;padding:1rem}
-    .pd-card.p1{border-color:#D9A520;background:linear-gradient(135deg,rgba(217,165,32,.16),transparent 65%),var(--card)}
-    .pd-ico{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:var(--sec);display:grid;place-items:center;font-size:1.75rem;line-height:1}
-    .pd-tro{position:absolute;right:-6px;bottom:-4px;font-size:1.25rem}
-    .pd-nome{font-size:1rem;font-weight:600;color:var(--fg);overflow-wrap:anywhere}
-    .rk{margin:0;padding:0;list-style:none;border:1px solid var(--border);border-radius:.875rem;background:var(--card);overflow:hidden}
+    .pd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:end}
+    .pd-card{background:var(--card);border:1px solid var(--border-card);border-radius:1.25rem;padding:1.25rem 1rem;text-align:center;min-width:0}
+    .pd-card.p2{order:1}.pd-card.p1{order:2;padding:2.25rem 1rem;border-color:#D9A520;background:color-mix(in srgb,#D9A520 13%,var(--card))}.pd-card.p3{order:3}
+    .pd-ico{font-size:2.5rem;line-height:1.1;margin-bottom:.5rem}
+    .p1 .pd-ico{font-size:4rem}
+    .pd-tro{display:inline-block;margin-right:.25rem}
+    .pd-nome{font-size:1.125rem;font-weight:700;color:var(--fg);overflow-wrap:anywhere;line-height:1.25}
+    .p1 .pd-nome{font-size:1.75rem}
+    .pd-card .rk-lucro{margin-top:.375rem}
+    .p1 .rk-lucro{font-size:1.25rem}
+    @media(max-width:700px){.pd{grid-template-columns:minmax(0,1fr)}.pd-card.p1{order:0}}
+    .rk{margin:0;padding:.25rem 0;list-style:none;border:1px solid var(--border-card);border-radius:1.25rem;background:var(--card);overflow:hidden}
     .rk-li{display:flex;align-items:center;flex-wrap:wrap;gap:.375rem 1.25rem;padding:.75rem 1.25rem}
     .rk-li+.rk-li{border-top:1px solid var(--border)}
     .rk-li.eu{background:var(--accent-soft)}
@@ -720,6 +724,7 @@
     .rk-val{flex:0 1 270px;text-align:right}
     .rk-tit{font-size:.75rem;color:var(--muted)}
     .rk-lucro{font-size:1rem;font-weight:600}
+    .rk-li>.barra{flex-basis:100%}
     .rk-lucro.pos{color:var(--ok)}
     .rk-lucro.neg{color:var(--bad)}
     @media(max-width:640px){.rk-nome{flex-basis:100%}.rk-tipo{flex:0 0 auto}.rk-val{flex:1 1 0}}
@@ -1000,11 +1005,13 @@
     /* ── OLHO / HIDE VALUES ── */
     .btn-toggle-eye{width:2.25rem;height:2.25rem;border-radius:.5rem;border:none;background:transparent;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:1rem;transition:color .15s,background .15s}
     .btn-toggle-eye:hover{color:var(--fg);background:var(--sec)}
+    body.values-hidden .usd-sub,
     body.values-hidden .hideable-value{filter:blur(7px);user-select:none;transition:filter .3s;cursor:pointer}
     body.values-hidden .hideable-value:hover{filter:blur(0)}
 
     /* ── VARIAÇÃO % ── */
     .variacao{display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;margin-left:6px;vertical-align:middle;line-height:1}
+    .variacao{background:var(--sec);color:var(--muted)}
     .variacao.var-up{background:var(--success-soft);color:var(--success)}
     .variacao.var-down{background:var(--danger-soft);color:var(--danger)}
 
@@ -1024,7 +1031,6 @@
     #tab-gam .tbl-wrap.scroll thead th{position:sticky;top:0;z-index:2}
 
     /* ── COMPACT TABLE ROWS ── */
-    #camp-db-body td,#adunit-body td,#hora-tbody td,#utm-tbody td,#funil-tbody td,#botoes-tbody td,#dom-table-body td{padding:6px 10px!important;font-size:.75rem!important}
 
     /* ── DATE PICKER ── */
     .date-picker-wrapper{position:relative;display:inline-block}
@@ -1093,7 +1099,6 @@
 
     /* ── LIGHT THEME ACTIVE STATES (override hardcoded dark greens) ── */
     :root[data-theme="light"] .nav-btn.on{color:var(--accent)}
-    :root[data-theme="light"] .itab.on{background:var(--accent-soft)}
 
     /* ── FLATPICKR THEME OVERRIDE ── */
     .flatpickr-calendar{background:var(--card)!important;border:1px solid var(--border)!important;box-shadow:var(--shadow-lg)!important;color:var(--fg)!important}
@@ -1208,6 +1213,10 @@
     .pais-card-name{font-size:.875rem;font-weight:600;color:var(--fg)}
     .pais-card-utms{font-size:.7rem;color:var(--muted);margin-left:auto}
     .pais-card-kpis{display:grid;grid-template-columns:1fr 1fr;gap:.375rem .75rem}
+    .barras{display:grid;gap:.3rem;margin-top:.75rem}
+    .barra{height:.375rem;border-radius:999px;background:var(--sec-strong);overflow:hidden}
+    .barra>i{display:block;height:100%;border-radius:999px;background:var(--color-info)}
+    .barra>i.inv{background:var(--color-neutral)}.barra>i.pos{background:var(--color-positive)}.barra>i.neg{background:var(--color-negative)}
     .pais-kpi{display:flex;flex-direction:column;gap:1px}
     .pais-kpi-lbl{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
     .pais-kpi-val{font-size:.8125rem;font-weight:600;font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace}
@@ -1261,19 +1270,90 @@
     .ap-utm-name{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;font-weight:600;color:var(--accent)}
     .ap-empty{text-align:center;color:var(--muted);font-size:.875rem;padding:2rem}
     /* Tabela de países */
-    #ap-paises-tbl{width:100%;border-collapse:collapse}
-    #ap-paises-tbl thead th{text-align:right;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:7px 10px;border-bottom:2px solid var(--border);font-weight:500;white-space:nowrap;user-select:none}
-    #ap-paises-tbl thead th.sortable{cursor:pointer}
-    #ap-paises-tbl thead th.sortable:hover{color:var(--fg)}
-    #ap-paises-tbl thead th:nth-child(2){text-align:left}
-    #ap-paises-tbl thead th:first-child{cursor:default;width:1.5rem}
     .ap-cr{cursor:pointer}
-    .ap-cr td{padding:.75rem .625rem;border-bottom:1px solid var(--border);vertical-align:middle;font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;font-size:.8125rem;font-weight:600;text-align:right;white-space:nowrap}
-    .ap-cr td:first-child{text-align:center;padding:0 .375rem;width:1.5rem}
-    .ap-cr td.ap-cr-nc{text-align:left;font-family:inherit;display:flex;align-items:center;gap:.375rem}
     .ap-cr:hover td{background:var(--sec)}
     .ap-dr>td{padding:0;border-bottom:1px solid var(--border)}
-    .ap-cr-name{font-size:.875rem;font-weight:600;color:var(--fg)}
+
+    /* ═══ PAINEL — padrão das telas: linha de apoio, faixa de números, tabela com barra de filtros ═══ */
+    .tab-panel:not(#tab-overview) .sec{gap:1rem}
+    .pg-sub{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;font-size:.875rem;color:var(--muted)}
+    .fx{display:flex;flex-wrap:wrap;gap:1px;background:var(--border);border:1px solid var(--border-card);border-radius:var(--rl);overflow:hidden}
+    .fx>div{flex:1 1 150px;min-width:0;background:var(--card);padding:.875rem 1.25rem}
+    .fx .ov-val{font-size:1.25rem;overflow-wrap:anywhere}
+    .fx .pos,.bk .pos{color:var(--ok)}.fx .neg,.bk .neg{color:var(--bad)}.fx .avi{color:var(--warn)}
+    .fx small{display:block;font-size:.75rem;color:var(--muted);margin-top:.125rem}
+    /* abas: um só estilo no dash inteiro */
+    .seg{display:inline-flex;gap:2px;padding:3px;border-radius:.625rem;background:var(--sec);max-width:100%;overflow-x:auto;scrollbar-width:none}
+    .seg>button{height:auto;margin:0;padding:.375rem .875rem;border:0;border-radius:.5rem;background:transparent;color:var(--muted);font-family:inherit;font-size:.8125rem;font-weight:500;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:.375rem;transition:color .15s,background .15s}
+    .seg>button:hover{color:var(--fg)}
+    .seg>button.on,.seg>button.active{background:var(--sec-strong);color:var(--fg);box-shadow:var(--shadow-sm)}
+    :root[data-theme="light"] .seg>button.on,:root[data-theme="light"] .seg>button.active{background:var(--card)}
+    /* barra de filtros em cima da tabela */
+    .bar-f{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:.75rem 1rem;border-bottom:1px solid var(--border)}
+    .bar-f .search-in{flex:1 1 200px;width:auto;min-width:0}
+    input.search-in[type="text"],input.search-in:not([type]){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238490A5' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:.75rem center!important;padding-left:2.125rem}
+    .bar-f label.fl{display:inline-flex;align-items:center;gap:.375rem;font-size:.8125rem;color:var(--muted);white-space:nowrap}
+    .bar-f details{position:relative}
+    .bar-f summary{list-style:none;cursor:pointer;height:2.25rem;display:inline-flex;align-items:center;padding:0 .75rem;border:1px solid var(--border);border-radius:var(--r);font-size:.8125rem;color:var(--muted);background:var(--sec);white-space:nowrap}
+    .bar-f summary::-webkit-details-marker{display:none}
+    .bar-f summary:hover{color:var(--fg)}
+    .bar-f summary.cheio{color:var(--accent);border-color:var(--accent)}
+    .bar-f .cx-ini{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:grid;gap:.625rem;padding:.875rem;background:var(--card);border:1px solid var(--border-strong);border-radius:var(--rl);box-shadow:var(--shadow-lg)}
+    .cx-ini label{display:flex;align-items:center;justify-content:space-between;gap:.75rem;font-size:.8125rem;color:var(--muted)}
+    .cx-ini>div{display:flex;gap:.375rem}
+    .bar-f .col-toggle-btn{height:2.25rem;padding:0 .75rem;font-size:.8125rem}
+    .cx-ini .col-toggle-btn{height:1.875rem;flex:1}
+    /* tabela */
+    .tbl-wrap:has(.pn){background:var(--card)}
+    .tbl-wrap .tbl-foot{background:transparent;border-radius:0 0 var(--rl) var(--rl)}
+    .tbl-foot>span{font-size:.8125rem!important}
+    .act-btn{color:var(--muted);opacity:1}.act-btn:hover{color:var(--fg)}
+    .card.rel-card{padding:0}
+    .tbl-wrap.solta{overflow:visible}
+    #funil-cards,#botoes-cards{margin-bottom:1rem}
+    @media(min-width:769px) and (max-width:1240px){.hdr .topbar-status{display:none!important}.hdr .cal-label{max-width:9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+    .pn>thead>tr>th{background:transparent;padding:.625rem 1rem;text-align:right;text-transform:none;letter-spacing:0;font-size:.75rem;font-weight:500;color:var(--muted);border-bottom:1px solid var(--border)}
+    .pn>tbody>tr>td{padding:.625rem 1rem;text-align:right;font-size:.8125rem;color:var(--fg);white-space:nowrap}
+    .pn>tbody>tr>td.mo{color:var(--fg)}
+    .pn>tbody>tr>td.mo.pos{color:var(--ok)}.pn>tbody>tr>td.mo.neg{color:var(--bad)}
+    .pn>tbody>tr>td.mut{color:var(--muted)}
+    .pn>thead>tr>th:first-child,.pn>tbody>tr>td:first-child{text-align:left}
+    .pn>tbody>tr>td.empty{text-align:center;padding:2rem;color:var(--muted);white-space:normal}
+    .pn>tbody>tr:not(.clica):not(.utm-row):not(.ap-cr){cursor:default}
+    .pn>tbody>tr.row-total>td{background:var(--sec);font-weight:700;border-bottom:0}
+    .pn .sort-arrow{opacity:.35}
+    #tab-gam .tbl-wrap.scroll .pn>thead>tr>th{background:var(--card)}
+    .idt{display:flex;align-items:center;gap:.75rem;min-width:0}
+    .idt-av{flex:none;width:2.25rem;height:2.25rem;border-radius:.625rem;background:var(--sec-strong);color:var(--fg-soft);display:grid;place-items:center;font-size:.8125rem;font-weight:600;line-height:1}
+    .idt-n{font-weight:600;color:var(--fg);white-space:normal;overflow-wrap:anywhere;min-width:7rem}
+    .idt-s{font-size:.75rem;font-weight:400;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
+    .mb{display:block;width:90px;height:4px;margin:.3125rem 0 0 auto;border-radius:99px;background:var(--sec-strong);overflow:hidden}
+    .mb>i{display:block;height:100%;border-radius:99px;background:var(--color-info)}
+    .rx{display:inline-block;padding:.125rem .5rem;border-radius:.375rem;font-weight:600;background:var(--sec-strong);color:var(--muted)}
+    .rx.pos{background:var(--success-soft);color:var(--ok)}.rx.neg{background:var(--danger-soft);color:var(--bad)}.rx.avi{background:var(--warning-soft);color:var(--warn)}
+    .ic-acts{display:inline-flex;gap:.25rem}
+    .ic-b{width:2rem;height:2rem;display:inline-grid;place-items:center;border:0;border-radius:.5rem;background:transparent;color:var(--muted);cursor:pointer;text-decoration:none;transition:color .15s,background .15s}
+    .ic-b:hover{background:var(--sec-strong);color:var(--fg)}
+    .ic-b.perigo:hover{color:var(--bad)}
+    /* Blocos: país de destaque e pódio */
+    .bk{background:var(--card);border:1px solid var(--border-card);border-radius:1.25rem;padding:1.25rem 1.5rem;min-width:0}
+    .pa-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+    .pa-heroi{background:color-mix(in srgb,var(--accent) 14%,var(--card));border-color:color-mix(in srgb,var(--accent) 28%,var(--card));display:flex;flex-direction:column;gap:1rem;justify-content:space-between}
+    .pa-nome{display:flex;align-items:center;gap:.75rem;font-size:clamp(1.75rem,3.2vw,2.75rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--fg);overflow-wrap:anywhere}
+    .pa-nums{display:flex;flex-wrap:wrap;gap:.75rem 2rem}
+    .pa-topo .fx>div{flex-basis:40%;display:flex;flex-direction:column;justify-content:center}
+    @media(max-width:1000px){.pa-topo{grid-template-columns:minmax(0,1fr)}}
+    /* Relatórios em duas colunas */
+    .rel-builder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.25rem 2rem;padding:1.25rem 1.5rem}
+    .rel-section{display:block;padding:0;border:0}
+    .rel-lbl{text-transform:none;letter-spacing:0;font-size:.8125rem;font-weight:500;color:var(--muted);padding:0;margin-bottom:.5rem}
+    .rel-chk{border-radius:.5rem;font-size:.8125rem}
+    .rel-chips .rel-chk input{position:absolute;opacity:0;pointer-events:none}
+    .rel-chips .rel-chk{position:relative}
+    .rel-chips .rel-chk:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+    .rel-chips .rel-chk:has(input:checked){color:var(--accent);border-color:transparent}
+    .rel-actions{padding:1rem 1.5rem;margin:0}
+    @media(max-width:1000px){.rel-builder{grid-template-columns:minmax(0,1fr)}}
   </style>
 </head>
 <body>
@@ -1572,14 +1652,14 @@
           <div class="chart-hd">
             <div>
               <div class="chart-title">Performance por Dia</div>
-              <div class="chart-sub">Últimos 30 dias · Independente do filtro · Barras: R$ · Linha: eCPM / ROAS</div>
+              <div class="chart-sub">Últimos 30 dias · não muda com o filtro de datas</div>
             </div>
           </div>
           <div class="chart-toggles" id="chart-toggles">
             <button class="ctog on" data-serie="fat" onclick="toggleSerie(this)">Faturamento</button>
             <button class="ctog on" data-serie="inv" onclick="toggleSerie(this)">Investimento</button>
-            <button class="ctog on" data-serie="ecpm" onclick="toggleSerie(this)">eCPM</button>
-            <button class="ctog" data-serie="roas" onclick="toggleSerie(this)">ROAS</button>
+            <button class="ctog" data-serie="ecpm" onclick="toggleSerie(this)">eCPM</button>
+            <button class="ctog" data-serie="roas" onclick="toggleSerie(this)">ROI</button>
           </div>
           <div style="position:relative;height:280px">
             <canvas id="trend-canvas"></canvas>
@@ -1611,7 +1691,7 @@
             <canvas id="intraday-canvas"></canvas>
           </div>
           <div id="intraday-legend" style="display:flex;gap:1rem;justify-content:center;margin-top:.5rem;font-size:.75rem;color:var(--muted)">
-            <span><span style="display:inline-block;width:12px;height:2px;background:#5AC8FA;border-radius:2px;margin-right:4px;vertical-align:middle"></span>Hoje</span>
+            <span><span style="display:inline-block;width:12px;height:2px;background:var(--accent);border-radius:2px;margin-right:4px;vertical-align:middle"></span>Hoje</span>
             <span><span style="display:inline-block;width:12px;height:0;border-top:1.5px dashed rgba(150,150,170,0.6);margin-right:4px;vertical-align:middle"></span>Ontem</span>
           </div>
           <div id="intraday-note" style="display:none;font-size:.7rem;color:var(--muted);text-align:center;margin-top:.25rem">* Investimento distribuído proporcionalmente por hora</div>
@@ -1631,58 +1711,32 @@
     <!-- CAMPANHAS -->
     <div id="tab-campaigns" class="tab-panel">
       <div class="sec">
-        <!-- Header row: sub-tabs + sync note -->
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
-          <div class="itab-row">
-            <button class="itab on" id="itab-bot" onclick="switchCampTab('bot',this)">Bot</button>
-            <button class="itab" id="itab-direto" onclick="switchCampTab('direto',this)">Tráfego Direto</button>
-          </div>
-          <span style="font-size:.75rem;color:var(--muted)" id="camp-db-note">Dados do banco · sincroniza a cada 30 min</span>
-        </div>
-
-        <!-- Mini KPI strip -->
-        <div class="ck-strip" id="camp-kpis" style="display:none">
-          <div class="ck">
-            <div class="ck-lbl">Investimento</div>
-            <div class="ck-val" id="ck-inv">—</div>
-            <div class="ck-sub" id="ck-inv-sub"></div>
-          </div>
-          <div class="ck">
-            <div class="ck-lbl">Faturamento Real</div>
-            <div class="ck-val" id="ck-fat">—</div>
-            <div class="ck-sub" id="ck-fat-sub">após 10% taxa</div>
-          </div>
-          <div class="ck">
-            <div class="ck-lbl">Lucro</div>
-            <div class="ck-val" id="ck-lucro">—</div>
-            <div class="ck-sub" id="ck-lucro-sub"></div>
-          </div>
-          <div class="ck">
-            <div class="ck-lbl">ROAS</div>
-            <div class="ck-val" id="ck-roas">—</div>
-            <div class="ck-sub" id="ck-roas-sub"></div>
-          </div>
-        </div>
-
-        <!-- Table -->
-        <div class="tbl-wrap scroll">
-          <div class="search-bar" style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
-            <input type="text" class="search-in" id="search-camp-db" placeholder="🔍 Pesquisar UTM / página / domínio…" oninput="filterCampDB()" style="flex:1;min-width:180px"/>
-            <div style="display:flex;align-items:center;gap:.375rem;flex-wrap:wrap">
-              <span style="font-size:.75rem;color:var(--muted);white-space:nowrap">Estrutura:</span>
-              <select id="f-estrutura" onchange="filterCampDB()" style="min-width:6.5rem" title="Filtrar campanhas pela estrutura (E1, E2… no início do nome)">
-                <option value="">Todas</option>
-              </select>
-              <span style="font-size:.75rem;color:var(--muted);white-space:nowrap">Início:</span>
-              <input type="date" class="search-in" id="f-inicio-de" onchange="filterCampDB()" style="width:9.5rem;padding:.375rem .5rem;font-size:.8rem" title="Campanhas que começaram a rodar a partir desta data"/>
-              <span style="color:var(--muted);font-size:.75rem">–</span>
-              <input type="date" class="search-in" id="f-inicio-ate" onchange="filterCampDB()" style="width:9.5rem;padding:.375rem .5rem;font-size:.8rem" title="Campanhas que começaram a rodar até esta data"/>
-              <button class="col-toggle-btn" onclick="presetInicio(7)" title="Começaram nos últimos 7 dias">7d</button>
-              <button class="col-toggle-btn" onclick="presetInicio(30)" title="Começaram nos últimos 30 dias">30d</button>
-              <button class="col-toggle-btn" onclick="presetInicio(null)" title="Limpar filtro de início">✕</button>
+        <div class="pg-sub" id="camp-db-note">Atualiza sozinho a cada 30 minutos</div>
+        <div class="fx" id="camp-kpis" style="display:none"></div>
+        <div class="tbl-wrap scroll solta">
+          <div class="bar-f">
+            <div class="seg">
+              <button class="itab on" id="itab-bot" onclick="switchCampTab('bot',this)">Bot</button>
+              <button class="itab" id="itab-direto" onclick="switchCampTab('direto',this)">Tráfego direto</button>
             </div>
+            <input type="text" class="search-in" id="search-camp-db" placeholder="Pesquisar campanha, página ou site" aria-label="Pesquisar campanha, página ou site" oninput="filterCampDB()"/>
+            <select id="f-estrutura" onchange="filterCampDB()" aria-label="Filtrar por estrutura" title="Mostrar só as campanhas de uma pessoa ou estrutura">
+              <option value="">Todas as estruturas</option>
+            </select>
+            <details id="cx-inicio">
+              <summary id="lbl-inicio">Início da campanha</summary>
+              <div class="cx-ini">
+                <label>Começou de <input type="date" id="f-inicio-de" onchange="filterCampDB()"/></label>
+                <label>até <input type="date" id="f-inicio-ate" onchange="filterCampDB()"/></label>
+                <div>
+                  <button class="col-toggle-btn" onclick="presetInicio(7)">7 dias</button>
+                  <button class="col-toggle-btn" onclick="presetInicio(30)">30 dias</button>
+                  <button class="col-toggle-btn" onclick="presetInicio(null)">Limpar</button>
+                </div>
+              </div>
+            </details>
             <div class="col-toggle-wrap">
-              <button class="col-toggle-btn" onclick="toggleColDD(this)">⚙ Colunas</button>
+              <button class="col-toggle-btn" onclick="toggleColDD(this)">Colunas</button>
               <div class="col-toggle-dd" id="col-toggle-dd">
                 <label class="col-toggle-item"><input type="checkbox" data-col="cpc" onchange="toggleCol(this)"> CPC</label>
                 <label class="col-toggle-item"><input type="checkbox" data-col="custo-res" onchange="toggleCol(this)"> Custo/Result.</label>
@@ -1698,13 +1752,14 @@
               </div>
             </div>
           </div>
-          <table id="camp-table">
+          <div style="overflow-x:auto">
+          <table id="camp-table" class="pn">
             <thead><tr>
-              <th>UTM</th><th>Domínio</th><th>Investido</th><th>Fat. Real</th><th>Lucro</th><th>ROAS</th>
+              <th>Campanha</th><th>Investido</th><th>Faturamento</th><th>Lucro</th><th>ROI</th>
               <th class="col-h" data-col="cpc">CPC</th><th class="col-h" data-col="custo-res">Custo/Result.</th><th class="col-h" data-col="resultados">Resultados</th><th class="col-h" data-col="imp-gam">Imp. GAM</th><th class="col-h" data-col="ecpm">eCPM <span title="eCPM atribuído por UTM campaign via relatórios GAM. O eCPM nos KPIs globais (aba GAM) vem de blocos_anuncio e pode divergir, pois agrega todos os blocos independente da campanha." style="cursor:help;opacity:.6;font-size:.7rem">ⓘ</span></th><th class="col-h" data-col="rps">RPS <span title="Retorno por sessão: faturamento real ÷ sessões (view_content Meta)" style="cursor:help;opacity:.6;font-size:.7rem">ⓘ</span></th><th class="col-h" data-col="sessoes-meta">Sessões (Meta)</th><th class="col-h" data-col="par">PAR <span title="Impressões GAM ÷ sessões (view_content Meta) — anúncios exibidos por sessão do site" style="cursor:help;opacity:.6;font-size:.7rem">ⓘ</span></th><th class="col-h" data-col="sessao-conv">Sessão/Conversa</th><th class="col-h" data-col="breakeven">Breakeven <span title="Custo por sessão ÷ RPS — abaixo de 1 = gastando menos do que ganha" style="cursor:help;opacity:.6;font-size:.7rem">ⓘ</span></th><th class="col-h" data-col="inicio">Início <span title="Primeiro dia em que a campanha teve gasto real" style="cursor:help;opacity:.6;font-size:.7rem">ⓘ</span></th><th class="col-acoes">Ações</th>
             </tr></thead>
-            <tbody id="camp-db-body"><tr><td colspan="18" class="empty">Carregando…</td></tr></tbody>
-          </table>
+            <tbody id="camp-db-body"><tr><td colspan="17" class="empty">Carregando…</td></tr></tbody>
+          </table></div>
           <div class="tbl-foot">
             <span style="font-size:.875rem;color:var(--muted)" id="camp-db-count">—</span>
           </div>
@@ -1715,40 +1770,34 @@
     <!-- ANÁLISE DE PAÍS -->
     <div id="tab-analise-paises" class="tab-panel">
       <div class="sec">
-        <!-- Filters -->
-        <div class="ap-filters">
-          <div class="ap-filter-group">
-            <span class="ap-filter-lbl">Nicho</span>
-            <div id="ap-nicho-pills" class="ap-filter-group">
-              <button class="ap-pill on" data-nicho="all" onclick="apSetNicho('all',this)">Todos</button>
-            </div>
-          </div>
-          <div class="ap-filter-group" style="margin-left:auto">
-            <span class="ap-filter-lbl">Tipo</span>
-            <button class="ap-pill on" data-tipo="all"    onclick="apSetTipo('all',this)">Todos</button>
-            <button class="ap-pill"    data-tipo="bot"    onclick="apSetTipo('bot',this)">Bot</button>
-            <button class="ap-pill"    data-tipo="direto" onclick="apSetTipo('direto',this)">Tráfego Direto</button>
-          </div>
-        </div>
-
-        <!-- Sortable table + expandable rows -->
+        <div class="pg-sub">Clique em um país para ver as campanhas dele</div>
+        <div class="pa-topo" id="ap-topo" style="display:none"></div>
         <div class="tbl-wrap scroll">
-          <table id="ap-paises-tbl">
+          <div class="bar-f">
+            <div class="seg">
+              <button class="ap-pill on" data-tipo="all" onclick="apSetTipo('all',this)">Todos</button>
+              <button class="ap-pill" data-tipo="bot" onclick="apSetTipo('bot',this)">Bot</button>
+              <button class="ap-pill" data-tipo="direto" onclick="apSetTipo('direto',this)">Tráfego direto</button>
+            </div>
+            <span style="flex:1"></span>
+            <select id="ap-nicho" onchange="apSetNicho(this.value)" aria-label="Filtrar por nicho"><option value="all">Todos os nichos</option></select>
+          </div>
+          <div style="overflow-x:auto">
+          <table id="ap-paises-tbl" class="pn">
             <thead><tr>
-              <th></th>
               <th class="sortable" data-ap-col="pais_nome" onclick="apSort('pais_nome')">País<span class="sort-arrow"> ↕</span></th>
               <th class="sortable" data-ap-col="investimento" onclick="apSort('investimento')">Investido<span class="sort-arrow"> ↕</span></th>
               <th class="sortable" data-ap-col="faturamento" onclick="apSort('faturamento')">Faturamento<span class="sort-arrow"> ↓</span></th>
               <th class="sortable" data-ap-col="lucro" onclick="apSort('lucro')">Lucro<span class="sort-arrow"> ↕</span></th>
-              <th class="sortable" data-ap-col="roas" onclick="apSort('roas')">ROAS<span class="sort-arrow"> ↕</span></th>
+              <th class="sortable" data-ap-col="roas" onclick="apSort('roas')">ROI<span class="sort-arrow"> ↕</span></th>
               <th class="sortable" data-ap-col="ecpm_gam" onclick="apSort('ecpm_gam')">eCPM GAM<span class="sort-arrow"> ↕</span></th>
               <th class="sortable" data-ap-col="impressoes_gam" onclick="apSort('impressoes_gam')">Imp. GAM<span class="sort-arrow"> ↕</span></th>
-              <th class="sortable" data-ap-col="num_utms" onclick="apSort('num_utms')">UTMs<span class="sort-arrow"> ↕</span></th>
+              <th class="sortable" data-ap-col="num_utms" onclick="apSort('num_utms')">Campanhas<span class="sort-arrow"> ↕</span></th>
             </tr></thead>
             <tbody id="ap-paises-tbody">
-              <tr><td colspan="9" class="empty">Carregando…</td></tr>
+              <tr><td colspan="8" class="empty">Carregando…</td></tr>
             </tbody>
-          </table>
+          </table></div>
         </div>
       </div>
     </div>
@@ -1756,49 +1805,29 @@
     <!-- REPORTS GAM -->
     <div id="tab-gam" class="tab-panel">
       <div class="sec">
-        <div class="g6">
-          <div class="card card-hv gam-c anim" style="animation-delay:0ms"><div class="gam-l">eCPM</div><div class="gam-v" id="g-ecpm">—</div></div>
-          <div class="card card-hv gam-c anim" style="animation-delay:80ms"><div class="gam-l">RPS</div><div class="gam-v" id="g-rps">—</div></div>
-          <div class="card card-hv gam-c anim" style="animation-delay:160ms"><div class="gam-l">PMR</div><div class="gam-v" id="g-pmr">—</div></div>
-          <div class="card card-hv gam-c anim" style="animation-delay:240ms"><div class="gam-l">Viewability</div><div class="gam-v" id="g-view">—</div></div>
-          <div class="card card-hv gam-c anim" style="animation-delay:320ms"><div class="gam-l">CPC GAM</div><div class="gam-v" id="g-cpc">—</div></div>
-          <div class="card card-hv gam-c anim" style="animation-delay:400ms"><div class="gam-l">CTR GAM</div><div class="gam-v" id="g-ctr">—</div></div>
+        <div class="pg-sub"><span>Números do Google nos sites</span><span id="gam-fresh-badge" style="display:none"></span></div>
+        <div class="fx">
+          <div><div class="ov-lbl">eCPM</div><div class="ov-num"><div class="ov-val hideable-value" id="g-ecpm">—</div><span id="g-ecpm-var"></span></div></div>
+          <div><div class="ov-lbl">RPS</div><div class="ov-num"><div class="ov-val hideable-value" id="g-rps">—</div><span id="g-rps-var"></span></div></div>
+          <div><div class="ov-lbl">PMR</div><div class="ov-num"><div class="ov-val hideable-value" id="g-pmr">—</div><span id="g-pmr-var"></span></div></div>
+          <div><div class="ov-lbl">Viewability</div><div class="ov-num"><div class="ov-val hideable-value" id="g-view">—</div><span id="g-view-var"></span></div></div>
+          <div><div class="ov-lbl">CPC</div><div class="ov-num"><div class="ov-val hideable-value" id="g-cpc">—</div><span id="g-cpc-var"></span></div></div>
+          <div><div class="ov-lbl">CTR</div><div class="ov-num"><div class="ov-val hideable-value" id="g-ctr">—</div><span id="g-ctr-var"></span></div></div>
         </div>
-
-        <!-- UTM Cards -->
-        <div class="g2" id="utm-cards" style="display:none">
-          <div class="card anim">
-            <div class="sec-h">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--c1)" stroke-width="2" style="vertical-align:middle;margin-right:.4rem"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              UTM Campaign — Top 3
-            </div>
-            <div id="utm-campaign-list"><div class="empty" style="padding:.5rem 0">—</div></div>
-          </div>
-          <div class="card anim">
-            <div class="sec-h">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--c2)" stroke-width="2" style="vertical-align:middle;margin-right:.4rem"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              UTM Source — Top 3
-            </div>
-            <div id="utm-source-list"><div class="empty" style="padding:.5rem 0">—</div></div>
-          </div>
-        </div>
-
-        <!-- Abas GAM -->
-        <div class="gam-tabs" style="align-items:center">
-          <button class="gam-tab active" onclick="switchGamTab('blocos',this)">Blocos de Anúncio</button>
-          <button class="gam-tab" onclick="switchGamTab('hora',this)">Report Hora<span class="atraso-badge" id="atraso-tab-badge" style="display:none"></span></button>
+        <div class="seg" style="align-self:flex-start">
+          <button class="gam-tab active" onclick="switchGamTab('blocos',this)">Blocos de anúncio</button>
+          <button class="gam-tab" onclick="switchGamTab('hora',this)">Por hora<span class="atraso-badge" id="atraso-tab-badge" style="display:none"></span></button>
           <button class="gam-tab" onclick="switchGamTab('utm',this)">UTM Campaign</button>
-          <span id="gam-fresh-badge" style="display:none;font-size:.7rem;color:var(--color-positive);font-weight:500;margin-left:auto;padding-right:.75rem"></span>
         </div>
 
         <!-- Aba 1: Blocos -->
         <div class="gam-tab-content" id="gam-tab-blocos">
           <div class="tbl-wrap">
-            <div class="search-bar">
-              <input type="text" class="search-in" id="search-adunit" placeholder="🔍 Pesquisar bloco de anúncio…" oninput="filtrarTabelaGAM('adunit-body',this.value)" />
+            <div class="bar-f">
+              <input type="text" class="search-in" id="search-adunit" placeholder="Pesquisar bloco de anúncio" aria-label="Pesquisar bloco de anúncio" oninput="filtrarTabelaGAM('adunit-body',this.value)" />
             </div>
-            <table id="adunit-table">
-              <thead><tr><th>Ad Unit</th><th>Impressões</th><th>Receita</th><th>eCPM</th><th>Taxa Prog.</th></tr></thead>
+            <table id="adunit-table" class="pn">
+              <thead><tr><th>Bloco</th><th>Impressões</th><th>eCPM</th><th>Taxa programática</th><th>Receita</th></tr></thead>
               <tbody id="adunit-body"><tr><td colspan="5" class="empty">Carregando…</td></tr></tbody>
             </table>
           </div>
@@ -1814,8 +1843,8 @@
             <div class="atraso-info" id="atraso-info"></div>
           </div>
           <div class="tbl-wrap scroll">
-            <table id="hora-table">
-              <thead><tr><th>Hora</th><th>Impressões</th><th>Não Preenchidas</th><th>Taxa Preench.</th><th>Receita</th><th>eCPM</th><th>CTR</th><th>CPC</th><th>Cliques</th></tr></thead>
+            <table id="hora-table" class="pn">
+              <thead><tr><th>Hora</th><th>Impressões</th><th>Não preenchidas</th><th>Taxa preenchida</th><th>Receita</th><th>eCPM</th><th>CTR</th><th>CPC</th><th>Cliques</th></tr></thead>
               <tbody id="hora-tbody"><tr><td colspan="9" class="empty">Carregando…</td></tr></tbody>
             </table>
           </div>
@@ -1823,11 +1852,27 @@
 
         <!-- Aba 3: UTM Campaign -->
         <div class="gam-tab-content" id="gam-tab-utm" style="display:none">
-          <div class="tbl-wrap scroll">
-            <div class="search-bar">
-              <input type="text" class="search-in" id="search-utm-camp" placeholder="🔍 Buscar UTM Campaign…" oninput="filtrarTabelaGAM('utm-tbody',this.value)" />
+        <!-- UTM Cards -->
+        <div class="g2" id="utm-cards" style="display:none;margin-bottom:1rem">
+          <div class="card">
+            <div class="sec-h">
+              Campanhas que mais receberam
             </div>
-            <table id="utm-camp-table">
+            <div id="utm-campaign-list"><div class="empty" style="padding:.5rem 0">—</div></div>
+          </div>
+          <div class="card">
+            <div class="sec-h">
+              Origens que mais receberam
+            </div>
+            <div id="utm-source-list"><div class="empty" style="padding:.5rem 0">—</div></div>
+          </div>
+        </div>
+
+          <div class="tbl-wrap scroll">
+            <div class="bar-f">
+              <input type="text" class="search-in" id="search-utm-camp" placeholder="Pesquisar UTM Campaign" aria-label="Pesquisar UTM Campaign" oninput="filtrarTabelaGAM('utm-tbody',this.value)" />
+            </div>
+            <table id="utm-camp-table" class="pn">
               <thead><tr><th>UTM Campaign</th><th>Impressões</th><th>Receita</th><th>eCPM</th><th>CTR</th><th>CPC</th><th>Cliques</th></tr></thead>
               <tbody id="utm-tbody"><tr><td colspan="7" class="empty">Carregando…</td></tr></tbody>
             </table>
@@ -1849,20 +1894,16 @@
           <div id="dom-pending-list"><div class="empty" style="padding:.5rem 1.1rem;font-size:.8125rem">Nenhum pendente</div></div>
         </div>
 
-        <!-- Registered domains table -->
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
-          <div class="sec-h" style="margin:0">Domínios cadastrados</div>
-          <button class="btn btn-p" onclick="openModalAddDomain()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
-            Adicionar domínio
-          </button>
+        <div class="pg-sub"><span>Sites que o dash acompanha</span>
+          <button class="btn btn-p" onclick="openModalAddDomain()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Adicionar domínio</button>
         </div>
-        <div class="tbl-wrap">
-          <table id="dom-table">
+        <div class="fx" id="dom-fx" style="display:none"></div>
+        <div class="tbl-wrap scroll">
+          <table id="dom-table" class="pn">
             <thead><tr>
-              <th>Domínio</th><th>Prefixo Campanha</th><th>Código GAM</th><th>Detectado Auto</th><th>Status</th><th>Criado em</th>
+              <th>Site</th><th>Código GAM</th><th>Cadastro</th><th>Criado em</th><th>Situação</th>
             </tr></thead>
-            <tbody id="dom-table-body"><tr><td colspan="6" class="empty">Carregando…</td></tr></tbody>
+            <tbody id="dom-table-body"><tr><td colspan="5" class="empty">Carregando…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1872,21 +1913,17 @@
     <!-- CONTAS META -->
     <div id="tab-contas" class="tab-panel">
       <div class="sec">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
-          <div>
-            
-            <div class="chart-sub">Gerenciar Business Managers e Ad Accounts</div>
-          </div>
-          <button class="btn btn-p" onclick="openModalAddConta()">+ Adicionar Conta</button>
+        <div class="pg-sub"><span>Contas de anúncio ligadas ao dash</span>
+          <button class="btn btn-p" onclick="openModalAddConta()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Adicionar conta</button>
         </div>
-        <div class="tbl-wrap scroll">
-          <table id="contas-table">
+        <div class="fx" id="contas-fx" style="display:none"></div>
+        <div class="tbl-wrap solta">
+          <table id="contas-table" class="pn">
             <thead><tr>
-              <th>Nome</th><th>Ad Account ID</th><th>Moeda</th><th>Imposto</th><th>Status</th><th>Último Sync</th><th>Ações</th>
+              <th>Conta</th><th>Moeda</th><th>Imposto</th><th>Última atualização</th><th>Situação</th><th></th>
             </tr></thead>
-            <tbody id="contas-body"><tr><td colspan="7" class="empty">Carregando…</td></tr></tbody>
+            <tbody id="contas-body"><tr><td colspan="6" class="empty">Carregando…</td></tr></tbody>
           </table>
-          <div class="tbl-foot"><span style="font-size:.875rem;color:var(--muted)" id="contas-count">—</span></div>
         </div>
       </div>
     </div>
@@ -1894,14 +1931,10 @@
     <!-- DIRETÓRIO -->
     <div id="tab-diretorio" class="tab-panel">
       <div class="sec">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
-          <div>
-            
-            <div class="chart-sub">Links importantes — planilhas, documentos, pastas e mais</div>
-          </div>
-          <button class="btn btn-p" onclick="openModalAddLink()">+ Adicionar Link</button>
+        <div class="pg-sub"><span>Planilhas, documentos e pastas da operação</span>
+          <button class="btn btn-p" onclick="openModalAddLink()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Adicionar link</button>
         </div>
-        <div id="diretorio-body" style="margin-top:1rem">
+        <div id="diretorio-body" class="sec">
           <div class="empty" style="padding:2rem">Carregando…</div>
         </div>
       </div>
@@ -1910,20 +1943,13 @@
     <!-- ESTRUTURAS (sigla no nome da campanha → pessoa) -->
     <div id="tab-estruturas" class="tab-panel">
       <div class="sec">
-        <div class="chart-sub" style="margin-bottom:.75rem">Resultado por pessoa no período</div>
-        <div class="tbl-wrap"><table>
-          <thead><tr><th>Pessoa / estrutura</th><th>ROI</th><th>Gasto</th><th>Receita</th><th>Lucro</th><th>Campanhas</th></tr></thead>
-          <tbody id="estr-res-body"><tr><td colspan="6" class="empty">Carregando…</td></tr></tbody>
-        </table></div>
-      </div>
-      <div class="sec">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin:1.5rem 0 .75rem">
-          <div class="chart-sub">Cadastro — a campanha deve começar com a sigla: [L] [SITE] [PAÍS] …</div>
-          <button class="btn btn-p" id="btn-nova-estr" onclick="abrirEstrutura()">+ Cadastrar pessoa</button>
+        <div class="pg-sub"><span>Resultado de cada pessoa. A campanha deve começar com a sigla: [L] [SITE] [PAÍS] …</span>
+          <button class="btn btn-p" id="btn-nova-estr" onclick="abrirEstrutura()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Cadastrar pessoa</button>
         </div>
-        <div class="tbl-wrap"><table>
-          <thead><tr><th>Sigla</th><th>Nome</th><th>Status</th><th></th></tr></thead>
-          <tbody id="estr-cad-body"><tr><td colspan="4" class="empty">Carregando…</td></tr></tbody>
+        <div class="fx" id="estr-fx" style="display:none"></div>
+        <div class="tbl-wrap scroll"><table class="pn">
+          <thead><tr><th>Pessoa</th><th>Gasto</th><th>Receita</th><th>Lucro</th><th>ROI</th><th></th></tr></thead>
+          <tbody id="estr-res-body"><tr><td colspan="6" class="empty">Carregando…</td></tr></tbody>
         </table></div>
       </div>
     </div>
@@ -1936,21 +1962,18 @@
     <!-- ACESSOS (gestão de usuários / RBAC) -->
     <div id="tab-acessos" class="tab-panel">
       <div class="sec">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
-          <div>
-            
-            <div class="chart-sub">Usuários, níveis de acesso e auditoria</div>
-          </div>
-          <button class="btn btn-p" onclick="openModalNovoAcesso()">+ Novo acesso</button>
+        <div class="pg-sub"><span>Quem entra no dash e o que cada um enxerga</span>
+          <button class="btn btn-p" onclick="openModalNovoAcesso()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Novo acesso</button>
         </div>
-        <div style="display:flex;gap:.5rem;margin-top:1rem">
-          <button class="btn btn-s acessos-subtab on" id="acessos-subtab-users" onclick="acessosShowTab('users',this)">Usuários</button>
-          <button class="btn btn-s acessos-subtab" id="acessos-subtab-log" onclick="acessosShowTab('log',this)">Histórico</button>
+        <div class="fx" id="acessos-fx" style="display:none"></div>
+        <div class="seg" style="align-self:flex-start">
+          <button class="acessos-subtab on" id="acessos-subtab-users" onclick="acessosShowTab('users',this)">Usuários</button>
+          <button class="acessos-subtab" id="acessos-subtab-log" onclick="acessosShowTab('log',this)">Histórico</button>
         </div>
-        <div id="acessos-users" style="margin-top:1rem">
+        <div id="acessos-users" class="tbl-wrap scroll">
           <div class="empty" style="padding:2rem">Carregando…</div>
         </div>
-        <div id="acessos-log" style="margin-top:1rem;display:none">
+        <div id="acessos-log" class="tbl-wrap scroll" style="display:none">
           <div class="empty" style="padding:2rem">Carregando…</div>
         </div>
       </div>
@@ -1959,97 +1982,74 @@
     <!-- ANÁLISE DE FUNIL -->
     <div id="tab-funil" class="tab-panel">
       <div class="sec">
-        <div class="funil-header">
-          <div>
-            
-            <p class="muted">Performance por bloco de mensagem do funil</p>
+        <div class="pg-sub">Onde as pessoas clicam em cada bloco de mensagem</div>
+        <div class="pg-sub">
+          <div class="seg">
+            <button class="funil-itab on" onclick="switchFunilTab('blocos',this)">Blocos de mensagens</button>
+            <button class="funil-itab" onclick="switchFunilTab('botoes',this)">Botões</button>
           </div>
           <div class="funil-controls">
-            <label>UTM:</label>
-            <select id="funil-utm"><option value="">Selecione uma UTM…</option></select>
-            <button onclick="loadFunil()">↻ Atualizar</button>
+            <label for="funil-utm">UTM</label>
+            <select id="funil-utm" onchange="if(this.value)loadFunil()"><option value="">Selecione uma UTM…</option></select>
           </div>
-        </div>
-
-        <div class="funil-inner-tabs">
-          <button class="funil-itab on" onclick="switchFunilTab('blocos',this)">📦 Blocos de Mensagens</button>
-          <button class="funil-itab" onclick="switchFunilTab('botoes',this)">🔘 Botões</button>
         </div>
 
         <!-- SUB-ABA BLOCOS -->
         <div id="sub-aba-blocos">
-          <div class="funil-cards" id="funil-cards" style="display:none">
-            <div class="card-mini">
-              <label>Total Blocos</label>
-              <strong id="funil-total-blocos">0</strong>
-            </div>
-            <div class="card-mini">
-              <label>Bloco Top</label>
-              <strong id="funil-bloco-top">—</strong>
-              <small id="funil-bloco-top-val"></small>
-            </div>
-            <div class="card-mini">
-              <label>Total Impressões</label>
-              <strong id="funil-total-imp">0</strong>
-            </div>
-            <div class="card-mini">
-              <label>Total Receita</label>
-              <strong id="funil-total-rec">R$ 0,00</strong>
-            </div>
+          <div class="fx" id="funil-cards" style="display:none">
+            <div><div class="ov-lbl">Blocos</div><div class="ov-val hideable-value" id="funil-total-blocos">0</div></div>
+            <div><div class="ov-lbl">Melhor bloco</div><div class="ov-val" id="funil-bloco-top">—</div><small class="hideable-value" id="funil-bloco-top-val"></small></div>
+            <div><div class="ov-lbl">Impressões</div><div class="ov-val hideable-value" id="funil-total-imp">0</div></div>
+            <div><div class="ov-lbl">Receita</div><div class="ov-val hideable-value" id="funil-total-rec">R$ 0,00</div></div>
           </div>
-          <div class="funil-tbl-wrap" id="funil-tbl-wrap" style="display:none">
-            <input class="search-in" id="funil-search" placeholder="🔍 Buscar bloco…" oninput="filtrarFunil(this.value)">
-            <table class="funil-table" id="funil-table">
+          <div class="tbl-wrap scroll" id="funil-tbl-wrap" style="display:none">
+            <div class="bar-f"><input type="text" class="search-in" id="funil-search" placeholder="Pesquisar bloco" aria-label="Pesquisar bloco" oninput="filtrarFunil(this.value)"></div>
+            <table class="pn" id="funil-table">
               <thead><tr>
-                <th>Bloco-Botão</th>
+                <th>Bloco</th>
                 <th>Impressões</th>
                 <th>Cliques</th>
                 <th>CTR</th>
-                <th>Receita</th>
                 <th>eCPM</th>
                 <th>RPS</th>
+                <th>Receita</th>
               </tr></thead>
               <tbody id="funil-tbody"></tbody>
             </table>
           </div>
           <div class="funil-empty" id="funil-empty">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-            <p>Selecione uma UTM e clique em ↻ Atualizar</p>
+            <p>Selecione uma UTM para ver os blocos dela</p>
           </div>
         </div>
 
         <!-- SUB-ABA BOTÕES -->
         <div id="sub-aba-botoes" style="display:none">
-          <div class="botoes-filtros">
-            <button onclick="loadFunilBotoes()">↻ Atualizar</button>
+          <div class="fx" id="botoes-cards" style="display:none">
+            <div><div class="ov-lbl">Botões</div><div class="ov-val hideable-value" id="botoes-total">0</div></div>
+            <div><div class="ov-lbl">Melhor botão</div><div class="ov-val" id="botoes-top">—</div><small class="hideable-value" id="botoes-top-receita"></small></div>
+            <div><div class="ov-lbl">Impressões</div><div class="ov-val hideable-value" id="botoes-imp">0</div></div>
+            <div><div class="ov-lbl">Cliques</div><div class="ov-val hideable-value" id="botoes-cli">0</div></div>
+            <div><div class="ov-lbl">Receita</div><div class="ov-val hideable-value" id="botoes-rec">R$ 0,00</div></div>
           </div>
-          <div class="funil-cards" id="botoes-cards" style="display:none">
-            <div class="card-mini"><label>TOTAL BOTÕES</label><strong id="botoes-total">0</strong></div>
-            <div class="card-mini"><label>BOTÃO TOP</label><strong id="botoes-top">—</strong><small id="botoes-top-receita"></small></div>
-            <div class="card-mini"><label>IMPRESSÕES</label><strong id="botoes-imp">0</strong></div>
-            <div class="card-mini"><label>CLIQUES</label><strong id="botoes-cli">0</strong></div>
-            <div class="card-mini"><label>RECEITA TOTAL</label><strong id="botoes-rec">R$ 0,00</strong></div>
-          </div>
-          <div class="funil-tbl-wrap" id="botoes-tbl-wrap" style="display:none">
-            <input class="search-in" placeholder="🔍 Buscar botão…" oninput="filtrarTabela('botoes-tbody',this.value)">
-            <table class="funil-table">
+          <div class="tbl-wrap scroll" id="botoes-tbl-wrap" style="display:none">
+            <div class="bar-f"><input type="text" class="search-in" placeholder="Pesquisar botão" aria-label="Pesquisar botão" oninput="filtrarTabela('botoes-tbody',this.value)"></div>
+            <table class="pn" id="botoes-table">
               <thead><tr>
-                <th>Origem</th>
-                <th>Página</th>
                 <th>Botão</th>
                 <th>Impressões</th>
                 <th>Cliques</th>
                 <th>CTR</th>
-                <th>Receita</th>
                 <th>eCPM</th>
                 <th>RPS</th>
+                <th>Receita</th>
               </tr></thead>
               <tbody id="botoes-tbody"></tbody>
             </table>
           </div>
           <div class="funil-empty" id="botoes-empty">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-            <p>Clique em ↻ Atualizar para carregar dados de botões</p>
+            <p>Carregando os botões…</p>
           </div>
         </div>
       </div>
@@ -2058,11 +2058,8 @@
     <!-- RELATÓRIOS CUSTOM -->
     <div id="tab-relatorios" class="tab-panel">
       <div class="sec">
+        <div class="pg-sub">Monte a tabela do seu jeito e baixe</div>
         <div class="card rel-card">
-          <div class="rel-card-hd">
-            <div class="sec-h">📋 Montar Relatório</div>
-            <span class="rel-card-hd-sub">Selecione dimensões e métricas e gere o relatório</span>
-          </div>
           <div class="rel-builder">
             <div class="rel-section">
               <label class="rel-lbl">Período</label>
@@ -2078,7 +2075,7 @@
               </div>
             </div>
             <div class="rel-section">
-              <label class="rel-lbl">Dimensões<small>Agrupar por</small></label>
+              <label class="rel-lbl">Separar por</label>
               <div class="rel-chips" id="rel-dims">
                 <label class="rel-chk"><input type="checkbox" value="data">Data</label>
                 <label class="rel-chk"><input type="checkbox" value="pais" checked>País</label>
@@ -2091,13 +2088,13 @@
               </div>
             </div>
             <div class="rel-section">
-              <label class="rel-lbl">Métricas<small>Valores</small></label>
+              <label class="rel-lbl">Números</label>
               <div class="rel-chips" id="rel-mets">
                 <label class="rel-chk"><input type="checkbox" value="valor_gasto" checked>Gasto</label>
                 <label class="rel-chk"><input type="checkbox" value="faturamento_real" checked>Faturamento</label>
                 <label class="rel-chk"><input type="checkbox" value="lucro" checked>Lucro</label>
-                <label class="rel-chk"><input type="checkbox" value="roi" checked>ROI %</label>
-                <label class="rel-chk"><input type="checkbox" value="roas">ROAS</label>
+                <label class="rel-chk"><input type="checkbox" value="roas" checked>ROI</label>
+                <label class="rel-chk"><input type="checkbox" value="roi">ROI em %</label>
                 <label class="rel-chk"><input type="checkbox" value="dias_ativos">Dias Ativos</label>
                 <label class="rel-chk"><input type="checkbox" value="cliques">Cliques</label>
                 <label class="rel-chk"><input type="checkbox" value="impressoes_gam">Impressões GAM</label>
@@ -2112,7 +2109,7 @@
               </div>
             </div>
             <div class="rel-section">
-              <label class="rel-lbl">Filtros<small>Opcional</small></label>
+              <label class="rel-lbl">Filtros (opcional)</label>
               <div class="rel-filters">
                 <input type="text" id="rel-f-pais" class="rel-in" placeholder="País: BR,SN…" style="width:130px;min-width:0" title="Siglas separadas por vírgula">
                 <input type="text" id="rel-f-utm" class="rel-in" placeholder="UTM contém…" style="width:140px;min-width:0">
@@ -2134,15 +2131,15 @@
               </div>
             </div>
           </div>
-          <div class="rel-builder">
+          <div>
             <div class="rel-actions">
-              <button class="rel-btn primary" onclick="relGerar()">⚡ Gerar Relatório</button>
+              <button class="rel-btn primary" onclick="relGerar()">Gerar relatório</button>
               <span class="rel-meta-info" id="rel-info"></span>
               <span style="flex:1"></span>
               <div class="rel-exports">
-                <button class="rel-btn" id="rel-exp-csv" onclick="relExportCSV()" disabled>⬇ CSV</button>
-                <button class="rel-btn" id="rel-exp-xlsx" onclick="relExportXLSX()" disabled>⬇ Excel</button>
-                <button class="rel-btn" id="rel-exp-pdf" onclick="relExportPDF()" disabled>⬇ PDF</button>
+                <button class="rel-btn" id="rel-exp-csv" onclick="relExportCSV()" disabled>CSV</button>
+                <button class="rel-btn" id="rel-exp-xlsx" onclick="relExportXLSX()" disabled>Excel</button>
+                <button class="rel-btn" id="rel-exp-pdf" onclick="relExportPDF()" disabled>PDF</button>
               </div>
             </div>
           </div>
@@ -2150,7 +2147,7 @@
         <div id="rel-insights" class="rel-insights" style="display:none"></div>
         <div id="rel-chart-card" class="card" style="display:none">
           <div class="rel-chart-hd">
-            <div class="sec-h">📊 Visualização</div>
+            <div class="sec-h">Gráfico</div>
             <div class="rel-chart-ctl">
               <label>Agrupar</label>
               <select id="rel-chart-group" class="rel-in" style="min-width:130px;height:2rem" onchange="relRenderChart()"></select>
@@ -2158,7 +2155,7 @@
             <label class="rel-chk" id="rel-chart-prev-wrap" style="display:none" title="Mostra o período anterior em linha pontilhada">
               <input type="checkbox" id="rel-chart-prev" checked onchange="relRenderChart()">Período anterior
             </label>
-            <div class="rel-seg" id="rel-chart-type">
+            <div class="seg" id="rel-chart-type">
               <button data-t="auto" class="on" onclick="relChartType('auto',this)">Auto</button>
               <button data-t="bar" onclick="relChartType('bar',this)">Barras</button>
               <button data-t="line" onclick="relChartType('line',this)">Linha</button>
@@ -2173,8 +2170,8 @@
         <div class="card">
           <div class="rel-table-wrap">
             <table id="rel-table">
-              <thead id="rel-thead"><tr><th>—</th></tr></thead>
-              <tbody id="rel-tbody"><tr><td class="empty">Configure o relatório acima e clique em "Gerar Relatório".</td></tr></tbody>
+              <thead id="rel-thead"></thead>
+              <tbody id="rel-tbody"><tr><td class="empty">Configure o relatório acima e clique em "Gerar relatório".</td></tr></tbody>
               <tfoot id="rel-tfoot"></tfoot>
             </table>
           </div>
@@ -2618,7 +2615,7 @@
   <div class="modal-pais-body">
     <table class="pais-utm-table">
       <thead><tr>
-        <th>UTM</th><th>Investido</th><th>Faturamento</th><th>Lucro</th><th>ROAS</th><th>eCPM</th>
+        <th>Campanha</th><th>Investido</th><th>Faturamento</th><th>Lucro</th><th>ROI</th><th>eCPM</th>
       </tr></thead>
       <tbody id="modal-pais-tbody"></tbody>
     </table>
@@ -2704,7 +2701,7 @@
       <div id="ci-conjuntos" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.85rem"></div>
       <div style="position:relative;height:300px"><canvas id="ci-canvas"></canvas></div>
       <div style="display:flex;gap:1.25rem;justify-content:center;margin-top:.65rem;font-size:.75rem;color:var(--muted)">
-        <span style="display:inline-flex;align-items:center;gap:.35rem"><span style="width:14px;height:2px;background:#5AC8FA;display:inline-block;border-radius:2px"></span>Hoje</span>
+        <span style="display:inline-flex;align-items:center;gap:.35rem"><span style="width:14px;height:2px;background:var(--accent);display:inline-block;border-radius:2px"></span>Hoje</span>
         <span style="display:inline-flex;align-items:center;gap:.35rem"><span style="width:14px;height:0;border-top:2px dashed rgba(150,150,170,.7);display:inline-block"></span>Ontem</span>
       </div>
     </div>
@@ -2855,6 +2852,64 @@ function hideLoading(){
   if(fs){fs.style.display='none';fs.classList.remove('spin-ico');}
 }
 
+/* ═══ PAINEL — peças comuns das telas ═══ */
+const _svg=(d,t=15)=>`<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC={
+  editar:_svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+  excluir:_svg('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/>'),
+  senha:_svg('<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>'),
+  pausar:_svg('<path d="M9 5v14M15 5v14"/>'),
+  ativar:_svg('<path d="m7 4 13 8-13 8z"/>'),
+  abrir:_svg('<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'),
+  Planilha:_svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',18),
+  Documento:_svg('<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h4"/>',18),
+  Pasta:_svg('<path d="M3 6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',18),
+  Link:_svg('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',18),
+};
+const botaoIc=(ic,titulo,acao,cls='')=>`<button class="ic-b ${cls}" title="${titulo}" aria-label="${titulo}" onclick="${acao}">${IC[ic]}</button>`;
+// celula de identificação: quadradinho + nome + linha de apoio (nome e apoio já escapados)
+const idt=(av,nome,sub='')=>`<div class="idt"><span class="idt-av" aria-hidden="true">${av}</span><div><div class="idt-n">${nome}</div>${sub?`<div class="idt-s">${sub}</div>`:''}</div></div>`;
+const inicial=s=>esc((String(s||'?').trim()[0]||'?').toUpperCase());
+const miniBarra=(v,max)=>`<span class="mb" aria-hidden="true"><i style="width:${max>0?Math.max(0,Math.min(100,v/max*100)).toFixed(1):0}%"></i></span>`;
+const seloROI=v=>v==null||!isFinite(v)?'<span class="rx">—</span>':`<span class="rx ${v>=1?'pos':'neg'}">${fmtX(v)}</span>`;
+// faixa de números: [{l:rótulo, v:valor, c:'pos|neg|avi', s:apoio, id, t:true = texto que o olho não esconde}]
+function faixaNumeros(id,itens){
+  const el=document.getElementById(id);
+  el.innerHTML=celulasNumeros(itens);
+  el.style.display='';
+}
+const celulasNumeros=itens=>itens.map(x=>`<div><div class="ov-lbl">${x.l}</div><div class="ov-num"><div class="ov-val ${x.c||''}${x.t?'':' hideable-value'}">${x.v}</div><span${x.id?` id="${x.id}"`:''}></span></div>${x.s?`<small>${x.s}</small>`:''}</div>`).join('');
+const itensResultado=(fat,inv,p,rotulo='Lucro')=>[
+  {l:rotulo,v:BRL(fat-inv),c:fat-inv>=0?'pos':'neg',id:p+'lucro'},
+  {l:'ROI',v:fmtX(inv>0?fat/inv:null),c:inv>0?(fat>=inv?'pos':'neg'):'',id:p+'roi',t:true},
+  {l:'Faturamento',v:BRL(fat),id:p+'fat'},
+  {l:'Investimento',v:BRL(inv),id:p+'inv'},
+];
+// Período anterior de mesma duração (mesma conta do Overview e do GAM)
+function periodoAnterior(){
+  const s=document.getElementById('f-since').value,u=document.getElementById('f-until').value;
+  if(!s||!u)return null;
+  const dias=Math.round((Date.parse(u)-Date.parse(s))/864e5)+1;
+  return{since:dISO(s,-dias),until:dISO(s,-1)};
+}
+const varPct=(a,b)=>b==null||!isFinite(b)||b===0||a==null?null:(a-b)/Math.abs(b)*100;
+// Busca o mesmo endereço no período anterior e preenche os selos da faixa
+const _antSeq={};
+async function variacaoFaixa(p,url,somar,fat,inv){
+  const per=periodoAnterior(),seq=_antSeq[p]=(_antSeq[p]||0)+1;
+  if(!per)return;
+  let a=null;
+  try{
+    const r=await fetch(url(per));
+    if(r.ok)a=somar(await r.json());
+  }catch(_){}
+  if(seq!==_antSeq[p])return;
+  const tem=a&&(a.fat>0||a.inv>0),poe=(id,v)=>{const el=document.getElementById(p+id);if(el)el.innerHTML=renderVariacao(tem?v:null)||SEM_ANTERIOR;};
+  poe('lucro',a&&varPct(fat-inv,a.fat-a.inv));
+  poe('roi',a&&inv>0&&a.inv>0?varPct(fat/inv,a.fat/a.inv):null);
+  poe('fat',a&&varPct(fat,a.fat));poe('inv',a&&varPct(inv,a.inv));
+}
+
 /* ═══ SORTABLE TABLES ═══ */
 function makeTableSortable(tableId){
   const table=document.getElementById(tableId);
@@ -2877,8 +2932,8 @@ function sortTable(tableId,colIdx,headerEl){
   const tbody=table.tBodies[0];
   if(!tbody)return;
 
-  const pairs=Array.from(tbody.rows)
-    .filter(r=>r.classList.contains('utm-row'))
+  const linhas=Array.from(tbody.rows).filter(r=>!r.matches('.row-total,.utm-detail-row')&&!r.querySelector('td.empty'));
+  const pairs=linhas
     .map(r=>{
       const nx=r.nextElementSibling;
       return [r,(nx&&nx.classList.contains('utm-detail-row'))?nx:null];
@@ -2894,7 +2949,7 @@ function sortTable(tableId,colIdx,headerEl){
   headerEl.dataset.sortDir=dir;
   const a=headerEl.querySelector('.sort-arrow');
   if(a){a.textContent=dir==='desc'?' ↓':' ↑';a.style.opacity='1';}
-  // a11y: expõe a ordenação atual para leitores de tela
+  // a11y: expoe a ordenação atual para leitores de tela
   table.querySelectorAll('thead th').forEach(t=>t.setAttribute('aria-sort','none'));
   headerEl.setAttribute('aria-sort',dir==='desc'?'descending':'ascending');
 
@@ -3067,7 +3122,6 @@ function relComputeInsights(r){
   const t=r.totais||{},mc=relMetCols(r),has=k=>mc.some(c=>c.key===k);
   const cards=[];
   const dias=Math.round((new Date(r.periodo.until)-new Date(r.periodo.since))/86400000)+1;
-  cards.push({l:'Linhas',v:NUM(r.total_linhas),c:'neu'});
   cards.push({l:'Período',v:dias+(dias>1?' dias':' dia'),c:'neu'});
   if(has('valor_gasto'))cards.push({l:'Gasto total',v:BRL(t.valor_gasto),c:'neu'});
   if(has('faturamento_real'))cards.push({l:'Faturamento total',v:BRL(t.faturamento_real),c:'info'});
@@ -3075,9 +3129,7 @@ function relComputeInsights(r){
     const lucro=(t.faturamento_real||0)-(t.valor_gasto||0);
     cards.push({l:'Lucro total',v:BRL(lucro),c:lucro>=0?'pos':'neg'});
     const roi=t.valor_gasto>0?(lucro/t.valor_gasto)*100:null;
-    cards.push({l:'ROI médio',v:roi==null?'—':PCT(roi),c:roi>=0?'pos':'neg'});
-    const roas=t.valor_gasto>0?(t.faturamento_real/t.valor_gasto):null;
-    cards.push({l:'ROAS médio',v:roas==null?'—':loc(roas,2)+'×',c:(roas??0)>=1?'pos':'neg'});
+    cards.push({l:'ROI médio',v:fmtX(roi==null?null:1+roi/100),c:roi>=0?'pos':'neg'});
   }
   // Melhor / pior pela métrica de ranqueamento (lucro, ou a 1ª métrica)
   const rk=has('lucro')?'lucro':mc[0].key;
@@ -3109,71 +3161,6 @@ function relChartType(t,btn){
 // Paleta para múltiplas métricas
 const REL_CHART_PALETTE=['#5B9DF9','#34D399','#A78BFA','#FB923C','#F472B6','#22D3EE','#FBBF24','#4ADE80','#F87171','#C084FC'];
 const relIsRatio=fmt=>['pct','num','pp'].includes(fmt);
-
-// Abrevia números grandes (1,2 mil / 3,4 mi) p/ ticks dos eixos
-function relAbbrev(v){
-  const a=Math.abs(v);
-  if(a>=1e9)return(v/1e9).toLocaleString('pt-BR',{maximumFractionDigits:1})+' bi';
-  if(a>=1e6)return(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi';
-  if(a>=1e3)return(v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil';
-  return v.toLocaleString('pt-BR',{maximumFractionDigits:Math.abs(v)<10&&v%1!==0?1:0});
-}
-function relAxisTick(v,fmt){
-  if(fmt==='moeda')return'R$ '+relAbbrev(v);
-  if(fmt==='int')return relAbbrev(v);
-  return relAbbrev(v);
-}
-// Gradiente vertical de área (linha) e de barra
-function relAreaGradient(chart,color){
-  const{ctx,chartArea}=chart;if(!chartArea)return color+'22';
-  const g=ctx.createLinearGradient(0,chartArea.top,0,chartArea.bottom);
-  g.addColorStop(0,color+'5C');g.addColorStop(.5,color+'1F');g.addColorStop(1,color+'00');
-  return g;
-}
-function relBarGradient(chart,color){
-  const{ctx,chartArea}=chart;if(!chartArea)return color;
-  const g=ctx.createLinearGradient(0,chartArea.top,0,chartArea.bottom);
-  g.addColorStop(0,color);g.addColorStop(1,color+'B0');
-  return g;
-}
-// Plugin: linha vertical de crosshair no hover (estilo dashboards enterprise)
-const relCrosshairPlugin={
-  id:'relCrosshair',
-  afterDatasetsDraw(chart){
-    const act=chart.tooltip&&chart.tooltip._active;
-    if(!act||!act.length)return;
-    const x=act[0].element.x,{top,bottom}=chart.chartArea,c=chart.ctx;
-    const light=document.documentElement.getAttribute('data-theme')==='light';
-    c.save();
-    c.beginPath();c.moveTo(x,top);c.lineTo(x,bottom);
-    c.lineWidth=1;c.setLineDash([4,4]);
-    c.strokeStyle=light?'rgba(0,0,0,.16)':'rgba(255,255,255,.22)';
-    c.stroke();c.restore();
-  }
-};
-// Tooltip HTML externo (vidro), reposicionado p/ caber no container
-function relExternalTooltip(ctx){
-  const{chart,tooltip}=ctx;
-  const host=chart.canvas.parentNode;
-  let el=host.querySelector('.rel-tip');
-  if(!el){el=document.createElement('div');el.className='rel-tip';host.appendChild(el);}
-  if(tooltip.opacity===0){el.style.opacity=0;return;}
-  const hidden=document.body.classList.contains('values-hidden');
-  const title=(tooltip.title&&tooltip.title[0])||'';
-  const rows=(tooltip.dataPoints||[]).map(dp=>{
-    const ds=dp.dataset,dash=ds.borderDash&&ds.borderDash.length,color=ds.borderColor;
-    const val=hidden?'••••':relFmtVal(dp.raw,ds._fmt);
-    return`<div class="rel-tip-row"><span class="rel-tip-dot${dash?' dash':''}" style="${dash?`color:${color}`:`background:${color}`}"></span><span class="rel-tip-lbl">${esc(ds.label)}</span><span class="rel-tip-val">${val}</span></div>`;
-  }).join('');
-  el.innerHTML=`<div class="rel-tip-title">${esc(title)}</div>${rows}`;
-  el.style.opacity=1;
-  const cw=host.clientWidth,tw=el.offsetWidth,th=el.offsetHeight;
-  let left=chart.canvas.offsetLeft+tooltip.caretX-tw/2;
-  left=Math.max(4,Math.min(left,cw-tw-4));
-  let top=chart.canvas.offsetTop+tooltip.caretY-th-16;
-  if(top<2)top=chart.canvas.offsetTop+tooltip.caretY+16;
-  el.style.left=left+'px';el.style.top=top+'px';
-}
 
 function relSetupChartControls(r){
   const mc=relMetCols(r),box=document.getElementById('rel-chart-metrics');
@@ -3285,16 +3272,6 @@ function relRenderChart(){
         ticks:{color:tick,font:sans,padding:8,maxTicksLimit:6,callback:v=>vh()?'•':relAbbrev(v)}}
     }
   }});
-}
-
-function relFmtVal(v,fmtType){
-  if(v==null)return'—';
-  if(fmtType==='moeda')return BRL(v);
-  if(fmtType==='pct')return PCT(v);
-  if(fmtType==='pp')return loc(v,2)+' p.p.';
-  if(fmtType==='int')return NUM(v);
-  if(fmtType==='num')return loc(v,2);
-  return String(v);
 }
 
 // Célula formatada: colunas Δ (_var) ganham sinal "+" quando positivas
@@ -3589,15 +3566,9 @@ function applyTheme(theme){
   const light=document.getElementById('theme-icon-light');
   if(theme==='dark'){dark.style.display='inline';light.style.display='none';}
   else{dark.style.display='none';light.style.display='inline';}
-  // Re-render chart with theme-correct colors
-  if(_trendChart&&_trendChart.data.datasets.length){
-    const t=theme||'dark';
-    _trendChart.data.datasets.forEach(ds=>{
-      const c=getChartColor(ds.label);
-      if(c){ds.backgroundColor=ds.type==='bar'?c:c+'28';ds.borderColor=c;}
-    });
-    _trendChart.update();
-  }
+  // Redesenha os gráficos com as cores do tema
+  if(_trendChart&&_trendData)renderTrend(_trendData);
+  if(_intradayChart&&_intradayData)renderIntradayChart(_intradayData,_intradayMetric);
 }
 function toggleTheme(){
   const atual=document.documentElement.getAttribute('data-theme')||'dark';
@@ -3752,6 +3723,8 @@ async function loadPaises(){
     if(!_paisesData||_paisesData.length===0){sec.style.display='none';return;}
     sec.style.display='';
     if(sub&&since&&until)sub.textContent=since===until?since:since+' → '+until;
+    const maior=Math.max(1,..._paisesData.map(p=>Math.max(p.faturamento,p.investimento)));
+    const barra=(v,c)=>`<div class="barra"><i class="${c}" style="width:${Math.max(0,v/maior*100).toFixed(1)}%"></i></div>`;
     grid.innerHTML=_paisesData.map(p=>{
       const lucroColor=p.lucro>=0?'var(--color-positive)':'var(--color-negative)';
       const roasColor=p.roas>=1?'var(--color-positive)':'var(--color-warning)';
@@ -3765,8 +3738,9 @@ async function loadPaises(){
           <div class="pais-kpi"><span class="pais-kpi-lbl">Investido</span><span class="pais-kpi-val">${BRL(p.investimento)}</span></div>
           <div class="pais-kpi"><span class="pais-kpi-lbl">Faturamento</span><span class="pais-kpi-val" style="color:var(--color-info)">${BRL(p.faturamento)}</span></div>
           <div class="pais-kpi"><span class="pais-kpi-lbl">Lucro</span><span class="pais-kpi-val" style="color:${lucroColor}">${BRL(p.lucro)}</span></div>
-          <div class="pais-kpi"><span class="pais-kpi-lbl">ROAS</span><span class="pais-kpi-val" style="color:${roasColor}">${p.roas.toFixed(2)}x</span></div>
+          <div class="pais-kpi"><span class="pais-kpi-lbl">ROI</span><span class="pais-kpi-val" style="color:${roasColor}">${fmtX(p.roas)}</span></div>
         </div>
+        <div class="barras" title="Azul: faturamento · Cinza: investido">${barra(p.faturamento,'')}${barra(p.investimento,'inv')}</div>
       </div>`;
     }).join('');
   }catch(e){console.warn('[paises]',e);}
@@ -3782,7 +3756,7 @@ function openPaisModal(sigla){
     `<span>Investido: <b>${BRL(p.investimento)}</b></span>`+
     `<span>Faturamento: <b style="color:var(--color-info)">${BRL(p.faturamento)}</b></span>`+
     `<span>Lucro: <b style="color:${lucroColor}">${BRL(p.lucro)}</b></span>`+
-    `<span>ROAS: <b style="color:${p.roas>=1?'var(--color-positive)':'var(--color-warning)'}">${p.roas.toFixed(2)}x</b></span>`;
+    `<span>ROI: <b style="color:${p.roas>=1?'var(--color-positive)':'var(--color-warning)'}">${fmtX(p.roas)}</b></span>`;
   const tb=document.getElementById('modal-pais-tbody');
   tb.innerHTML=p.utms.map(u=>{
     const lucroColor=u.lucro>=0?'var(--color-positive)':'var(--color-negative)';
@@ -3809,10 +3783,8 @@ let _apData=[], _apSince='', _apUntil='';
 let _apSortCol='faturamento', _apSortDir='desc';
 let _apExpanded={}, _apUtmCache={};
 
-function apSetNicho(v,btn){
+function apSetNicho(v){
   _apNicho=v;
-  document.querySelectorAll('#ap-nicho-pills .ap-pill').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
   loadAnalisePaises();
 }
 function apSetTipo(v,btn){
@@ -3832,11 +3804,38 @@ function apSort(col){
   renderApList();
 }
 
+// País com mais lucro em destaque + números do período ao lado
+function renderApTopo(){
+  const box=document.getElementById('ap-topo');
+  box.style.display=_apData.length?'':'none';
+  if(!_apData.length)return;
+  const top=[..._apData].sort((a,b)=>b.lucro-a.lucro)[0],mx=Math.max(top.faturamento,top.investimento);
+  const fat=_apData.reduce((s,p)=>s+(p.faturamento||0),0),inv=_apData.reduce((s,p)=>s+(p.investimento||0),0);
+  const v=(l,x,c='')=>`<div><div class="ov-lbl">${l}</div><div class="ov-val hideable-value ${c}">${x}</div></div>`;
+  box.innerHTML=`<div class="bk pa-heroi">
+      <div><div class="ov-lbl">País com mais lucro</div><div class="pa-nome"><span aria-hidden="true">${top.emoji||''}</span>${esc(top.pais_nome)}</div></div>
+      <div class="pa-nums">${v('Lucro',BRL(top.lucro),top.lucro>=0?'pos':'neg')}${v('Faturamento',BRL(top.faturamento))}${v('Investimento',BRL(top.investimento))}<div><div class="ov-lbl">ROI</div>${seloROI(top.investimento>0?top.faturamento/top.investimento:null)}</div></div>
+      <div class="barras" style="margin:0" aria-hidden="true"><div class="barra"><i style="width:${mx>0?top.faturamento/mx*100:0}%"></i></div><div class="barra"><i class="inv" style="width:${mx>0?top.investimento/mx*100:0}%"></i></div></div>
+    </div>
+    <div class="fx">${celulasNumeros([...itensResultado(fat,inv,'apv-','Lucro de todos os países'),{l:'Países',v:_apData.length,t:true},{l:'No prejuízo',v:_apData.filter(p=>p.lucro<0).length,t:true}])}</div>`;
+  if(_apVarOk!==_apData){_apVarOk=_apData;_apVar=variacaoFaixa('apv-',per=>'/api/analise-paises?'+_apQuery(per.since,per.until),d=>({fat:d.reduce((s,p)=>s+(p.faturamento||0),0),inv:d.reduce((s,p)=>s+(p.investimento||0),0)}),fat,inv);}
+}
+let _apVarOk=null,_apVar=null;
+function _apQuery(since,until){
+  const p=new URLSearchParams();
+  if(since)p.set('since',since);
+  if(until)p.set('until',until);
+  if(_apNicho!=='all')p.set('nicho',_apNicho);
+  if(_apTipo!=='all')p.set('tipo',_apTipo);
+  return p;
+}
+
 function renderApList(){
   const tbody=document.getElementById('ap-paises-tbody');
   if(!tbody)return;
+  renderApTopo();
   if(!_apData.length){
-    tbody.innerHTML='<tr><td colspan="9" class="empty">Nenhum país encontrado para o período.</td></tr>';
+    tbody.innerHTML='<tr><td colspan="8" class="empty">Nenhum país encontrado para o período.</td></tr>';
     return;
   }
   // Sort
@@ -3854,26 +3853,25 @@ function renderApList(){
     if(isActive){a.textContent=_apSortDir==='desc'?' ↓':' ↑';a.style.opacity='1';}
     else{a.textContent=' ↕';a.style.opacity='.4';}
   });
+  const maiorFat=Math.max(...sorted.map(p=>p.faturamento||0));
   // Render rows
   tbody.innerHTML=sorted.map(p=>{
     const sig=p.pais_sigla;
     const lc=p.lucro>=0?'var(--color-positive)':'var(--color-negative)';
-    const rc=p.roas>=1?'var(--color-positive)':'var(--color-warning)';
     const open=!!_apExpanded[sig];
     const bodyContent=_apUtmCache[sig]?renderApUtmTable(_apUtmCache[sig]):'<div class="ap-empty" style="padding:1rem">Carregando UTMs…</div>';
     return`<tr class="ap-cr" id="ap-cr-${sig}" onclick="apToggle('${sig}')">
-      <td><span class="ap-acord-arr${open?' open':''}" id="ap-arr-${sig}">▶</span></td>
-      <td class="ap-cr-nc"><span class="ap-acord-flag">${p.emoji}</span><span class="ap-cr-name">${esc(p.pais_nome)}</span></td>
-      <td>${BRL(p.investimento)}</td>
-      <td style="color:var(--color-info)">${BRL(p.faturamento)}</td>
-      <td style="color:${lc}">${BRL(p.lucro)}</td>
-      <td style="color:${rc}">${p.roas.toFixed(2)}x</td>
-      <td>${p.ecpm_gam>0?BRL(p.ecpm_gam):'—'}</td>
-      <td>${NUM(p.impressoes_gam)}</td>
-      <td>${p.num_utms}</td>
+      <td><div class="idt"><span class="ap-acord-arr${open?' open':''}" id="ap-arr-${sig}">▶</span>${idt(p.emoji||inicial(p.pais_nome),esc(p.pais_nome),p.num_utms+(p.num_utms===1?' campanha':' campanhas'))}</div></td>
+      <td class="mo hideable-value">${BRL(p.investimento)}</td>
+      <td class="mo hideable-value">${BRL(p.faturamento)}${miniBarra(p.faturamento,maiorFat)}</td>
+      <td class="mo hideable-value" style="color:${lc};font-weight:600">${BRL(p.lucro)}</td>
+      <td>${seloROI(p.investimento>0?p.faturamento/p.investimento:null)}</td>
+      <td class="mo hideable-value">${p.ecpm_gam>0?BRL(p.ecpm_gam):'—'}</td>
+      <td class="mo hideable-value">${NUM(p.impressoes_gam)}</td>
+      <td class="mo">${p.num_utms}</td>
     </tr>
     <tr class="ap-dr" id="ap-dr-${sig}"${open?'':' style="display:none"'}>
-      <td colspan="9" style="padding:0"><div class="ap-acord-body open" id="ap-body-${sig}">${bodyContent}</div></td>
+      <td colspan="8" style="padding:0"><div class="ap-acord-body open" id="ap-body-${sig}">${bodyContent}</div></td>
     </tr>`;
   }).join('');
   // TOTAL — derivadas recalculadas das SOMAS (mesma régua da aba Campanhas)
@@ -3884,14 +3882,14 @@ function renderApList(){
   const tUtms=sorted.reduce((s,p)=>s+(p.num_utms||0),0);
   const tRoas=tInv>0?tFat/tInv:0;
   tbody.innerHTML+=`<tr class="row-total">
-    <td></td><td><strong>TOTAL</strong></td>
-    <td class="mo"><strong>${BRL(tInv)}</strong></td>
-    <td class="mo" style="color:var(--color-info)"><strong>${BRL(tFat)}</strong></td>
-    <td class="mo" style="color:${tLuc>=0?'var(--color-positive)':'var(--color-negative)'}"><strong>${BRL(tLuc)}</strong></td>
-    <td class="mo" style="color:${tRoas>=1?'var(--color-positive)':'var(--color-warning)'}"><strong>${tRoas.toFixed(2)}x</strong></td>
+    <td>Total</td>
+    <td class="mo hideable-value">${BRL(tInv)}</td>
+    <td class="mo hideable-value">${BRL(tFat)}</td>
+    <td class="mo hideable-value ${tLuc>=0?'pos':'neg'}">${BRL(tLuc)}</td>
+    <td>${seloROI(tInv>0?tRoas:null)}</td>
     <td></td>
-    <td class="mo"><strong>${NUM(tImp)}</strong></td>
-    <td class="mo"><strong>${tUtms}</strong></td>
+    <td class="mo hideable-value">${NUM(tImp)}</td>
+    <td class="mo">${tUtms}</td>
   </tr>`;
   // Kick off lazy loads for expanded-but-uncached countries
   sorted.filter(p=>_apExpanded[p.pais_sigla]&&!_apUtmCache[p.pais_sigla]).forEach(p=>apLoadUtms(p.pais_sigla));
@@ -3904,7 +3902,7 @@ async function loadAnalisePaises(){
   _apExpanded={}; _apUtmCache={};
   const tbody=document.getElementById('ap-paises-tbody');
   if(!tbody)return;
-  tbody.innerHTML='<tr><td colspan="9" class="empty">Carregando…</td></tr>';
+  tbody.innerHTML='<tr><td colspan="8" class="empty">Carregando…</td></tr>';
   try{
     // Nichos dinâmicos
     const nP=new URLSearchParams();
@@ -3913,24 +3911,19 @@ async function loadAnalisePaises(){
     const nr=await fetch('/api/analise-paises/nichos?'+nP);
     if(nr.ok){
       const nichos=await nr.json();
-      const pillsEl=document.getElementById('ap-nicho-pills');
+      const pillsEl=document.getElementById('ap-nicho');
       if(pillsEl)pillsEl.innerHTML=
-        `<button class="ap-pill${_apNicho==='all'?' on':''}" data-nicho="all" onclick="apSetNicho('all',this)">Todos</button>`+
-        nichos.map(n=>`<button class="ap-pill${_apNicho===n?' on':''}" data-nicho="${esc(n)}" onclick="apSetNicho('${esc(n)}',this)">${esc(n)}</button>`).join('');
+        '<option value="all">Todos os nichos</option>'+
+        nichos.map(n=>`<option value="${esc(n)}"${_apNicho===n?' selected':''}>${esc(n)}</option>`).join('');
     }
     // Países
-    const p=new URLSearchParams();
-    if(since)p.set('since',since);
-    if(until)p.set('until',until);
-    if(_apNicho!=='all')p.set('nicho',_apNicho);
-    if(_apTipo!=='all')p.set('tipo',_apTipo);
-    const res=await fetch('/api/analise-paises?'+p);
-    if(!res.ok){tbody.innerHTML=erroTabela(9,'Não foi possível carregar os dados de país.','loadAnalisePaises()');return;}
+    const res=await fetch('/api/analise-paises?'+_apQuery(since,until));
+    if(!res.ok){tbody.innerHTML=erroTabela(8,'Não foi possível carregar os dados de país.','loadAnalisePaises()');return;}
     _apData=await res.json();
     renderApList();
   }catch(e){
     console.warn('[analise-paises]',e);
-    tbody.innerHTML=erroTabela(9,'Não foi possível carregar os dados de país.','loadAnalisePaises()');
+    tbody.innerHTML=erroTabela(8,'Não foi possível carregar os dados de país.','loadAnalisePaises()');
   }
 }
 
@@ -3977,9 +3970,9 @@ function renderApUtmTable(utms){
     return`<tr class="ap-utm-row" onclick="openDrilldown('${esc(u.utm)}')">
       <td><span class="ap-utm-name">${esc(u.utm)}</span></td>
       <td>${BRL(u.investimento)}</td>
-      <td style="color:var(--color-info)">${BRL(u.faturamento)}</td>
+      <td class="hideable-value">${BRL(u.faturamento)}</td>
       <td style="color:${lc}">${BRL(u.lucro)}</td>
-      <td style="color:${rc}">${u.roas.toFixed(2)}x</td>
+      <td style="color:${rc}">${fmtX(u.roas)}</td>
       <td>${NUM(u.impressoes_gam)}</td>
       <td>${BRL(u.receita_gam_bruta)}</td>
       <td>${u.ecpm_gam>0?BRL(u.ecpm_gam):'—'}</td>
@@ -3988,18 +3981,18 @@ function renderApUtmTable(utms){
   const totLc=totLuc>=0?'var(--color-positive)':'var(--color-negative)';
   const totRc=totRoas>=1?'var(--color-positive)':'var(--color-warning)';
   const totRow=`<tr class="row-total">
-    <td>TOTAL</td>
+    <td>Total</td>
     <td>${BRL(totInv)}</td>
-    <td style="color:var(--color-info)">${BRL(totFat)}</td>
+    <td>${BRL(totFat)}</td>
     <td style="color:${totLc}">${BRL(totLuc)}</td>
-    <td style="color:${totRc}">${totRoas.toFixed(2)}x</td>
+    <td style="color:${totRc}">${fmtX(totRoas)}</td>
     <td>${NUM(totImp)}</td>
     <td>${BRL(totBru)}</td>
     <td>${totEcpm>0?BRL(totEcpm):'—'}</td>
   </tr>`;
   return`<table class="ap-utm-tbl">
     <thead><tr>
-      <th>UTM</th><th>Investido</th><th>Fat. Real</th><th>Lucro</th><th>ROAS</th><th>Imp. GAM</th><th>Receita GAM</th><th>eCPM GAM</th>
+      <th>Campanha</th><th>Investido</th><th>Faturamento</th><th>Lucro</th><th>ROI</th><th>Imp. GAM</th><th>Receita GAM</th><th>eCPM GAM</th>
     </tr></thead>
     <tbody>${rows}${totRow}</tbody>
   </table>`;
@@ -4072,7 +4065,7 @@ function renderIntradayChart(data,metric){
 
   function fmt(v){
     if(v===null||v===undefined)return null;
-    if(metric==='roi')return +v.toFixed(2);
+    if(metric==='roi')return +(1+v/100).toFixed(4); // % → multiplicador (78% = 1,8x)
     if(isCount(metric))return Math.round(+v);
     return +v.toFixed(metric==='ecpm'?4:2);
   }
@@ -4088,127 +4081,12 @@ function renderIntradayChart(data,metric){
     return row?fmt(row[metric]):null;
   });
 
-  const isLight=document.documentElement.getAttribute('data-theme')==='light';
-  const gridColor=isLight?'rgba(0,0,0,0.07)':'rgba(255,255,255,0.07)';
-  const tickColor=isLight?'rgba(0,0,0,0.50)':'rgba(255,255,255,0.45)';
-  const font={family:'Poppins,system-ui,sans-serif',size:11};
-
-  const tooltipFmt=(v)=>{
-    if(v===null||v===undefined)return '—';
-    if(document.body.classList.contains('values-hidden'))return '••••';
-    if(metric==='roi')return `${v>=0?'+':''}${loc(v,1)}%`;
-    if(metric==='ecpm'||metric==='custo_resultado')return `R$${loc(v,2)}`;
-    if(metric==='par')return loc(v,2);
-    if(isCount(metric))return NUM(v);
-    return BRL(v);
-  };
-
-  const tickFmt=(v)=>{
-    if(v===null)return '';
-    if(document.body.classList.contains('values-hidden'))return '••';
-    if(metric==='roi')return `${v>=0?'+':''}${loc(v,0)}%`;
-    if(metric==='ecpm'||metric==='custo_resultado')return `R$${loc(v,1)}`;
-    if(metric==='par')return loc(v,1);
-    if(isCount(metric))return NUM(v);
-    return BRL(v);
-  };
-
   if(_intradayChart){_intradayChart.destroy();_intradayChart=null;}
-
-  _intradayChart=new Chart(canvas,{
-    type:'line',
-    data:{
-      labels,
-      datasets:[
-        {
-          label:'Hoje',
-          data:hojeVals,
-          borderColor:'#5AC8FA',
-          // Mesmo degradê de área para TODAS as métricas. No ROI o degradê é
-          // ancorado na linha do ZERO: menta esvaindo até o zero em cima,
-          // VERMELHO aprofundando abaixo do zero (prejuízo pinta vermelho).
-          backgroundColor:(c)=>{
-            const{ctx,chartArea,scales}=c.chart;
-            if(!chartArea)return 'rgba(90,200,250,0.08)';
-            const top=chartArea.top,bot=chartArea.bottom;
-            const g=ctx.createLinearGradient(0,top,0,bot);
-            if(metric==='roi'&&scales&&scales.y){
-              const y0=Math.min(Math.max(scales.y.getPixelForValue(0),top),bot);
-              const t=Math.min(Math.max((y0-top)/((bot-top)||1),0),1);
-              g.addColorStop(0,'rgba(90,200,250,0.32)');
-              g.addColorStop(Math.max(t-0.001,0),'rgba(90,200,250,0)');
-              g.addColorStop(Math.min(t+0.001,1),'rgba(255,107,122,0)');
-              g.addColorStop(1,'rgba(255,107,122,0.34)');
-            }else{
-              g.addColorStop(0,'rgba(90,200,250,0.32)');
-              g.addColorStop(.55,'rgba(90,200,250,0.07)');
-              g.addColorStop(1,'rgba(90,200,250,0)');
-            }
-            return g;
-          },
-          borderWidth:2,
-          borderDash:[],
-          pointRadius:3,
-          pointHoverRadius:5,
-          tension:.35,
-          fill:{target:'origin'},
-          spanGaps:true,
-          segment:{
-            borderColor:ctx=>metric!=='roi'?undefined:(ctx.p1.parsed.y<0?'#E5384B':'#5AC8FA'),
-          },
-          pointBackgroundColor:ctx=>{
-            if(metric!=='roi')return '#5AC8FA';
-            const v=hojeVals[ctx.dataIndex];
-            return(v!==null&&v<0)?'#E5384B':'#5AC8FA';
-          },
-        },
-        {
-          label:'Ontem',
-          data:ontemVals,
-          borderColor:'rgba(150,150,170,0.6)',
-          backgroundColor:'transparent',
-          borderWidth:1.5,
-          borderDash:[5,4],
-          pointRadius:0,
-          pointHoverRadius:4,
-          tension:.35,
-          fill:false,
-          spanGaps:true,
-        },
-      ],
-    },
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      interaction:{mode:'index',intersect:false},
-      plugins:{
-        legend:{display:false},
-        tooltip:{
-          backgroundColor:isLight?'rgba(255,255,255,0.95)':'rgba(15,15,25,0.92)',
-          borderColor:isLight?'rgba(0,0,0,0.12)':'rgba(255,255,255,0.12)',
-          borderWidth:1,
-          titleColor:isLight?'#1D1D1F':'#fff',
-          bodyColor:isLight?'rgba(0,0,0,0.7)':'rgba(255,255,255,0.7)',
-          padding:12,
-          callbacks:{
-            title:items=>items[0].label,
-            label:item=>{
-              const v=item.raw;
-              const prefix=item.datasetIndex===0?' Hoje:'  :' Ontem:';
-              return `${prefix} ${tooltipFmt(v)}`;
-            },
-          },
-        },
-      },
-      scales:{
-        x:{grid:{color:gridColor},ticks:{color:tickColor,font,maxTicksLimit:12}},
-        y:{
-          position:'left',
-          grid:{color:gridColor},
-          ticks:{color:tickColor,font,callback:tickFmt},
-        },
-      },
-    },
-  });
+  const fmtTipo=metric==='roi'?'x':metric==='par'?'num':isCount(metric)?'int':'moeda';
+  _intradayChart=graficoLinhas(canvas,labels,[
+    {label:'Hoje',data:hojeVals,cor:corHoje(),fmt:fmtTipo,area:true,ponto:true},
+    {label:'Ontem',data:ontemVals,cor:COR_ONTEM,fmt:fmtTipo,tracejado:true},
+  ],{base:metric==='roi'?1:null});
 
   // Update sub label and note
   const sub=document.getElementById('intraday-sub');
@@ -4237,11 +4115,11 @@ async function loadGamKpis(){
 function renderGamKpis(k){
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   const ant=k.anterior||null;
-  const setVar=(id,atual,antVal)=>{
+  const setVar=(id,atual,antVal,menorMelhor)=>{
     const e=document.getElementById(id);
     if(!e)return;
-    if(antVal==null||antVal===0||atual==null){e.innerHTML='';return;}
-    e.innerHTML=renderVariacao(((atual-antVal)/Math.abs(antVal))*100);
+    if(!antVal||atual==null){e.innerHTML=SEM_ANTERIOR;return;}
+    e.innerHTML=renderVariacao(((atual-antVal)/Math.abs(antVal))*100,menorMelhor);
   };
   set('gam-kpi-ecpm', k.ecpm!=null?BRL(k.ecpm):'—');
   setVar('gam-kpi-ecpm-var', k.ecpm, ant?.ecpm);
@@ -4260,7 +4138,7 @@ function renderGamKpis(k){
   set('gam-kpi-resultado', k.resultado!=null?NUM(k.resultado):'—');
   setVar('gam-kpi-resultado-var', k.resultado, ant?.resultado);
   set('gam-kpi-custores',  k.custo_resultado!=null&&k.custo_resultado>0?BRL(k.custo_resultado):'—');
-  setVar('gam-kpi-custores-var', k.custo_resultado, ant?.custo_resultado);
+  setVar('gam-kpi-custores-var', k.custo_resultado||null, ant?.custo_resultado, true);
   set('gam-kpi-conversas', k.conversas!=null?NUM(k.conversas):'—');
   setVar('gam-kpi-conversas-var', k.conversas, ant?.conversas);
 }
@@ -4299,7 +4177,7 @@ function renderKPIs(k){
   const fat=+(k.faturamento)||0;
   const inv=+(k.investimento)||0;
   const lucro=+(k.lucro)||0;
-  const roi=+(k.roi)||0;
+  const roas=inv>0?fat/inv:null;
 
   animateTo(document.getElementById('kpi-fat'),fat,BRL);
   animateTo(document.getElementById('kpi-inv'),inv,BRL);
@@ -4313,8 +4191,8 @@ function renderKPIs(k){
   _setUSD('kpi-lucro-usd',lucro);
 
   const elR=document.getElementById('kpi-roi');
-  animateTo(elR,roi,PCT);
-  setTimeout(()=>{if(elR)elR.style.color=document.getElementById('ov-roi').style.color=roi>=0?'var(--ok)':'var(--bad)'},50);
+  if(roas==null)elR.textContent='—';else animateTo(elR,roas,fmtX);
+  setTimeout(()=>{if(elR)elR.style.color=document.getElementById('ov-roi').style.color=roas==null?'':roas>=1?'var(--ok)':'var(--bad)'},50);
 }
 
 /* ── DELAY BADGE ── */
@@ -4331,7 +4209,7 @@ function renderDelay(k){
 }
 
 /* ── CHART.JS TREND ── */
-let _trendChart=null;
+let _trendChart=null,_trendData=null;
 function _cssVar(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
 const CHART_COLORS={
   dark:{fat:'#60A5FA',inv:'#94A3B8',ecpm:'#A78BFA',roas:'#A78BFA'},
@@ -4341,15 +4219,17 @@ function getChartColor(serie){
   const t=document.documentElement.getAttribute('data-theme')||'dark';
   return(CHART_COLORS[t]||CHART_COLORS.dark)[serie];
 }
-const SERIE_COLORS={fat:'#60A5FA',inv:'#94A3B8',ecpm:'#A78BFA',roas:'#A78BFA'};
 
 function toggleSerie(btn){
   btn.classList.toggle('on');
+  // eCPM e ROI usam a mesma régua da direita: um por vez, senão o ROI vira uma reta
+  const par={ecpm:'roas',roas:'ecpm'}[btn.dataset.serie];
+  if(par&&btn.classList.contains('on'))document.querySelector(`#chart-toggles .ctog[data-serie="${par}"]`)?.classList.remove('on');
   if(!_trendChart)return;
-  const serie=btn.dataset.serie;
-  const ds=_trendChart.data.datasets.find(d=>d.label===serie);
-  if(!ds)return;
-  ds.hidden=!ds.hidden;
+  document.querySelectorAll('#chart-toggles .ctog').forEach(b=>{
+    const k=_trendChart.data.datasets.findIndex(d=>d._id===b.dataset.serie);
+    if(k>=0)_trendChart.setDatasetVisibility(k,b.classList.contains('on'));
+  });
   _trendChart.update();
 }
 
@@ -4358,73 +4238,22 @@ function renderTrend(trend){
   if(!canvas)return;
   if(!trend||!trend.length){if(_trendChart){_trendChart.destroy();_trendChart=null;}return;}
 
-  const labels=trend.map(d=>(d.date||'').slice(5));
-  const fats =trend.map(d=>+(d.faturamento)||0);
-  const invs =trend.map(d=>+(d.investimento)||0);
-  const ecpms=trend.map(d=>+(d.ecpm)||0);
-  const roas =trend.map(d=>+(d.roas)||0);
-
-  const isLight=document.documentElement.getAttribute('data-theme')==='light';
-  const cFat=getChartColor('fat');
-  const cInv=getChartColor('inv');
-  const cEcpm=getChartColor('ecpm');
-  const cRoas=getChartColor('roas');
-  const gridColor=isLight?'rgba(0,0,0,0.07)':'rgba(255,255,255,0.07)';
-  const tickColor=isLight?'rgba(0,0,0,0.50)':'rgba(255,255,255,0.45)';
-  const font={family:'Poppins,system-ui,sans-serif',size:11};
-
-  const datasets=[
-    {label:'fat',data:fats,type:'bar',backgroundColor:cFat,borderColor:cFat,borderWidth:0,borderRadius:3,yAxisID:'yL',order:2},
-    {label:'inv',data:invs,type:'bar',backgroundColor:cInv,borderColor:cInv,borderWidth:0,borderRadius:3,yAxisID:'yL',order:2},
-    {label:'ecpm',data:ecpms,type:'line',borderColor:cEcpm,backgroundColor:cEcpm+'28',borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:.35,fill:false,yAxisID:'yR',order:1},
-    {label:'roas',data:roas,type:'line',borderColor:cRoas,backgroundColor:cRoas+'28',borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:.35,fill:false,yAxisID:'yR',hidden:true,order:1},
-  ];
-
-  // Sync hidden state from toggle buttons
-  document.querySelectorAll('.ctog').forEach(btn=>{
-    const serie=btn.dataset.serie;
-    const ds=datasets.find(d=>d.label===serie);
-    if(ds) ds.hidden=!btn.classList.contains('on');
-  });
-
+  const labels=trend.map(d=>(d.date||'').slice(5).split('-').reverse().join('/'));
+  const col=c=>trend.map(d=>+(d[c])||0);
+  const oculto=id=>!document.querySelector(`#chart-toggles .ctog[data-serie="${id}"]`)?.classList.contains('on');
+  const serie=(id,label,campo,fmt,extra)=>({id,label,data:col(campo),cor:getChartColor(id),fmt,oculto:oculto(id),...extra});
   if(_trendChart){_trendChart.destroy();_trendChart=null;}
-
-  _trendChart=new Chart(canvas,{
-    data:{labels,datasets},
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      interaction:{mode:'index',intersect:false},
-      plugins:{
-        legend:{display:false},
-        tooltip:{
-          backgroundColor:isLight?'rgba(255,255,255,0.95)':'rgba(15,15,25,0.92)',
-          borderColor:isLight?'rgba(0,0,0,0.12)':'rgba(255,255,255,0.12)',
-          borderWidth:1,
-          titleColor:isLight?'#1D1D1F':'#fff',
-          bodyColor:isLight?'rgba(0,0,0,0.7)':'rgba(255,255,255,0.7)',
-          padding:12,
-          callbacks:{
-            title:items=>'📅 '+items[0].label,
-            label:item=>{
-              if(document.body.classList.contains('values-hidden'))return ' ••••';
-              const d=trend[item.dataIndex];
-              const lbl=item.dataset?.label||'';
-              if(lbl==='fat')return ` Faturamento: ${BRL(d.faturamento)}`;
-              if(lbl==='inv'){const lucro=d.lucro??d.faturamento-d.investimento;return[` Investimento: ${BRL(d.investimento)}`,` Lucro: ${BRL(lucro)}`];}
-              if(lbl==='ecpm')return ` eCPM: R$${loc(d.ecpm,2)}`;
-              if(lbl==='roas')return ` ROAS: ${loc(d.roas,2)}×`;
-              return '';
-            },
-          },
-        },
-      },
-      scales:{
-        x:{grid:{color:gridColor},ticks:{color:tickColor,font}},
-        yL:{position:'left',grid:{color:gridColor},ticks:{color:tickColor,font,callback:v=>document.body.classList.contains('values-hidden')?'••':BRL(v)}},
-        yR:{position:'right',grid:{drawOnChartArea:false},ticks:{color:tickColor,font,callback:v=>document.body.classList.contains('values-hidden')?'•':loc(v,1)}},
-      },
-    },
-  });
+  _trendChart=graficoLinhas(canvas,labels,[
+    serie('fat','Faturamento','faturamento','moeda',{barra:true}),
+    serie('inv','Investimento','investimento','moeda',{barra:true}),
+    serie('ecpm','eCPM','ecpm','moeda',{eixo:'yR'}),
+    serie('roas','ROI','roas','x',{eixo:'yR'}),
+  ],{ticksX:15,extra:i=>{
+    const d=trend[i];if(!d)return'';
+    const l=(d.faturamento||0)-(d.investimento||0);
+    return`<div class="rel-tip-row"><span class="rel-tip-dot" style="background:${l>=0?'var(--ok)':'var(--bad)'}"></span><span class="rel-tip-lbl">Lucro</span><span class="rel-tip-val">${BRL(l)}</span></div>`;
+  }});
+  _trendData=trend;
 }
 
 /* ── FUNNELS ── */
@@ -4660,10 +4489,10 @@ function renderHourlyTable(hourly){
       <td data-sort="${h.hora}"><strong>${String(h.hora).padStart(2,'0')}h</strong></td>
       <td class="mo" data-sort="${h.impressoes}">${NUM(h.impressoes)}</td>
       <td class="mo" data-sort="${h.nao_preenchidas||0}" style="color:var(--muted)">${NUM(h.nao_preenchidas||0)}</td>
-      <td class="mo" data-sort="${taxaPreench}">${taxaPreench.toFixed(1)}%</td>
+      <td class="mo" data-sort="${taxaPreench}">${PCT(taxaPreench)}</td>
       <td class="mo" data-sort="${h.receita}">${BRL(h.receita)}</td>
       <td class="mo" data-sort="${h.ecpm}">${BRL(h.ecpm)}</td>
-      <td class="mo" data-sort="${h.ctr}">${(+(h.ctr)||0).toFixed(2)}%</td>
+      <td class="mo" data-sort="${h.ctr}">${PCT(h.ctr)}</td>
       <td class="mo" data-sort="${h.cpc||0}">${BRL(h.cpc||0)}</td>
       <td class="mo" data-sort="${h.cliques}">${h.cliques}</td>
     </tr>`;
@@ -4682,13 +4511,13 @@ function renderHourlyTable(hourly){
     const cpcM=tot.cliq>0?tot.cpcS/tot.cliq:0;
     const taxaT=(tot.imp+tot.naoP)>0?tot.imp/(tot.imp+tot.naoP)*100:0;
     tbody.innerHTML+=`<tr class="row-total">
-      <td><strong>TOTAL / MÉDIA</strong></td>
+      <td>Total e média</td>
       <td class="mo"><strong>${NUM(tot.imp)}</strong></td>
       <td class="mo" style="color:var(--muted)"><strong>${NUM(tot.naoP)}</strong></td>
-      <td class="mo"><strong>${taxaT.toFixed(1)}%</strong></td>
+      <td class="mo"><strong>${PCT(taxaT)}</strong></td>
       <td class="mo"><strong>${BRL(tot.rec)}</strong></td>
       <td class="mo"><strong>${BRL(ecpmM)}</strong></td>
-      <td class="mo"><strong>${ctrM.toFixed(2)}%</strong></td>
+      <td class="mo"><strong>${PCT(ctrM)}</strong></td>
       <td class="mo"><strong>${BRL(cpcM)}</strong></td>
       <td class="mo"><strong>${tot.cliq.toLocaleString('pt-BR')}</strong></td>
     </tr>`;
@@ -4769,7 +4598,7 @@ function renderUtmCampTable(utms){
     <td class="mo" data-sort="${u.impressoes}">${NUM(u.impressoes)}</td>
     <td class="mo verde" data-sort="${u.receita}">${BRL(u.receita)}</td>
     <td class="mo" data-sort="${u.ecpm}">${BRL(u.ecpm)}</td>
-    <td class="mo" data-sort="${u.ctr}">${(+(u.ctr)||0).toFixed(2)}%</td>
+    <td class="mo" data-sort="${u.ctr}">${PCT(u.ctr)}</td>
     <td class="mo" data-sort="${u.cpc||0}">${BRL(u.cpc||0)}</td>
     <td class="mo" data-sort="${u.cliques}">${u.cliques}</td>
   </tr>`).join('')||'<tr><td colspan="7" class="empty">Sem dados de UTM Campaign — verifique se utm_campaign está nas URLs dos anúncios</td></tr>';
@@ -4786,11 +4615,11 @@ function renderUtmCampTable(utms){
     const ctrM=tot.imp>0?tot.ctrS/tot.imp:0;
     const cpcM=tot.cliq>0?tot.cpcS/tot.cliq:0;
     tbody.innerHTML+=`<tr class="row-total">
-      <td><strong>TOTAL / MÉDIA</strong></td>
+      <td>Total e média</td>
       <td class="mo"><strong>${NUM(tot.imp)}</strong></td>
       <td class="mo verde"><strong>${BRL(tot.rec)}</strong></td>
       <td class="mo"><strong>${BRL(ecpmM)}</strong></td>
-      <td class="mo"><strong>${ctrM.toFixed(2)}%</strong></td>
+      <td class="mo"><strong>${PCT(ctrM)}</strong></td>
       <td class="mo"><strong>${BRL(cpcM)}</strong></td>
       <td class="mo"><strong>${tot.cliq.toLocaleString('pt-BR')}</strong></td>
     </tr>`;
@@ -4823,15 +4652,21 @@ function renderGAM(k,adUnits){
   document.getElementById('g-view').textContent=PCT(k.viewability);
   document.getElementById('g-cpc').textContent=(+(k.cpc)||0)>0?BRL(k.cpc):'—';
   document.getElementById('g-ctr').textContent=PCT(k.ctr);
+  // variação contra o período anterior (só no Reports GAM, que traz os dois períodos)
+  if('anterior' in k){
+    const a=k.anterior||{},pmrAnt=a.impressions>0?(+a.faturamento||0)/a.impressions*1000:null;
+    const vs={ecpm:[k.ecpm,a.ecpm],rps:[k.rps,a.rps],cpc:[k.cpc,a.cpc],ctr:[k.ctr,a.ctr],pmr:[pmr,pmrAnt]};
+    for(const[id,[v,x]]of Object.entries(vs))document.getElementById('g-'+id+'-var').innerHTML=renderVariacao(varPct(v==null?null:+v,x==null?null:+x))||(id==='pmr'&&a.faturamento==null?'':SEM_ANTERIOR);
+  }
 
-  const adunitEl=document.getElementById('adunit-body');
+  const adunitEl=document.getElementById('adunit-body'),maiorRec=Math.max(0,...adUnits.map(u=>u.revenue||0));
   adunitEl.innerHTML=adUnits.length
     ?adUnits.map(u=>`<tr>
-        <td><div class="td-av"><div class="t-av">${esc((u.name||'?').charAt(0))}</div><span>${esc(u.name)}</span></div></td>
+        <td><div class="idt-n">${esc(u.name)}</div></td>
         <td class="mo" data-sort="${u.impressions||0}">${NUM(u.impressions)}</td>
-        <td class="mo" data-sort="${u.revenue||0}">${BRL(u.revenue)}</td>
         <td class="mo" data-sort="${u.ecpm||0}">${BRL(u.ecpm)}</td>
         <td class="mo" data-sort="${u.taxaProgramatica||0}">${PCT(u.taxaProgramatica)}</td>
+        <td class="mo" data-sort="${u.revenue||0}"><b>${BRL(u.revenue)}</b>${miniBarra(u.revenue||0,maiorRec)}</td>
       </tr>`).join('')
     :'<tr><td colspan="5" class="empty">Sem dados GAM — verifique credenciais</td></tr>';
   // BUG 4: Linha TOTAL / MÉDIA ponderada por impressões
@@ -4844,15 +4679,15 @@ function renderGAM(k,adUnits){
     const ecpmM=tot.imp>0?tot.ecpmS/tot.imp:0;
     const taxaM=tot.imp>0?tot.taxaS/tot.imp:0;
     adunitEl.innerHTML+=`<tr class="row-total">
-      <td><strong>TOTAL / MÉDIA</strong></td>
+      <td>Total e média</td>
       <td class="mo"><strong>${NUM(tot.imp)}</strong></td>
-      <td class="mo"><strong>${BRL(tot.rev)}</strong></td>
       <td class="mo"><strong>${BRL(ecpmM)}</strong></td>
-      <td class="mo"><strong>${taxaM.toFixed(1)}%</strong></td>
+      <td class="mo"><strong>${PCT(taxaM)}</strong></td>
+      <td class="mo"><strong>${BRL(tot.rev)}</strong></td>
     </tr>`;
   }
   makeTableSortable('adunit-table');
-  applyDefaultSort('adunit-table',2);
+  applyDefaultSort('adunit-table',4);
 }
 
 /* ═══ DOMAIN DROPDOWN (lista própria sobre o <select id="f-domain"> escondido) ═══
@@ -4885,6 +4720,8 @@ function domDdPick(v){
   refreshAll();
 }
 document.addEventListener('click',e=>{
+  const cx=document.getElementById('cx-inicio');
+  if(cx.open&&!cx.contains(e.target))cx.open=false;
   const dd=document.getElementById('dom-dd');
   if(dd&&!dd.contains(e.target))dd.classList.remove('open');
 });
@@ -4925,7 +4762,7 @@ function _renderGAMData(d){
   if(top3camp||(d.topUtmSource||[]).length)document.getElementById('utm-cards').style.display='';
   if(d.fromCache===false){
     const badge=document.getElementById('gam-fresh-badge');
-    if(badge){const hm=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});badge.textContent=`✓ atualizado às ${hm}`;badge.style.display='inline';}
+    if(badge){const hm=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});badge.textContent=`Atualizado às ${hm}`;badge.style.display='inline';}
   }
 }
 
@@ -4976,6 +4813,9 @@ function filterCampDB(){
   const de=document.getElementById('f-inicio-de')?.value||'';
   const ate=document.getElementById('f-inicio-ate')?.value||'';
   const estr=document.getElementById('f-estrutura')?.value||'';
+  const dm=d=>d.slice(5).split('-').reverse().join('/'),li=document.getElementById('lbl-inicio');
+  li.textContent=de&&ate?`Início ${dm(de)} a ${dm(ate)}`:de?`Início desde ${dm(de)}`:ate?`Início até ${dm(ate)}`:'Início da campanha';
+  li.classList.toggle('cheio',!!(de||ate));
   const filtered=S.campRows.filter(r=>{
     if(term&&!((r.ad_utm||'').toLowerCase().includes(term)||(r.dominio||'').toLowerCase().includes(term)||
       (r.pagina||'').toLowerCase().includes(term)||(r.campanha_meta||'').toLowerCase().includes(term)))return false;
@@ -5003,7 +4843,7 @@ function populateEstruturaFilter(){
     .sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
   const nomeEstr=Object.fromEntries((S.campRows||[]).filter(r=>r.estrutura_nome).map(r=>[r.estrutura,r.estrutura_nome]));
   const temSem=(S.campRows||[]).some(r=>!r.estrutura);
-  sel.innerHTML='<option value="">Todas</option>'
+  sel.innerHTML='<option value="">Todas as estruturas</option>'
     +estruturas.map(e=>`<option value="${esc(e)}">${esc(nomeEstr[e]||e)}</option>`).join('')
     +(temSem&&estruturas.length?'<option value="__sem__">Sem estrutura</option>':'');
   // preserva a seleção se ainda existir
@@ -5026,7 +4866,7 @@ async function loadCampaignsDB(tipo){
   const tb=document.getElementById('camp-db-body');
   const ct=document.getElementById('camp-db-count');
   const kpiStrip=document.getElementById('camp-kpis');
-  if(tb)tb.innerHTML='<tr><td colspan="18" class="empty">Carregando…</td></tr>';
+  if(tb)tb.innerHTML='<tr><td colspan="17" class="empty">Carregando…</td></tr>';
   if(kpiStrip)kpiStrip.style.display='none';
   const since=document.getElementById('f-since').value;
   const until=document.getElementById('f-until').value;
@@ -5043,7 +4883,7 @@ async function loadCampaignsDB(tipo){
     renderCampKPIs(d.kpis||{},tipo);
     renderCampTable(S.campRows);
   }catch(e){
-    if(tb)tb.innerHTML=`<tr><td colspan="18" class="empty" style="color:var(--bad)">${esc(e.message)}</td></tr>`;
+    if(tb)tb.innerHTML=`<tr><td colspan="17" class="empty" style="color:var(--bad)">${esc(e.message)}</td></tr>`;
     if(ct)ct.textContent='Erro';
   }
 }
@@ -5051,27 +4891,11 @@ async function loadCampaignsDB(tipo){
 function renderCampKPIs(k,tipo){
   const strip=document.getElementById('camp-kpis');
   if(!strip)return;
-  const inv=+(k.investimento||0);
-  const fat=+(k.faturamento||0);
-  const lucro=+(k.lucro||0);
-  const roas=+(k.roas||0);
-  const roi=+(k.roi||0);
-
-  document.getElementById('ck-inv').textContent=BRL(inv);
-  document.getElementById('ck-fat').textContent=BRL(fat);
-
-  const elL=document.getElementById('ck-lucro');
-  elL.textContent=BRL(lucro);
-  elL.style.color=lucro>=0?'var(--color-positive)':'var(--color-negative)';
-  document.getElementById('ck-lucro-sub').textContent=(roi>=0?'+':'')+roi.toFixed(1)+'% ROI';
-  document.getElementById('ck-lucro-sub').style.color=lucro>=0?'var(--color-positive)':'var(--color-negative)';
-
-  const elR=document.getElementById('ck-roas');
-  elR.textContent=ROAS(roas);
-  elR.style.color=roas>=1?'var(--color-positive)':'var(--color-warning)';
-  document.getElementById('ck-roas-sub').textContent=tipo==='bot'?'Tráfego Bot':'Tráfego Direto';
-
-  strip.style.display='grid';
+  const inv=+(k.investimento||0),fat=+(k.faturamento||0);
+  faixaNumeros('camp-kpis',itensResultado(fat,inv,'ckv-'));
+  const dom=document.getElementById('f-domain').value;
+  variacaoFaixa('ckv-',per=>`/api/dashboard?since=${per.since}&until=${per.until}&tipo=${tipo}${dom&&dom!=='all'?'&domain='+encodeURIComponent(dom):''}`,
+    d=>({fat:+(d.kpis?.faturamento||0),inv:+(d.kpis?.investimento||0)}),fat,inv);
 }
 
 function renderCampTable(rows){
@@ -5079,37 +4903,24 @@ function renderCampTable(rows){
   const ct=document.getElementById('camp-db-count');
 
   if(!rows.length){
-    tb.innerHTML='<tr><td colspan="18" class="empty">Sem dados no banco para o período selecionado.</td></tr>';
-    ct.textContent='0 UTMs';
+    tb.innerHTML='<tr><td colspan="17" class="empty">Sem dados no banco para o período selecionado.</td></tr>';
+    ct.textContent='0 campanhas';
     return;
   }
 
+  const maiorFat=Math.max(...rows.map(r=>+(r.faturamento_real||0)));
   const html=rows.map((r,i)=>{
     const roas=+(r.roas||0);
     const lucro=+(r.lucro||0);
-    const roasColor=roas>=1?'var(--color-positive)':'var(--color-warning)';
     const lucroColor=lucro>=0?'var(--color-positive)':'var(--color-negative)';
 
-    const domBadge=r.dominio
-      ?`<span class="badge" style="background:var(--sec-strong);color:var(--muted)">${esc(r.dominio)}</span>`
-      :'<span style="color:var(--muted)">—</span>';
-
-    const paisBadge=(!elBlocked('ver_pais')&&r.pais_sigla)
-      ?`<span title="${esc(r.pais_nome||r.pais_sigla)}" style="display:inline-flex;align-items:center;gap:2px;background:var(--sec-strong);border-radius:4px;padding:1px 5px;font-size:.65rem;color:var(--muted);margin-right:4px;flex-shrink:0">${getPaisEmoji(r.pais_sigla)} ${esc(r.pais_sigla)}</span>`
-      :'';
+    // Linha de apoio: pessoa/estrutura · país · site · página. Linha sem id de campanha
+    // (histórico agregado por nome) avisa em vez de citar uma página que pode ser de outra.
+    const paisOk=!elBlocked('ver_pais')&&r.pais_sigla;
+    const apoio=[r.estrutura_nome||r.estrutura,paisOk?r.pais_sigla:'',r.dominio].filter(Boolean).map(esc)
+      .concat(r.campaign_id?(r.pagina?`<span title="${esc(r.campanha_meta||'')}">${esc(r.pagina)}</span>`:[]):'<span title="Histórico agregado por nome (sem id de campanha)">histórico antigo</span>').join(' · ');
     // Perfil restrito: sem conjuntos (expand). A coluna Ações é escondida via CSS (.col-acoes).
     const expBtn=elBlocked('expandir_conjuntos')?'':`<button class="utm-exp-btn" aria-label="Expandir conjuntos da campanha" onclick="toggleUtmExpand('${esc(r.ad_utm||'')}','${esc(r.campaign_id||'')}',this)" title="Ver conjuntos ativos">▶</button>`;
-    // Badge da página (último colchete da campanha) só em linha carimbada por id —
-    // linha legada agrega histórico por nome (pode misturar páginas homônimas) e
-    // ganha o marcador ·legado no lugar
-    const pagBadge=r.campaign_id&&r.pagina
-      ?`<span title="${esc(r.campanha_meta||'')}" style="background:var(--sec-strong);border-radius:4px;padding:1px 5px;font-size:.65rem;color:var(--muted);flex-shrink:0">${esc(r.pagina)}</span>`
-      :`<span title="Histórico agregado por nome (sem id de campanha)" style="font-size:.65rem;color:var(--muted);flex-shrink:0">·legado</span>`;
-    // Badge de estrutura (E1, E2… do nome da campanha)
-    const estrBadge=r.estrutura
-      ?`<span title="Estrutura ${esc(r.estrutura)}" class="mono" style="background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 5px;font-size:.65rem;font-weight:600;flex-shrink:0">${esc(r.estrutura_nome||r.estrutura)}</span>`
-      :'';
-
     // Sessão/Conversa é informativo; o semáforo vive no BREAKEVEN (canônico: <1 saudável)
     const spc=r.sessao_por_conversa;
     const be=r.breakeven;
@@ -5119,16 +4930,13 @@ function renderCampTable(rows){
     const inicio=r.data_inicio?r.data_inicio.split('-').reverse().join('/'):'—';
 
     return`<tr class="anim utm-row" data-utm="${esc(r.ad_utm||'')}" data-key="${esc(r.campaign_id||r.ad_utm||'')}" style="animation-delay:${i*20}ms">
-      <td><div class="td-av">
-        ${expBtn}
-        <div class="t-av">${esc((r.ad_utm||'?').charAt(0).toUpperCase())}</div>
-        ${estrBadge}${paisBadge}<span style="font-family:monospace;font-size:.8rem">${esc(r.ad_utm)}</span>${pagBadge}
+      <td data-sort="${esc(r.ad_utm||'')}"><div class="idt">
+        ${expBtn}${idt(paisOk?(PAISES_EMOJI[r.pais_sigla]||esc(r.pais_sigla)):inicial(r.ad_utm),esc(r.ad_utm),apoio)}
       </div></td>
-      <td>${domBadge}</td>
       <td class="mo" data-sort="${r.valor_gasto||0}">${BRL(r.valor_gasto)}<span class="uvar-inv" data-utm="${esc(r.ad_utm||'')}"></span></td>
-      <td class="mo" style="color:var(--color-info)" data-sort="${r.faturamento_real||0}">${r.faturamento_real>0?BRL(r.faturamento_real)+'<span class="uvar-fat" data-utm="'+esc(r.ad_utm||'')+'"></span>':'<span style="color:var(--muted)">—</span>'}</td>
-      <td class="mo" style="color:${lucroColor}" data-sort="${lucro}">${r.faturamento_real>0?BRL(lucro):'—'}</td>
-      <td class="mo" style="color:${roasColor}" data-sort="${roas}">${r.faturamento_real>0?ROAS(roas):'—'}</td>
+      <td class="mo" data-sort="${r.faturamento_real||0}">${r.faturamento_real>0?BRL(r.faturamento_real)+'<span class="uvar-fat" data-utm="'+esc(r.ad_utm||'')+'"></span>'+miniBarra(r.faturamento_real,maiorFat):'<span style="color:var(--muted)">—</span>'}</td>
+      <td class="mo" style="color:${lucroColor};font-weight:600" data-sort="${lucro}">${r.faturamento_real>0?BRL(lucro):'—'}</td>
+      <td data-sort="${roas}">${r.faturamento_real>0?seloROI(r.valor_gasto>0?r.faturamento_real/r.valor_gasto:null):'<span class="rx">—</span>'}</td>
       <td class="mo col-h" data-col="cpc" data-sort="${r.cpc||0}">${r.cpc>0?BRL(r.cpc):'—'}</td>
       <td class="mo col-h" data-col="custo-res" data-sort="${r.custo_resultado||0}">${r.custo_resultado>0?BRL(r.custo_resultado):'—'}</td>
       <td class="mo col-h" data-col="resultados" data-sort="${r.resultado||0}">${NUM(r.resultado)}</td>
@@ -5164,13 +4972,12 @@ function renderCampTable(rows){
   const totSpcHtml=totSpc===null?'—':totSpc.toFixed(2);
   const totLc=totLuc>=0?'var(--color-positive)':'var(--color-negative)';
   const totRoas=totInv>0?totFat/totInv:0;
-  const totRc=totRoas>=1?'var(--color-positive)':'var(--color-warning)';
   const totalRow=`<tr class="row-total">
-    <td colspan="2"><strong>TOTAL</strong></td>
+    <td>Total</td>
     <td class="mo"><strong>${BRL(totInv)}</strong></td>
-    <td class="mo" style="color:var(--color-info)"><strong>${BRL(totFat)}</strong></td>
+    <td class="mo"><strong>${BRL(totFat)}</strong></td>
     <td class="mo" style="color:${totLc}"><strong>${BRL(totLuc)}</strong></td>
-    <td class="mo" style="color:${totRc}"><strong>${ROAS(totRoas)}</strong></td>
+    <td>${seloROI(totInv>0?totRoas:null)}</td>
     <td class="mo col-h" data-col="cpc"></td>
     <td class="mo col-h" data-col="custo-res"></td>
     <td class="mo col-h" data-col="resultados"></td>
@@ -5186,9 +4993,9 @@ function renderCampTable(rows){
   </tr>`;
 
   tb.innerHTML=html+totalRow;
-  ct.textContent=`${rows.length} UTM${rows.length!==1?'s':''}`;
+  ct.textContent=`${rows.length} campanha${rows.length!==1?'s':''}`;
   makeTableSortable('camp-table');
-  applyDefaultSort('camp-table',2);
+  applyDefaultSort('camp-table',1);
   applyColumnVisibility();
 }
 
@@ -5241,14 +5048,17 @@ async function loadDominios(){
 
 function renderDominiosTable(doms){
   const tb=document.getElementById('dom-table-body');
-  if(!doms.length){tb.innerHTML='<tr><td colspan="6" class="empty">Nenhum domínio cadastrado</td></tr>';return}
+  const ativos=doms.filter(d=>d.ativo).length;
+  faixaNumeros('dom-fx',[
+    {l:'Sites ativos',v:ativos,t:true},{l:'Para aprovar',v:'<span id="dom-fx-pend">0</span>',t:true},
+    {l:'Desativados',v:doms.length-ativos,t:true},{l:'Detectados pelo sistema',v:doms.filter(d=>d.detectado_automaticamente).length,t:true}]);
+  if(!doms.length){tb.innerHTML='<tr><td colspan="5" class="empty">Nenhum site cadastrado</td></tr>';return}
   tb.innerHTML=doms.map(d=>`<tr>
-    <td><div class="td-av"><div class="t-av">${esc((d.nome||'?').charAt(0).toUpperCase())}</div><span>${esc(d.nome)}</span></div></td>
-    <td class="mo">${esc(d.prefixo_campanha)}</td>
-    <td class="mo">${d.codigo_pedido_gam?esc(d.codigo_pedido_gam):'<span style="color:var(--muted)">—</span>'}</td>
-    <td>${d.detectado_automaticamente?'<span class="badge b-warn">Auto</span>':'<span class="badge b-mut">Manual</span>'}</td>
-    <td>${d.ativo?'<span class="badge b-ok">Ativo</span>':'<span class="badge b-bad">Inativo</span>'}</td>
-    <td class="mo" style="color:var(--muted);font-size:.75rem">${d.created_at?(new Date(d.created_at)).toLocaleDateString('pt-BR'):'—'}</td>
+    <td data-sort="${esc(d.nome)}">${idt(inicial(d.nome),esc(d.nome),'Prefixo '+esc(d.prefixo_campanha))}</td>
+    <td class="mo">${d.codigo_pedido_gam?esc(d.codigo_pedido_gam):'—'}</td>
+    <td class="mut">${d.detectado_automaticamente?'Detectado pelo sistema':'Manual'}</td>
+    <td class="mo" data-sort="${d.created_at?Date.parse(d.created_at):0}">${d.created_at?(new Date(d.created_at)).toLocaleDateString('pt-BR'):'—'}</td>
+    <td><span class="rx ${d.ativo?'pos':''}">${d.ativo?'Ativo':'Desativado'}</span></td>
   </tr>`).join('');
   makeTableSortable('dom-table');
 }
@@ -5265,6 +5075,8 @@ function renderPendentesList(pendentes){
   if(pendBadge){pendBadge.style.display=count>0?'inline-flex':'none';}
   if(pendCount)pendCount.textContent=count;
 
+  const fxPend=document.getElementById('dom-fx-pend');
+  if(fxPend){fxPend.textContent=count;fxPend.parentElement.classList.toggle('avi',count>0);}
   if(!sec||!list)return;
   sec.style.display=count>0?'block':'none';
   if(!count){list.innerHTML='<div class="empty" style="padding:.5rem 0;font-size:.8125rem">Nenhum domínio pendente</div>';return}
@@ -5429,26 +5241,22 @@ async function loadContas(){
     const raw=await res.json();
     // Guard: resposta de erro ({error}) não é array — evitava "undefined conta(s)"
     const contas=Array.isArray(raw)?raw:[];
-    const count=document.getElementById('contas-count');
-    if(count)count.textContent=`${contas.length} conta(s)`;
-    if(!res.ok||!Array.isArray(raw)){tbody.innerHTML=erroTabela(7,'Não foi possível carregar as contas.','loadContas()');return;}
-    if(!contas.length){tbody.innerHTML=`<tr><td colspan="7" class="empty">Nenhuma conta cadastrada ainda.<br><button class="btn btn-p" style="margin-top:.75rem" onclick="openModalAddConta()">+ Adicionar Conta</button></td></tr>`;return;}
+    if(!res.ok||!Array.isArray(raw)){tbody.innerHTML=erroTabela(6,'Não foi possível carregar as contas.','loadContas()');return;}
+    if(!contas.length){tbody.innerHTML='<tr><td colspan="6" class="empty">Nenhuma conta cadastrada ainda</td></tr>';return;}
+    const comErro=c=>c.ativo&&(c.ultimo_erro||c.ultimo_status==='ERRO');
+    const quando=t=>t?new Date(t).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+    const erros=contas.filter(comErro).length,ativas=contas.filter(c=>c.ativo).length;
+    faixaNumeros('contas-fx',[
+      {l:'Contas ativas',v:ativas,t:true},{l:'Com problema',v:erros,c:erros?'neg':'',t:true},{l:'Pausadas',v:contas.length-ativas,t:true},
+      {l:'Última atualização',v:quando(contas.map(c=>c.ultimo_sync).filter(Boolean).sort((a,b)=>Date.parse(a)-Date.parse(b)).pop()),t:true}]);
     tbody.innerHTML=contas.map(c=>{
-      const statusHtml = c.ativo
-        ? `<span class="acct-status acct-ok">🟢 Ativo${c.ultimo_status?' · '+c.ultimo_status:''}</span>`
-        : `<span class="acct-status acct-off">⏸️ Pausado</span>`;
-      const sync = c.ultimo_sync ? new Date(c.ultimo_sync).toLocaleString('pt-BR') : '—';
-      const impPerc = Number(c.imposto_percentual||0);
-      const impostoHtml = impPerc > 0
-        ? `<span class="imposto-badge">+${impPerc.toLocaleString('pt-BR')}%</span>`
-        : `<span style="color:var(--muted);font-size:.75rem">0%</span>`;
+      const impPerc=Number(c.imposto_percentual||0),moeda=c.currency||'BRL',erro=comErro(c);
       return `<tr>
-        <td>${esc(c.nome)}</td>
-        <td><code style="font-size:.75rem;color:var(--muted)">${esc(c.ad_account_id)}</code></td>
-        <td>${esc(c.currency||'BRL')}</td>
-        <td style="white-space:nowrap">${impostoHtml} <button class="acct-btn" style="font-size:.6875rem;padding:1px 6px" onclick="abrirModalImposto(${c.id},'${esc(c.nome)}',${impPerc},'${esc(c.imposto_descricao||'')}')">✏️</button></td>
-        <td>${statusHtml}${c.ultimo_erro?`<div style="font-size:.65rem;color:var(--color-negative);margin-top:.2rem">${esc(parseContaErro(c.ultimo_erro))}</div>`:''}</td>
-        <td style="font-size:.75rem;color:var(--muted)">${sync}</td>
+        <td data-sort="${esc(c.nome)}">${idt(moeda==='BRL'?'R$':'$',esc(c.nome),esc(c.ad_account_id))}</td>
+        <td class="mo">${esc(moeda)}</td>
+        <td class="mo" data-sort="${impPerc}">${impPerc.toLocaleString('pt-BR')}% ${botaoIc('editar','Editar imposto',`abrirModalImposto(${c.id},'${esc(c.nome)}',${impPerc},'${esc(c.imposto_descricao||'')}')`)}</td>
+        <td class="mo" data-sort="${c.ultimo_sync?Date.parse(c.ultimo_sync):0}">${quando(c.ultimo_sync)}</td>
+        <td style="white-space:normal"><span class="rx ${!c.ativo?'':erro?'neg':'pos'}">${!c.ativo?'Pausada':erro?'Com problema':'Ativa'}</span>${c.ultimo_erro?`<div class="idt-s" style="color:var(--bad);max-width:18rem;margin:.25rem 0 0 auto">${esc(parseContaErro(c.ultimo_erro))}</div>`:''}</td>
         <td><div class="acct-menu-wrap">
           <button class="acct-menu-btn" onclick="toggleAcctMenu(this)">⋯</button>
           <div class="acct-menu-dd">
@@ -5462,21 +5270,18 @@ async function loadContas(){
     }).join('');
     makeTableSortable('contas-table');
   }catch(e){
-    if(tbody)tbody.innerHTML=erroTabela(6,'Não foi possível carregar: '+e.message,'loadDominios()');
+    if(tbody)tbody.innerHTML=erroTabela(6,'Não foi possível carregar: '+e.message,'loadContas()');
   }
 }
 
 /* ═══ DIRETÓRIO ═══ */
-const DIR_CATS=[
-  {key:'Planilha',icon:'📊'},{key:'Documento',icon:'📄'},
-  {key:'Pasta',icon:'📁'},{key:'Link',icon:'🔗'},{key:'Outro',icon:'📌'},
-];
-const DIR_ICON=Object.fromEntries(DIR_CATS.map(c=>[c.key,c.icon]));
+const DIR_CATS=['Planilha','Documento','Pasta','Link','Outro'];
+let _dirCat='',_dirBusca='';
 window._dirLinks=window._dirLinks||[];
 
 /* ═══ ESTRUTURAS (sigla no nome da campanha → pessoa) ═══ */
 async function loadEstruturas(){
-  const res=document.getElementById('estr-res-body'),cad=document.getElementById('estr-cad-body');
+  const res=document.getElementById('estr-res-body');
   const p=new URLSearchParams({since:document.getElementById('f-since').value,until:document.getElementById('f-until').value});
   const dom=document.getElementById('f-domain').value;
   if(dom&&dom!=='all')p.set('domain',dom);
@@ -5488,22 +5293,28 @@ async function loadEstruturas(){
     const d=await r.json();
     if(!r.ok)throw new Error(d.error||r.statusText);
     window._estr=d.cadastro;window._estrLogins=d.usuarios||null;
-    res.innerHTML=d.resultado.map(e=>{
-      const cls=e.lucro>=0?'pos':'neg';
-      const tag=e.sigla&&e.nome?` <span class="badge b-mut">${esc(e.sigla)}</span>`:'';
-      const novo=e.sigla&&!e.cadastrada&&edita?` <button class="btn btn-s" style="font-size:.7rem;padding:2px 8px;height:auto" onclick="abrirEstrutura(null,'${esc(e.sigla)}')">Cadastrar</button>`:'';
-      return `<tr><td><b>${esc(e.nome||e.sigla||'Sem estrutura no nome')}</b>${tag}${novo}</td>
-        <td class="mo ${cls}">${e.roi==null?'—':loc(e.roi,1)+'%'}</td><td class="mo">${BRL(e.gasto)}</td><td class="mo">${BRL(e.receita)}</td>
-        <td class="mo ${cls}">${BRL(e.lucro)}</td><td class="mo">${e.campanhas}</td></tr>`;
-    }).join('')||'<tr><td colspan="6" class="empty">Nenhuma campanha no período</td></tr>';
-    cad.innerHTML=d.cadastro.map(e=>`<tr><td class="mo">${esc(e.sigla)}</td><td>${esc(e.nome)}</td>
-      <td><span class="badge ${e.ativo?'b-ok':'b-mut'}">${e.ativo?'Ativa':'Desativada'}</span></td>
-      <td style="text-align:right">${edita?`<button class="btn btn-s" onclick="abrirEstrutura(${e.id})">Editar</button>
-        <button class="btn btn-s" onclick="alternarEstrutura(${e.id})">${e.ativo?'Desativar':'Ativar'}</button>`:''}</td></tr>`).join('')
-      ||'<tr><td colspan="4" class="empty">Ninguém cadastrado ainda</td></tr>';
+    const R=d.resultado,soma=c=>R.reduce((s,e)=>s+(e[c]||0),0),gasto=soma('gasto'),receita=soma('receita');
+    const maior=Math.max(0,...R.map(e=>e.receita||0)),cadDe=Object.fromEntries(d.cadastro.map(e=>[e.sigla,e]));
+    const [lucro,roi]=itensResultado(receita,gasto,'esv-','Lucro da equipe');
+    faixaNumeros('estr-fx',[lucro,roi,{l:'Pessoas ativas',v:d.cadastro.filter(e=>e.ativo).length,t:true},{l:'Campanhas no período',v:NUM(soma('campanhas')),t:true}]);
+    variacaoFaixa('esv-',per=>{const q=new URLSearchParams(p);q.set('since',per.since);q.set('until',per.until);return'/api/estruturas?'+q;},
+      a=>({fat:a.resultado.reduce((s,e)=>s+e.receita,0),inv:a.resultado.reduce((s,e)=>s+e.gasto,0)}),receita,gasto);
+    const acoes=c=>`<div class="ic-acts">${botaoIc('editar','Editar '+esc(c.nome),`abrirEstrutura(${c.id})`)}${botaoIc(c.ativo?'pausar':'ativar',(c.ativo?'Desativar ':'Ativar ')+esc(c.nome),`alternarEstrutura(${c.id})`)}</div>`;
+    const linha=(e,c)=>{
+      const cls=e.lucro>=0?'pos':'neg',rodou=e.campanhas>0;
+      const sub=[e.sigla?`Sigla ${esc(e.sigla)}`:'',rodou?e.campanhas+(e.campanhas===1?' campanha':' campanhas'):'sem campanha no período',c&&!c.ativo?'desativada':''].filter(Boolean).join(' · ');
+      const novo=e.sigla&&!e.cadastrada&&!c&&edita?`<button class="btn btn-s" style="height:1.875rem;font-size:.75rem" onclick="abrirEstrutura(null,'${esc(e.sigla)}')">Cadastrar</button>`:'';
+      return `<tr><td>${idt(inicial(e.nome||e.sigla||'?'),esc(e.nome||e.sigla||'Sem estrutura no nome'),sub)}</td>
+        <td class="mo hideable-value">${rodou?BRL(e.gasto):'—'}</td><td class="mo hideable-value">${rodou?BRL(e.receita)+miniBarra(e.receita,maior):'—'}</td>
+        <td class="mo hideable-value ${rodou?cls:''}" style="font-weight:600">${rodou?BRL(e.lucro):'—'}</td><td>${seloROI(rodou&&e.gasto>0?e.receita/e.gasto:null)}</td>
+        <td>${edita&&c?acoes(c):novo}</td></tr>`;
+    };
+    const fora=d.cadastro.filter(c=>!R.some(e=>e.sigla===c.sigla)).map(c=>linha({sigla:c.sigla,nome:c.nome,campanhas:0},c));
+    const linhas=[...R.map(e=>linha(e,cadDe[e.sigla])),...fora].join('');
+    res.innerHTML=linhas?linhas+`<tr class="row-total"><td>Total</td><td class="mo hideable-value">${BRL(gasto)}</td><td class="mo hideable-value">${BRL(receita)}</td><td class="mo hideable-value ${receita>=gasto?'pos':'neg'}">${BRL(receita-gasto)}</td><td>${seloROI(gasto>0?receita/gasto:null)}</td><td></td></tr>`
+      :'<tr><td colspan="6" class="empty">Ninguém cadastrado e nenhuma campanha no período</td></tr>';
   }catch(e){
     res.innerHTML=`<tr><td colspan="6" class="empty" style="color:var(--bad)">${esc(e.message)}</td></tr>`;
-    cad.innerHTML='';
   }
 }
 function abrirEstrutura(id,sigla){
@@ -5554,16 +5365,17 @@ async function loadRanking(){
     const lucro=e=>e.lucro==null?'':`<div class="rk-lucro ${e.lucro>=0?'pos':'neg'}">${val(e.lucro)} de lucro</div>`;
     const falta=e=>e.falta==null?'':`Faltam ${val(e.falta)} para alcançar ${esc(e.acima)}`;
     const eu=d.ranking.find(e=>e.eu);
-    const topo=eu?`<div class="rk-eu"><h2 class="rk-eu-nome"><span class="rk-pos">#${eu.posicao}</span> ${esc(eu.nome)}</h2>
-        <p class="rk-eu-sub">Sua posição · ${eu.icone} <b>${esc(eu.titulo)}</b>${falta(eu)?' · '+falta(eu):''}</p></div>`
-      :`<div class="rk-eu"><p class="rk-eu-sub">${d.ligado?'Você não está no ranking deste período.':'Seu login ainda não está ligado a ninguém do ranking.'+(isAdminUI()?' Em Estruturas, clique em Editar na pessoa e escolha o login.':' Peça ao administrador para ligar.')}</p></div>`;
+    const topo=eu?`<p class="rk-eu-sub">Sua posição: <b>#${eu.posicao} · ${esc(eu.titulo)}</b>${falta(eu)?' · '+falta(eu):''}</p>`
+      :`<p class="rk-eu-sub">${d.ligado?'Você não está no ranking deste período.':'Seu login ainda não está ligado a ninguém do ranking.'+(isAdminUI()?' Em Estruturas, clique em Editar na pessoa e escolha o login.':' Peça ao administrador para ligar.')}</p>`;
     const podio=d.ranking.filter(e=>e.posicao<=3&&e.rodou).map(e=>`<div class="pd-card p${e.posicao}">
-      <div class="pd-ico" aria-hidden="true">${e.icone}<span class="pd-tro">${e.trofeu}</span></div>
-      <div><div class="rk-tit">${e.posicao}º lugar · <b>${esc(e.titulo)}</b></div><div class="pd-nome">${esc(e.nome)}</div>${lucro(e)}</div></div>`).join('');
+      <div class="pd-ico" aria-hidden="true">${e.icone}</div>
+      <div class="pd-nome">${esc(e.nome)}</div><div class="rk-tit"><span class="pd-tro" aria-hidden="true">${e.trofeu}</span>${e.posicao}º lugar · ${esc(e.titulo)}</div>${lucro(e)}</div>`).join('');
+    const maior=Math.max(1,...d.ranking.map(e=>Math.abs(e.lucro||0)));
+    const barra=e=>e.lucro?`<div class="barra" aria-hidden="true"><i class="${e.lucro>0?'pos':'neg'}" style="width:${(Math.abs(e.lucro)/maior*100).toFixed(1)}%"></i></div>`:'';
     const lista=d.ranking.map(e=>`<li class="rk-li${e.eu?' eu':''}">
       <div class="rk-nome"><span class="rk-pos">#${e.posicao}</span> ${esc(e.nome)}${e.eu?'<span class="rk-voce">você</span>':''}</div>
       <div class="rk-tipo"><span aria-hidden="true">${e.icone}</span> ${esc(e.titulo)}</div>
-      <div class="rk-val">${e.rodou?lucro(e):'<div class="rk-tit">Sem campanha no período</div>'}${falta(e)?`<div class="rk-tit">${falta(e)}</div>`:''}</div></li>`).join('');
+      <div class="rk-val">${e.rodou?lucro(e):'<div class="rk-tit">Sem campanha no período</div>'}${falta(e)?`<div class="rk-tit">${falta(e)}</div>`:''}</div>${barra(e)}</li>`).join('');
     box.innerHTML=d.ranking.length?`${topo}<div class="pd">${podio}</div><ol class="rk">${lista}</ol>`
       :'<div class="empty" style="padding:2rem">Ninguém cadastrado ainda. Cadastre as pessoas na tela Estruturas.</div>';
     setTimeout(aplicarClasseHideable,50);
@@ -5588,43 +5400,29 @@ function renderDiretorio(links){
   const box=document.getElementById('diretorio-body');
   window._dirLinks=links||[];
   if(!links||!links.length){
-    box.innerHTML=`<div class="dir-empty">
-      <div style="font-size:2.2rem">🗂️</div>
-      <p>Nenhum link ainda. Adicione planilhas, documentos e pastas que você acessa sempre.</p>
-      <button class="btn btn-p" onclick="openModalAddLink()">+ Adicionar o primeiro</button>
-    </div>`;
+    box.innerHTML='<div class="empty">Nenhum link ainda. Use o botão Adicionar link para guardar planilhas, documentos e pastas.</div>';
     return;
   }
-  const grupos={};
-  for(const l of links){(grupos[l.categoria]=grupos[l.categoria]||[]).push(l);}
-  const order=DIR_CATS.map(c=>c.key).filter(k=>grupos[k]);
-  for(const k of Object.keys(grupos))if(!order.includes(k))order.push(k);
-
-  box.innerHTML=order.map(cat=>{
-    const icon=DIR_ICON[cat]||'📌';
-    const cards=grupos[cat].map(l=>{
-      const desc=l.descricao?`<span class="dir-card-desc">${esc(l.descricao)}</span>`:'';
+  const n=c=>links.filter(l=>l.categoria===c).length,plural={Planilha:'Planilhas',Documento:'Documentos',Pasta:'Pastas',Link:'Links',Outro:'Outros'};
+  const cats=[...DIR_CATS.filter(n),...new Set(links.map(l=>l.categoria).filter(c=>!DIR_CATS.includes(c)))];
+  if(!cats.includes(_dirCat))_dirCat='';
+  box.innerHTML=`<div class="fx">${celulasNumeros([{l:'Total',v:links.length,t:true},...cats.map(c=>({l:plural[c]||esc(c),v:n(c),t:true}))])}</div>
+    <div class="tbl-wrap scroll"><div class="bar-f">
+      <div class="seg">${['',...cats].map(c=>`<button class="${c===_dirCat?'on':''}" data-c="${esc(c)}" onclick="_dirCat=this.dataset.c;filtrarDiretorio()">${c?plural[c]||esc(c):'Todos'}</button>`).join('')}</div>
+      <input type="text" class="search-in" placeholder="Pesquisar link" aria-label="Pesquisar link" value="${esc(_dirBusca)}" oninput="_dirBusca=this.value;filtrarDiretorio()"/>
+    </div>
+    <table class="pn"><thead><tr><th>Link</th><th>Tipo</th><th>Site</th><th></th></tr></thead><tbody id="dir-tbody">${links.map(l=>{
       let host='';try{host=new URL(l.url).hostname.replace(/^www\./,'');}catch(_){host=l.url;}
-      return `<div class="dir-card">
-        <a class="dir-card-main" href="${esc(l.url)}" target="_blank" rel="noopener">
-          <span class="dir-card-ic">${icon}</span>
-          <span class="dir-card-txt">
-            <span class="dir-card-title">${esc(l.titulo)}</span>
-            ${desc}
-            <span class="dir-card-host">${esc(host)} ↗</span>
-          </span>
-        </a>
-        <div class="dir-card-acts">
-          <button class="dir-act" title="Editar" onclick="editarLink(${l.id})">✎</button>
-          <button class="dir-act danger" title="Excluir" onclick="deletarLink(${l.id})">🗑</button>
-        </div>
-      </div>`;
-    }).join('');
-    return `<div class="dir-group">
-      <div class="dir-group-hd"><span>${icon} ${esc(cat)}</span><span class="dir-group-n">${grupos[cat].length}</span></div>
-      <div class="dir-grid">${cards}</div>
-    </div>`;
-  }).join('');
+      return `<tr data-c="${esc(l.categoria)}"><td><a href="${esc(l.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${idt(IC[l.categoria]||IC.Link,esc(l.titulo),esc(l.descricao||''))}</a></td>
+        <td class="mut">${esc(l.categoria)}</td><td class="mut">${esc(host)}</td>
+        <td><div class="ic-acts"><a class="ic-b" href="${esc(l.url)}" target="_blank" rel="noopener" title="Abrir" aria-label="Abrir ${esc(l.titulo)}">${IC.abrir}</a>${botaoIc('editar','Editar',`editarLink(${l.id})`)}${botaoIc('excluir','Excluir',`deletarLink(${l.id})`,'perigo')}</div></td></tr>`;
+    }).join('')}</tbody></table></div>`;
+  filtrarDiretorio();
+}
+function filtrarDiretorio(){
+  const t=_dirBusca.toLowerCase().trim();
+  document.querySelectorAll('#diretorio-body .seg button').forEach(b=>b.classList.toggle('on',b.dataset.c===_dirCat));
+  document.querySelectorAll('#dir-tbody tr').forEach(tr=>{tr.style.display=(!_dirCat||tr.dataset.c===_dirCat)&&(!t||tr.textContent.toLowerCase().includes(t))?'':'none';});
 }
 
 function openModalAddLink(){
@@ -5714,27 +5512,29 @@ async function loadAcessos(){
 function renderAcessosTable(users){
   const box=document.getElementById('acessos-users');
   if(!users||!users.length){box.innerHTML='<div class="empty" style="padding:2rem">Nenhum usuário.</div>';return;}
-  const rows=users.map(u=>{
-    const badge=u.perfil==='admin'?'<span class="ac-badge admin">Administrador</span>':'<span class="ac-badge colab">Colaborador</span>';
-    const ativo=u.ativo
-      ?'<span style="color:var(--color-positive,#34d399)">● ativo</span>'
-      :'<span style="color:var(--muted)">○ inativo</span>';
-    return `<tr>
-      <td>${esc(u.nome||'—')}</td>
-      <td>${esc(u.email||'')}</td>
-      <td>${badge}</td>
-      <td>${fmtUltimoAcesso(u.ultimo_acesso)}</td>
-      <td>${ativo}</td>
-      <td style="white-space:nowrap;text-align:right">
-        <button class="ac-act" title="Editar" onclick="editarAcesso(${u.id})">✎</button>
-        <button class="ac-act" title="Resetar senha" onclick="resetSenhaAcesso(${u.id})">🔑</button>
-        <button class="ac-act" title="${u.ativo?'Desativar':'Ativar'}" onclick="toggleAtivoAcesso(${u.id},${u.ativo?'false':'true'})">${u.ativo?'⏸':'▶'}</button>
-        <button class="ac-act danger" title="Excluir" onclick="excluirAcesso(${u.id})">🗑</button>
-      </td>
-    </tr>`;
-  }).join('');
-  box.innerHTML=`<table class="ac-tbl"><thead><tr>
-    <th>Nome</th><th>Email/usuário</th><th>Nível</th><th>Último acesso</th><th>Status</th><th></th>
+  const hoje=hojeBR(),diaBR=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+  const nomeDom=Object.fromEntries((_acCatalogo.dominios||[]).map(d=>[Number(d.id),d.nome]));
+  const enxerga=u=>{
+    if(u.perfil==='admin')return'Tudo';
+    const d=u.permissoes?.dominios||{};
+    if(d.todos)return'Todos os sites';
+    const s=(d.ids||[]).map(i=>nomeDom[Number(i)]).filter(Boolean);
+    return s.length?'Só '+esc(s.join(', ')):'Nenhum site';
+  };
+  const ativos=users.filter(u=>u.ativo);
+  faixaNumeros('acessos-fx',[
+    {l:'Usuários ativos',v:ativos.length,t:true},{l:'Administradores',v:ativos.filter(u=>u.perfil==='admin').length,t:true},
+    {l:'Entraram hoje',v:users.filter(u=>u.ultimo_acesso&&diaBR(u.ultimo_acesso)===hoje).length,t:true},{l:'Desativados',v:users.length-ativos.length,t:true}]);
+  const rows=users.map(u=>`<tr>
+      <td>${idt(inicial(u.nome||u.email),esc(u.nome||'—'),esc(u.email||''))}</td>
+      <td>${u.perfil==='admin'?'Administrador':'Colaborador'}</td>
+      <td style="white-space:normal">${enxerga(u)}</td>
+      <td class="mut">${fmtUltimoAcesso(u.ultimo_acesso)}</td>
+      <td><span class="rx ${u.ativo?'pos':''}">${u.ativo?'Ativo':'Desativado'}</span></td>
+      <td><div class="ic-acts">${botaoIc('editar','Editar',`editarAcesso(${u.id})`)}${botaoIc('senha','Trocar a senha',`resetSenhaAcesso(${u.id})`)}${botaoIc(u.ativo?'pausar':'ativar',u.ativo?'Desativar':'Ativar',`toggleAtivoAcesso(${u.id},${u.ativo?'false':'true'})`)}${botaoIc('excluir','Excluir',`excluirAcesso(${u.id})`,'perigo')}</div></td>
+    </tr>`).join('');
+  box.innerHTML=`<table class="pn"><thead><tr>
+    <th>Pessoa</th><th>Nível</th><th>Enxerga</th><th>Último acesso</th><th>Situação</th><th></th>
   </tr></thead><tbody>${rows}</tbody></table>`;
 }
 function acessosShowTab(which,btn){
@@ -5752,7 +5552,7 @@ async function loadAcessosLog(){
     const log=await r.json();
     if(!log.length){box.innerHTML='<div class="empty" style="padding:2rem">Sem registros ainda.</div>';return;}
     const acoes={criar:'criou',editar:'editou',resetar_senha:'resetou senha de',ativar:'ativou',desativar:'desativou',excluir:'excluiu'};
-    box.innerHTML=`<table class="ac-tbl"><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Alvo</th></tr></thead><tbody>${
+    box.innerHTML=`<table class="pn"><thead><tr><th>Quando</th><th>Quem</th><th>O que fez</th><th>Com quem</th></tr></thead><tbody>${
       log.map(l=>`<tr>
         <td>${new Date(l.criado_em).toLocaleString('pt-BR')}</td>
         <td>${esc(l.ator_nome||'—')}</td>
@@ -6724,28 +6524,12 @@ function _ciRender(){
   const hojeVals=allHoras.map(h=>{if(h>horaAtual)return null;const row=hojeMap[h];return row?fmt(row[metric]):null;});
   const ontemVals=allHoras.map(h=>{const row=ontemMap[h];return row?fmt(row[metric]):null;});
 
-  const isLight=document.documentElement.getAttribute('data-theme')==='light';
-  const gridColor=isLight?'rgba(0,0,0,0.07)':'rgba(255,255,255,0.07)';
-  const tickColor=isLight?'rgba(0,0,0,0.50)':'rgba(255,255,255,0.45)';
-  const font={family:'Poppins,system-ui,sans-serif',size:11};
-  const hidden=()=>document.body.classList.contains('values-hidden');
-  const tipFmt=v=>{if(v===null||v===undefined)return '—';if(_ciIsCount(metric))return hidden()?'••':NUM(v);return hidden()?'••••':BRL(v);};
-  const tickFmt=v=>{if(v===null)return '';if(_ciIsCount(metric))return hidden()?'••':NUM(v);return hidden()?'••':BRL(v);};
-
   if(_ciChart){_ciChart.destroy();_ciChart=null;}
-  _ciChart=new Chart(canvas,{
-    type:'line',
-    data:{labels,datasets:[
-      {label:'Hoje',data:hojeVals,borderColor:'#5AC8FA',
-       backgroundColor:c=>{const{ctx,chartArea}=c.chart;if(!chartArea)return 'rgba(90,200,250,0.08)';const g=ctx.createLinearGradient(0,chartArea.top,0,chartArea.bottom);g.addColorStop(0,'rgba(90,200,250,0.28)');g.addColorStop(.55,'rgba(90,200,250,0.06)');g.addColorStop(1,'rgba(90,200,250,0)');return g;},
-       borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:.35,fill:{target:'origin'},spanGaps:true,pointBackgroundColor:'#5AC8FA'},
-      {label:'Ontem',data:ontemVals,borderColor:'rgba(150,150,170,0.6)',backgroundColor:'transparent',borderWidth:1.5,borderDash:[5,4],pointRadius:0,pointHoverRadius:4,tension:.35,fill:false,spanGaps:true},
-    ]},
-    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-      plugins:{legend:{display:false},tooltip:{backgroundColor:isLight?'rgba(255,255,255,0.95)':'rgba(15,15,25,0.92)',borderColor:isLight?'rgba(0,0,0,0.12)':'rgba(255,255,255,0.12)',borderWidth:1,titleColor:isLight?'#1D1D1F':'#fff',bodyColor:isLight?'rgba(0,0,0,0.7)':'rgba(255,255,255,0.7)',padding:12,callbacks:{title:items=>items[0].label,label:item=>`${item.datasetIndex===0?' Hoje:':' Ontem:'} ${tipFmt(item.raw)}`}}},
-      scales:{x:{grid:{color:gridColor},ticks:{color:tickColor,font,maxTicksLimit:12}},y:{position:'left',grid:{color:gridColor},ticks:{color:tickColor,font,callback:tickFmt}}},
-    },
-  });
+  const fmtTipo=_ciIsCount(metric)?'int':'moeda';
+  _ciChart=graficoLinhas(canvas,labels,[
+    {label:'Hoje',data:hojeVals,cor:corHoje(),fmt:fmtTipo,area:true,ponto:true},
+    {label:'Ontem',data:ontemVals,cor:COR_ONTEM,fmt:fmtTipo,tracejado:true},
+  ]);
   _ciUpdSub();
 }
 
@@ -6907,42 +6691,41 @@ function renderBotoesData(data){
     return;
   }
   if(emptyEl)emptyEl.style.display='none';
-  if(cardsEl)cardsEl.style.display='grid';
+  if(cardsEl)cardsEl.style.display='';
   if(tblEl)tblEl.style.display='block';
   const setEl=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   setEl('botoes-total',data.total_botoes);
   setEl('botoes-top',data.botoes[0]?.pagina_botao||'—');
-  setEl('botoes-top-receita',data.botoes[0]?`R$ ${BRL(data.botoes[0].receita)}`:'');
+  setEl('botoes-top-receita',data.botoes[0]?BRL(data.botoes[0].receita):'');
   setEl('botoes-imp',(data.totals.impressoes||0).toLocaleString('pt-BR'));
   setEl('botoes-cli',(data.totals.cliques||0).toLocaleString('pt-BR'));
-  setEl('botoes-rec',`R$ ${BRL(data.totals.receita)}`);
+  setEl('botoes-rec',BRL(data.totals.receita));
   const tbody=document.getElementById('botoes-tbody');
   if(!tbody)return;
+  const maiorRec=Math.max(0,...data.botoes.map(b=>b.receita||0));
   tbody.innerHTML=data.botoes.map(b=>`<tr>
-    <td><span class="badge-origem">${esc(b.origem||'—')}</span></td>
-    <td>${esc(b.pagina||'—')}</td>
-    <td><strong>${esc(b.botao||'—')}</strong></td>
+    <td><div class="idt-n">${esc(b.botao||'—')}</div><div class="idt-s">${[b.pagina,b.origem].filter(Boolean).map(esc).join(' · ')}</div></td>
     <td class="mo" data-sort="${b.impressoes}">${(b.impressoes||0).toLocaleString('pt-BR')}</td>
     <td class="mo" data-sort="${b.cliques}">${(b.cliques||0).toLocaleString('pt-BR')}</td>
-    <td class="mo" data-sort="${b.ctr}">${(b.ctr||0).toFixed(2)}%</td>
-    <td class="mo verde" data-sort="${b.receita}">R$ ${BRL(b.receita)}</td>
-    <td class="mo" data-sort="${b.ecpm}">R$ ${BRL(b.ecpm)}</td>
-    <td class="mo" data-sort="${b.rps||0}">R$ ${BRL(b.rps||0)}</td>
+    <td class="mo" data-sort="${b.ctr}">${PCT(b.ctr)}</td>
+    <td class="mo" data-sort="${b.ecpm}">${BRL(b.ecpm)}</td>
+    <td class="mo" data-sort="${b.rps||0}">${BRL(b.rps||0)}</td>
+    <td class="mo" data-sort="${b.receita}"><b>${BRL(b.receita)}</b>${miniBarra(b.receita||0,maiorRec)}</td>
   </tr>`).join('');
   const tI=data.totals.impressoes,tC=data.totals.cliques,tR=data.totals.receita;
   const ctrM=tI>0?(tC/tI)*100:0;
   const ecpmM=tI>0?(tR/tI)*1000:0;
   const rpsM=tC>0?tR/tC:0;
   tbody.insertAdjacentHTML('beforeend',`<tr class="row-total">
-    <td colspan="3"><strong>TOTAL / MÉDIA</strong></td>
+    <td>Total e média</td>
     <td class="mo"><strong>${(tI||0).toLocaleString('pt-BR')}</strong></td>
     <td class="mo"><strong>${(tC||0).toLocaleString('pt-BR')}</strong></td>
-    <td class="mo"><strong>${ctrM.toFixed(2)}%</strong></td>
-    <td class="mo verde"><strong>R$ ${BRL(tR)}</strong></td>
-    <td class="mo"><strong>R$ ${BRL(ecpmM)}</strong></td>
-    <td class="mo"><strong>R$ ${BRL(rpsM)}</strong></td>
+    <td class="mo"><strong>${PCT(ctrM)}</strong></td>
+    <td class="mo"><strong>${BRL(ecpmM)}</strong></td>
+    <td class="mo"><strong>${BRL(rpsM)}</strong></td>
+    <td class="mo"><strong>${BRL(tR)}</strong></td>
   </tr>`);
-  makeTableSortable('botoes-tbody');
+  makeTableSortable('botoes-table');
 }
 
 function filtrarTabela(tbodyId,termo){
@@ -6988,25 +6771,25 @@ async function loadFunil(){
     }
 
     emptyEl.style.display='none';
-    cardsEl.style.display='grid';
+    cardsEl.style.display='';
     tblEl.style.display='block';
 
     const top=d.blocos[0];
     document.getElementById('funil-total-blocos').textContent=d.total_blocos;
     document.getElementById('funil-bloco-top').textContent=top?.bloco_botao||'—';
-    document.getElementById('funil-bloco-top-val').textContent=top?`R$ ${BRL(top.receita)}`:'';
+    document.getElementById('funil-bloco-top-val').textContent=top?BRL(top.receita):'';
     document.getElementById('funil-total-imp').textContent=NUM(d.totals.impressoes);
-    document.getElementById('funil-total-rec').textContent=`R$ ${BRL(d.totals.receita)}`;
+    document.getElementById('funil-total-rec').textContent=BRL(d.totals.receita);
 
-    const tbody=document.getElementById('funil-tbody');
+    const tbody=document.getElementById('funil-tbody'),maiorRec=Math.max(0,...d.blocos.map(b=>b.receita||0));
     tbody.innerHTML=d.blocos.map(b=>`<tr class="utm-row">
       <td><strong>${esc(b.bloco_botao)}</strong></td>
       <td class="mo" data-sort="${b.impressoes}">${NUM(b.impressoes)}</td>
       <td class="mo" data-sort="${b.cliques}">${NUM(b.cliques)}</td>
-      <td class="mo" data-sort="${b.ctr}">${b.ctr.toFixed(2)}%</td>
-      <td class="mo verde" data-sort="${b.receita}">${BRL(b.receita)}</td>
+      <td class="mo" data-sort="${b.ctr}">${PCT(b.ctr)}</td>
       <td class="mo" data-sort="${b.ecpm}">${BRL(b.ecpm)}</td>
       <td class="mo" data-sort="${b.rps}">${BRL(b.rps)}</td>
+      <td class="mo" data-sort="${b.receita}"><b>${BRL(b.receita)}</b>${miniBarra(b.receita,maiorRec)}</td>
     </tr>`).join('');
 
     const ti=d.totals.impressoes,tc=d.totals.cliques,tr2=d.totals.receita;
@@ -7014,16 +6797,16 @@ async function loadFunil(){
     const ecpmM=ti>0?(tr2/ti)*1000:0;
     const rpsM=tc>0?tr2/tc:0;
     tbody.insertAdjacentHTML('beforeend',`<tr class="row-total">
-      <td><strong>TOTAL / MÉDIA</strong></td>
+      <td>Total e média</td>
       <td class="mo"><strong>${NUM(ti)}</strong></td>
       <td class="mo"><strong>${NUM(tc)}</strong></td>
-      <td class="mo"><strong>${ctrM.toFixed(2)}%</strong></td>
-      <td class="mo verde"><strong>${BRL(tr2)}</strong></td>
+      <td class="mo"><strong>${PCT(ctrM)}</strong></td>
       <td class="mo"><strong>${BRL(ecpmM)}</strong></td>
       <td class="mo"><strong>${BRL(rpsM)}</strong></td>
+      <td class="mo"><strong>${BRL(tr2)}</strong></td>
     </tr>`);
     makeTableSortable('funil-table');
-    applyDefaultSort('funil-table',4);
+    applyDefaultSort('funil-table',6);
   }catch(e){
     emptyEl.style.display='flex';
     emptyEl.innerHTML=`<p style="color:var(--bad)">Erro: ${esc(e.message)}</p>`;
@@ -7084,23 +6867,26 @@ let _hideDebounce=null;
     const hidden=document.body.classList.contains('values-hidden');
     setEyeState(hidden);
     localStorage.setItem('valores-ocultos',hidden?'1':'0');
-    if(window._trendChart)window._trendChart.update();
+    [_trendChart,_intradayChart,_ciChart].forEach(c=>c&&c.update());
   });
 })();
 
 /* ═══ VARIAÇÃO % ═══ */
-function renderVariacao(pct){
+// Sem dado no período anterior: mostra o traço em vez de sumir com o selo
+const SEM_ANTERIOR='<span class="variacao" title="Sem dados no período anterior para comparar">—</span>';
+// menorMelhor: custo que sobe é ruim (vermelho)
+function renderVariacao(pct,menorMelhor){
   if(pct===null||pct===undefined||isNaN(pct)||!isFinite(pct))return'';
-  const cls=pct>=0?'var-up':'var-down';
+  const cls=(menorMelhor?pct<=0:pct>=0)?'var-up':'var-down';
   const arrow=pct>=0?'↑':'↓';
   const txt=pct>999?'>999%':pct<-999?'<-999%':`${pct>=0?'+':''}${pct.toFixed(1)}%`;
   return`<span class="variacao ${cls}">${arrow} ${txt}</span>`;
 }
 function renderVariacoes(cmp){
-  const mapa={'var-fat':cmp.faturamento,'var-inv':cmp.investimento,'var-lucro':cmp.lucro,'var-roi':cmp.roi};
+  const mapa={'var-fat':cmp.faturamento,'var-inv':cmp.investimento,'var-lucro':cmp.lucro,'var-roi':cmp.roas};
   for(const[id,v]of Object.entries(mapa)){
     const el=document.getElementById(id);
-    if(el)el.innerHTML=renderVariacao(v);
+    if(el)el.innerHTML=renderVariacao(v)||SEM_ANTERIOR;
   }
   window._comparacao=cmp;
   if(cmp.porUtm){
@@ -7158,7 +6944,7 @@ function renderTemplateCard(t){
   const tagCls=`tag tag-${t.tipo}`;
   const tagLbl=t.tipo.toUpperCase();
   const usos=t.total_usos||0;
-  const orc=`R$ ${BRL(t.orcamento_diario_padrao||6)}`;
+  const orc=`${BRL(t.orcamento_diario_padrao||6)}`;
   return `<div class="template-card">
     <div class="template-header">
       <div class="template-icon ${t.tipo}">${icon}</div>
